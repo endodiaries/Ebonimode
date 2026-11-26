@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Jost, Marcellus } from "next/font/google";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -66,7 +67,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
-        <MobileTabBar />
+        {/* The tab bar highlights the current page, so it reads the address: keep it in its own boundary. */}
+        <Suspense fallback={null}>
+          <MobileTabBar />
+        </Suspense>
         <WishlistSync />
         </CurrencyProvider>
       </body>
