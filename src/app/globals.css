@@ -1096,3 +1096,50 @@ body {
     transition: opacity var(--dur-section) linear;
   }
 }
+
+/* ──────────────────────────────────────────────────────────────
+   MENU DRAWER: glides in from the left, links appear one after another.
+   ────────────────────────────────────────────────────────────── */
+.menu-drawer {
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 450ms var(--ease-entrance), display 450ms allow-discrete, overlay 450ms allow-discrete;
+}
+.menu-drawer[open] {
+  transform: none;
+}
+@starting-style {
+  .menu-drawer[open] {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+.menu-drawer::backdrop {
+  opacity: 0;
+  transition: opacity 450ms var(--ease-entrance), display 450ms allow-discrete, overlay 450ms allow-discrete;
+}
+.menu-drawer[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .menu-drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+.menu-drawer[open] .menu-item {
+  animation: menu-item-in 500ms var(--ease-entrance) both;
+  animation-delay: calc(120ms + var(--i, 0) * 45ms);
+}
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-drawer,
+  .menu-drawer::backdrop {
+    transition: none;
+  }
+  .menu-drawer[open] .menu-item {
+    animation: none;
+  }
+}
