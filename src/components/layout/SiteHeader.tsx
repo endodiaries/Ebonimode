@@ -102,9 +102,6 @@ export function SiteHeader({ menu }: { menu: MenuData }) {
             onClick={() => setMenuOpen(true)}
           >
             <MenuIcon />
-            <span className="label hidden xl:inline" aria-hidden="true">
-              Menu
-            </span>
           </button>
           <nav aria-label="Departments" className="hidden xl:block">
             <ul className="flex gap-8">
