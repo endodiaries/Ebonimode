@@ -71,8 +71,11 @@ Migrations are in `supabase/migrations/`. Apply them in order:
 | 0009_product_details.sql | product details, occasions, care and fabric |
 | 0010_hero_slide_product.sql | the piece each hero slide shows (`product_id`) |
 | 0011_collection_film.sql | `film_note` on collections; moves the Eko campaign film out of the code |
+| 0012_stock_counts.sql | `admin_apply_stock_counts()`: applies a stocktake or CSV import in one all-or-nothing step, logged |
 
 Collections (banner photo, campaign film, colour, pieces, order) and homepage slides (piece, headline, colour, dates, order) are edited in the admin under Collections and Homepage slides.
+
+The admin Stock section covers levels, per-size settings (cost price, reorder level and quantity, barcode, shelf, supplier), the stock history, a reorder list grouped by supplier, suppliers, purchase orders with partial receiving, a phone stocktake screen (barcode scanning where the browser supports it), CSV export and import with a dry-run preview, and reports (stock value, sell-through, best sellers, slow movers, by size and colour). Low-stock email alerts wait for Resend (emails phase).
 
 Payment Edge Functions and their setup notes are in `supabase/functions/` and [supabase/PAYMENTS_README.md](supabase/PAYMENTS_README.md).
 

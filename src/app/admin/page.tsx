@@ -20,7 +20,7 @@ async function Overview() {
     { label: "Sales today", value: naira(o.salesTodayNgn), note: `${o.ordersToday} ${o.ordersToday === 1 ? "order" : "orders"}`, href: "/admin/orders?tab=all" },
     { label: "To pack", value: String(o.toPack), note: "Paid orders waiting", href: "/admin/orders?tab=to-pack", tone: o.toPack ? "text-emerald" : "" },
     { label: "Needs attention", value: String(o.attention), note: "Payment or stock to check", href: "/admin/orders?tab=attention", tone: o.attention ? "text-chestnut" : "" },
-    { label: "Sold-out sizes", value: String(o.soldOutSizes), note: `${o.lowSizes} more running low`, href: "/admin/stock?view=out", tone: o.soldOutSizes ? "text-crimson" : "" },
+    { label: "Sold-out sizes", value: String(o.soldOutSizes), note: `${o.lowSizes} more running low · see what to reorder`, href: "/admin/stock/reorder", tone: o.soldOutSizes ? "text-crimson" : "" },
     { label: "Waiting for restock", value: String(o.waitingAlerts), note: "“Notify me” requests", href: "/admin/stock?view=waiting" },
   ];
   return (

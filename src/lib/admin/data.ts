@@ -149,7 +149,8 @@ export type Overview = {
   recent: AdminOrderRow[];
 };
 
-export const LOW_STOCK = 2;
+/** Default reorder level for sizes without their own (same as the low_stock_variants view). */
+export const LOW_STOCK = 3;
 
 /** Midnight today in Lagos, as an ISO timestamp. */
 function startOfTodayLagos(): string {
@@ -164,23 +165,26 @@ export async function getOverview(): Promise<Overview> {
   await requireAdmin();
   const db = await createClient();
   const today = startOfTodayLagos();
-  const [paidToday, toPack, attention, variants, alerts, recent] = await Promise.all([
+  const [paidToday, toPack, attention, variants, alerts, recent, levels] = await Promise.all([
     db.from("orders").select("total_ngn,status").gte("paid_at", today).not("status", "in", "(cancelled,refunded)"),
     db.from("orders").select("id", { count: "exact", head: true }).in("status", ["paid", "processing"]),
     db.from("orders").select("id", { count: "exact", head: true }).eq("needs_attention", true),
-    db.from("product_variants").select("stock,size,products!inner(status)").not("size", "is", null).eq("products.status", "published"),
+    db.from("product_variants").select("id,stock,size,products!inner(status)").not("size", "is", null).eq("products.status", "published"),
     db.from("stock_notifications").select("id", { count: "exact", head: true }).is("notified_at", null),
     db.from("orders").select(ORDER_LIST).neq("status", "pending").order("created_at", { ascending: false }).limit(8),
+    db.from("variant_inventory").select("variant_id,reorder_level"),
   ]);
+  // Each size's own reorder level, or the default (as on the Stock pages).
+  const levelOf = new Map(((levels.data ?? []) as { variant_id: string; reorder_level: number }[]).map((l) => [l.variant_id, l.reorder_level]));
   const sales = (paidToday.data ?? []) as { total_ngn: number }[];
-  const vs = (variants.data ?? []) as { stock: number }[];
+  const vs = (variants.data ?? []) as { id: string; stock: number }[];
   return {
     salesTodayNgn: sales.reduce((s, o) => s + Number(o.total_ngn), 0),
     ordersToday: sales.length,
     toPack: toPack.count ?? 0,
     attention: attention.count ?? 0,
     soldOutSizes: vs.filter((v) => v.stock < 1).length,
-    lowSizes: vs.filter((v) => v.stock > 0 && v.stock <= LOW_STOCK).length,
+    lowSizes: vs.filter((v) => v.stock > 0 && v.stock <= (levelOf.get(v.id) ?? LOW_STOCK)).length,
     waitingAlerts: alerts.count ?? 0,
     recent: ((recent.data ?? []) as unknown as OrderRow[]).map(toRow),
   };

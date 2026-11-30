@@ -6,12 +6,13 @@ import { setStock, type ActionResult } from "@/app/admin/actions";
 const initial: ActionResult = {};
 
 /** One size: its stock number, a reason, and Save. Low and sold-out sizes are highlighted. */
-export function StockSize({ variantId, size, stock, waiting }: { variantId: string; size: string; stock: number; waiting: number }) {
+export function StockSize({ variantId, size, stock, waiting, reorderLevel = 2 }: { variantId: string; size: string; stock: number; waiting: number; reorderLevel?: number }) {
   const [state, action, pending] = useActionState(setStock, initial);
   const [value, setValue] = useState(String(stock));
   const changed = value !== String(stock);
   const increasing = Number(value) > stock;
-  const tone = stock < 1 ? "border-crimson/50 bg-crimson/5" : stock <= 2 ? "border-gold/60 bg-gold/10" : "border-ink/15";
+  const low = stock > 0 && stock <= reorderLevel;
+  const tone = stock < 1 ? "border-crimson/50 bg-crimson/5" : low ? "border-gold/60 bg-gold/10" : "border-ink/15";
   return (
     <form action={action} className={`border p-3 ${tone}`}>
       <input type="hidden" name="variantId" value={variantId} />
@@ -19,7 +20,7 @@ export function StockSize({ variantId, size, stock, waiting }: { variantId: stri
         <label htmlFor={`stock-${variantId}`} className="font-medium">
           Size {size}
         </label>
-        <span className="text-sm text-ink-soft">{stock < 1 ? "Sold out" : stock <= 2 ? "Low" : ""}</span>
+        <span className="text-sm text-ink-soft">{stock < 1 ? "Sold out" : low ? "Low" : ""}</span>
       </div>
       <div className="mt-2 flex items-center gap-1">
         <button type="button" className="h-11 w-11 shrink-0 border border-ink/20 text-xl" aria-label={`One fewer of size ${size}`} onClick={() => setValue(String(Math.max(0, (Number(value) || 0) - 1)))}>
