@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Products" };
 export default function AdminProductsPage({ searchParams }: PageProps<"/admin/products">) {
   return (
     <>
-      <AdminTitle title="Products" sub="Change a price, hide a piece from the shop, or feature it first. Adding new pieces with photos comes next." />
+      <AdminTitle title="Products" sub="Change a price, hide or feature a piece, edit its photos and details, or add a new one." />
       <Suspense fallback={<div className="h-96 animate-pulse bg-sand" aria-hidden="true" />}>
         <Products searchParams={searchParams} />
       </Suspense>
@@ -26,6 +26,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
   const products = (await getAdminProducts()).filter((p) => !q || p.name.toLowerCase().includes(q));
   return (
     <>
+      <div className="flex flex-wrap items-center justify-between gap-4">
       <form className="flex gap-2" role="search">
         <label htmlFor="product-q" className="sr-only">
           Find a piece
@@ -35,6 +36,10 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
           Find
         </button>
       </form>
+        <Link href="/admin/products/new" className="btn">
+          Add a product
+        </Link>
+      </div>
       <ul className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
         {products.map((p) => (
           <li key={p.id} className="flex flex-col gap-4 py-5 md:flex-row md:items-center md:justify-between">
@@ -46,8 +51,8 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
                 <p className="font-medium">{p.name}</p>
                 <p className="text-base text-ink-soft">
                   {p.status === "published" ? "Shown in the shop" : "Hidden"} ·{" "}
-                  <Link href={`/product/${p.slug}`} className="text-link" target="_blank">
-                    View
+                  <Link href={`/admin/products/${p.id}`} className="text-link">
+                    Edit photos and details
                   </Link>
                 </p>
               </div>

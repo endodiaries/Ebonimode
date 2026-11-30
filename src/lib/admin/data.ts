@@ -276,3 +276,94 @@ export async function getAdminCurrencies(): Promise<AdminCurrency[]> {
     ageDays: Math.floor((Date.now() - new Date(c.rate_updated_at).getTime()) / 86_400_000),
   }));
 }
+
+export type EditableProduct = {
+  id: string;
+  name: string;
+  slug: string;
+  department: "women" | "men" | "unisex";
+  status: string;
+  priceNgn: number;
+  featured: boolean;
+  categoryId: string | null;
+  colourFamily: string | null;
+  sleeve: string | null;
+  description: string;
+  details: string[];
+  occasions: string[];
+  care: string[];
+  fabric: string;
+  colour: string;
+  colourHex: string;
+  groupId: string | null;
+  collectionIds: string[];
+  images: { id: string; publicId: string }[];
+  sizes: { size: string; stock: number }[];
+};
+
+export type ProductFormOptions = {
+  categories: { id: string; name: string; department: string | null }[];
+  collections: { id: string; name: string; published: boolean }[];
+  products: { id: string; name: string; groupId: string | null }[];
+};
+
+export async function getProductForEdit(id: string): Promise<{ product: EditableProduct; options: ProductFormOptions } | null> {
+  await requireAdmin();
+  const db = await createClient();
+  const [{ data: p }, { data: cats }, { data: cols }, { data: all }] = await Promise.all([
+    db
+      .from("products")
+      .select(
+        "id,name,slug,department,status,price_ngn,is_featured,category_id,colour_family,sleeve_length,description,details,occasions,care,fabric,colourway_group_id,product_collections(collection_id),product_images(id,cloudinary_public_id,sort_order),product_variants(size,stock,colour,colour_hex)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    db.from("categories").select("id,name,department").order("sort_order"),
+    db.from("collections").select("id,name,is_published").order("sort_order"),
+    db.from("products").select("id,name,colourway_group_id").neq("status", "archived").order("name"),
+  ]);
+  if (!p) return null;
+  type Row = {
+    id: string; name: string; slug: string; department: EditableProduct["department"]; status: string; price_ngn: number; is_featured: boolean;
+    category_id: string | null; colour_family: string | null; sleeve_length: string | null; description: string | null;
+    details: string[] | null; occasions: string[] | null; care: string[] | null; fabric: string | null; colourway_group_id: string | null;
+    product_collections: { collection_id: string }[];
+    product_images: { id: string; cloudinary_public_id: string; sort_order: number }[];
+    product_variants: { size: string | null; stock: number; colour: string | null; colour_hex: string | null }[];
+  };
+  const r = p as unknown as Row;
+  const firstVariant = r.product_variants[0];
+  return {
+    product: {
+      id: r.id,
+      name: r.name,
+      slug: r.slug,
+      department: r.department,
+      status: r.status,
+      priceNgn: Number(r.price_ngn),
+      featured: r.is_featured,
+      categoryId: r.category_id,
+      colourFamily: r.colour_family,
+      sleeve: r.sleeve_length,
+      description: r.description ?? "",
+      details: r.details ?? [],
+      occasions: r.occasions ?? [],
+      care: r.care ?? [],
+      fabric: r.fabric ?? "",
+      colour: firstVariant?.colour ?? "",
+      colourHex: firstVariant?.colour_hex ?? "",
+      groupId: r.colourway_group_id,
+      collectionIds: r.product_collections.map((c) => c.collection_id),
+      images: [...r.product_images].sort((a, b) => a.sort_order - b.sort_order).map((i) => ({ id: i.id, publicId: i.cloudinary_public_id })),
+      sizes: r.product_variants
+        .filter((v): v is { size: string; stock: number; colour: string | null; colour_hex: string | null } => Boolean(v.size))
+        .map((v) => ({ size: v.size, stock: v.stock }))
+        .sort((a, b) => sizeRank(a.size) - sizeRank(b.size)),
+    },
+    options: {
+      categories: (cats ?? []) as ProductFormOptions["categories"],
+      collections: ((cols ?? []) as { id: string; name: string; is_published: boolean }[]).map((c) => ({ id: c.id, name: c.name, published: c.is_published })),
+      products: ((all ?? []) as { id: string; name: string; colourway_group_id: string | null }[]).filter((x) => x.id !== id).map((x) => ({ id: x.id, name: x.name, groupId: x.colourway_group_id })),
+    },
+  };
+}
