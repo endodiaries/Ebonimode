@@ -1,5 +1,14 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { PaymentProvider } from "./providers/types.ts";
+import { sendPaidOrderEmails } from "./email/order.ts";
+
+/** Emails never hold up (or break) a payment: they run after the response where the runtime allows it. */
+function afterResponse(task: Promise<unknown>) {
+  const guarded = task.catch((e) => console.error("order emails failed", e));
+  const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+  if (runtime?.waitUntil) runtime.waitUntil(guarded);
+  return runtime?.waitUntil ? Promise.resolve() : guarded;
+}
 
 export type SettleResult =
   | { status: "paid"; orderNumber?: number; needsAttention?: boolean }
@@ -35,8 +44,13 @@ export async function settlePayment(
   if (error) throw new Error(`finalize_order_payment failed: ${error.message}`);
 
   switch (data.result) {
-    case "paid": return { status: "paid", orderNumber: data.order_number, needsAttention: data.needs_attention };
-    case "already_processed": return { status: "already_paid" };
+    case "paid":
+      await afterResponse(sendPaidOrderEmails(admin, reference));
+      return { status: "paid", orderNumber: data.order_number, needsAttention: data.needs_attention };
+    case "already_processed":
+      // A replay retries any email that failed the first time; ones already sent are skipped.
+      await afterResponse(sendPaidOrderEmails(admin, reference));
+      return { status: "already_paid" };
     case "amount_mismatch": return { status: "mismatch" };
     default: return { status: "not_found" };
   }

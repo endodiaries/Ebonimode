@@ -38,6 +38,7 @@ export const ADMIN_GROUPS: { title: string; links: { href: string; label: string
     links: [
       { href: "/admin/delivery", label: "Delivery" },
       { href: "/admin/currencies", label: "Exchange rates" },
+      { href: "/admin/emails", label: "Emails" },
     ],
   },
 ];

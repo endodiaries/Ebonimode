@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { isAdmin } from "@/lib/auth";
+import { emailOrderDelivered, emailOrderShipped, notifyBackInStock } from "@/lib/email/notify";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionResult = { ok?: boolean; error?: string; message?: string };
@@ -56,10 +57,17 @@ export async function updateOrderStatus(_prev: ActionResult, form: FormData): Pr
       });
     }
     updateTag("products");
+    await notifyBackInStock(db);
+  }
+  // Tell the customer. A failed email never undoes the status change; it shows in Admin → Emails.
+  let note = "";
+  if (to === "shipped" || to === "delivered") {
+    const sent = to === "shipped" ? await emailOrderShipped(db, id) : await emailOrderDelivered(db, id);
+    note = sent.status === "sent" ? " The customer has been emailed." : sent.status === "failed" ? " The email to the customer did not go through; see Emails." : "";
   }
   revalidatePath("/admin", "layout");
   const words: Record<string, string> = { processing: "Marked as packing.", shipped: "Marked as shipped.", delivered: "Marked as delivered.", cancelled: "Order cancelled." };
-  return { ok: true, message: words[to] ?? "Updated." };
+  return { ok: true, message: (words[to] ?? "Updated.") + note };
 }
 
 /** Clears the "needs attention" flag once the admin has checked the order. */
@@ -89,8 +97,9 @@ export async function setStock(_prev: ActionResult, form: FormData): Promise<Act
   const { data, error } = await db.rpc("admin_set_stock", { p_variant: variantId, p_new: value, p_reason: reason, p_note: null });
   if (error) return { error: "Could not save the stock. Please try again." };
   updateTag("products");
+  const told = await notifyBackInStock(db);
   revalidatePath("/admin", "layout");
-  return { ok: true, message: `Saved: ${data} in stock.` };
+  return { ok: true, message: `Saved: ${data} in stock.${told ? ` ${told} waiting ${told === 1 ? "customer was" : "customers were"} emailed.` : ""}` };
 }
 
 /* ───────────── Products ───────────── */

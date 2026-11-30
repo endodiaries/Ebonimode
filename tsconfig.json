@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@email/templates": ["./supabase/functions/_shared/email/templates.ts"]
     }
   },
   "include": [

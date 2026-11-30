@@ -73,6 +73,7 @@ Migrations are in `supabase/migrations/`. Apply them in order:
 | 0011_collection_film.sql | `film_note` on collections; moves the Eko campaign film out of the code |
 | 0012_stock_counts.sql | `admin_apply_stock_counts()`: applies a stocktake or CSV import in one all-or-nothing step, logged |
 | 0013_admin_customers.sql | `admin_customers()`: account emails for the admin Customers page (admins only) |
+| 0014_email_log.sql | `email_log` (every email sent, once per kind/ref/recipient) and the welcome-email claim functions |
 
 Collections (banner photo, campaign film, colour, pieces, order) and homepage slides (piece, headline, colour, dates, order) are edited in the admin under Collections and Homepage slides.
 
@@ -115,3 +116,22 @@ See [.env.example](.env.example). `NEXT_PUBLIC_*` values reach the browser, so n
 
 ## Deployment
 To be documented in Phase 9 (Vercel is recommended for Next.js 16).
+
+## Email (Resend)
+Templates live in `supabase/functions/_shared/email/templates.ts` (plain TypeScript, used by both runtimes; the app imports it as `@email/templates`). Every send is recorded in `email_log` and happens at most once per (kind, ref, recipient).
+
+| Email | Sent by | When |
+|---|---|---|
+| Order confirmation and receipt | payment functions (`settlePayment`) | an order becomes paid (webhook or return page, whichever is first) |
+| New order to the shop (flagged if it needs attention) | payment functions | same moment, to `ADMIN_ALERT_EMAIL` |
+| Low stock to the shop | payment functions | the sale took sizes to their reorder level |
+| On its way (with tracking) / Delivered (review link) | admin app | the order is marked shipped / delivered |
+| Back in stock | admin app | any admin action adds stock to a size people are waiting for |
+| Welcome | app (`/auth/callback`) | first confirmed sign-in (email link or Google) |
+
+Setup:
+1. In Resend, verify your sending domain (Domains → Add) and create an API key with sending access.
+2. In `.env.local`: `RESEND_API_KEY`, `EMAIL_FROM` (e.g. `Ebonímode <orders@yourdomain>`), optional `EMAIL_REPLY_TO`, `ADMIN_ALERT_EMAIL`.
+3. In Supabase → Edge Functions → Secrets: the same four plus `SITE_URL`, then redeploy `payment-webhook` and `payment-verify`.
+4. Admin → Emails shows a setup checklist, sends a test email, and lists every email with failures.
+5. Optional: send Supabase Auth's own emails (confirm address, reset password) through Resend: Supabase → Authentication → SMTP, host `smtp.resend.com`, port 465, user `resend`, password = the API key.

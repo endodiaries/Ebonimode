@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEFAULT_REORDER_LEVEL, DEFAULT_REORDER_QTY, getInventory, type InventoryRow } from "@/lib/admin/inventory";
 import { adminDb, isUuid, text, type Db, type FormResult } from "@/lib/admin/server";
+import { notifyBackInStock } from "@/lib/email/notify";
 import { planImport, type ImportPlan } from "@/lib/admin/stock-import";
 
 const MANUAL_REASONS = ["restock", "stocktake", "return", "damage", "adjustment"] as const;
@@ -11,6 +12,12 @@ const MANUAL_REASONS = ["restock", "stocktake", "return", "damage", "adjustment"
 function refresh(stockChanged = false) {
   if (stockChanged) updateTag("products"); // the shop shows sold out / only X left
   revalidatePath("/admin", "layout");
+}
+
+/** After stock goes up: email anyone waiting for a size that is back, and say so. */
+async function tellWaiting(db: Db): Promise<string> {
+  const n = await notifyBackInStock(db);
+  return n ? ` ${n} waiting ${n === 1 ? "customer was" : "customers were"} emailed.` : "";
 }
 
 const whole = (v: string) => (/^\d{1,6}$/.test(v) ? Number(v) : null);
@@ -248,7 +255,7 @@ export async function receivePurchaseOrder(_prev: FormResult, form: FormData): P
     if (t.cost !== null) await db.from("variant_inventory").upsert({ variant_id: t.variant, cost_price_ngn: t.cost, updated_at: new Date().toISOString() }, { onConflict: "variant_id" });
   }
   refresh(true);
-  return { ok: true, message: `${units} ${units === 1 ? "unit" : "units"} added to stock.` };
+  return { ok: true, message: `${units} ${units === 1 ? "unit" : "units"} added to stock.${await tellWaiting(db)}` };
 }
 
 /* ─────────────────────────── Stocktake and CSV import ─────────────────────────── */
@@ -266,7 +273,7 @@ export async function applyCounts(counts: { variantId: string; counted: number }
   if (error) return { error: "Could not apply the counts. Nothing was changed; please try again." };
   refresh(true);
   const n = Number(data ?? 0);
-  return { ok: true, message: n === 0 ? "Everything matched. No changes needed." : `Done. ${n} ${n === 1 ? "size was" : "sizes were"} corrected.` };
+  return { ok: true, message: (n === 0 ? "Everything matched. No changes needed." : `Done. ${n} ${n === 1 ? "size was" : "sizes were"} corrected.`) + (n ? await tellWaiting(db) : "") };
 }
 
 async function plan(textCsv: string): Promise<ImportPlan> {
@@ -303,5 +310,6 @@ export async function applyImport(csv: string, reason: string): Promise<FormResu
     }
   }
   refresh(stock.length > 0);
-  return { ok: true, message: `Imported: ${stock.length} stock ${stock.length === 1 ? "change" : "changes"}, ${settings.length} ${settings.length === 1 ? "size" : "sizes"} with new settings.` };
+  const told = stock.length ? await tellWaiting(db) : "";
+  return { ok: true, message: `Imported: ${stock.length} stock ${stock.length === 1 ? "change" : "changes"}, ${settings.length} ${settings.length === 1 ? "size" : "sizes"} with new settings.${told}` };
 }

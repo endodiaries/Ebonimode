@@ -55,8 +55,7 @@ Deno.serve(async (req) => {
     if (parsed.reference && provider.isPaymentEvent(parsed.eventType)) {
       const result = await settlePayment(admin, provider, parsed.reference);
       console.log(`[${provider.name}] ${parsed.reference} -> ${result.status}`);
-      // TODO (emails): when result.status === "paid", enqueue the order confirmation + receipt email
-      //   and an admin alert if result.needsAttention is true.
+      // Order confirmation, receipt and shop alerts are sent inside settlePayment (once each).
     }
     await admin.from("webhook_events").update({ processed_at: new Date().toISOString() }).eq("id", eventRowId);
     return new Response("ok", { status: 200 });
