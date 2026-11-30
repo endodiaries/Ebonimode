@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import wordmark from "@/assets/ebonimode-wordmark.png";
+import wordmark from "@/assets/brand/ebonimode-wordmark-bold.svg";
 import { AccountIcon, BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from "@/components/icons";
 import { colourFamilyToken } from "@/lib/colour";
 import type { ExplorePages, MenuData } from "@/lib/data/home";
@@ -133,7 +133,8 @@ export function SiteHeader({ menu, explore }: { menu: MenuData; explore: Explore
 
         {/* Centre: the handwritten wordmark from the logo */}
         <Link href="/" aria-label="Ebonímode home" className="block transition-opacity duration-[var(--dur-ui)] hover:opacity-70">
-          <Image src={wordmark} alt="" priority className="h-8 w-auto sm:h-10 lg:h-11" sizes="15rem" />
+          {/* The brand-system wordmark (vector), drawn with a heavier line as the owner asked. */}
+          <Image src={wordmark} alt="" priority unoptimized className="h-8 w-auto sm:h-10 lg:h-11" />
         </Link>
 
         {/* Right: utilities */}

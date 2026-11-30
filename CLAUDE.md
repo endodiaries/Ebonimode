@@ -44,8 +44,9 @@ After rejecting a magazine-style redesign, the owner chose **ofuure.com** as the
 
 ### 2.1 The brand name (updated by the owner, November 2026)
 - The brand name is **not** set in batik print anywhere, and there is **no giant name in the hero**. No batik print is used as decoration.
-- The header shows the **handwritten wordmark from the logo, in a very bold weight** (`src/assets/ebonimode-wordmark.png`), centred, in ink, with accessible text.
-- The full logo (mark plus wordmark) appears in the footer.
+- Logo files come from the owner's **Ebonímode Brand System** (Figma plugin, 30 Nov 2026), exported as vectors in `assets/brand/`: Primary, Primary Reversed, Mono Ink, Mono Ivory, Mark, Wordmark, Wordmark Reversed. Use these; never redraw or recolour them.
+- The header shows the brand-system **wordmark in a very bold weight** (`src/assets/brand/ebonimode-wordmark-bold.svg`: the official wordmark with a heavier line), centred, in ink, with accessible text.
+- The footer (emerald) uses the full logo in **Mono Ivory**, as the brand system specifies for emerald backgrounds. The strata **Mark** is the favicon, home-screen icon and admin badge.
 - Do not invent colour-story names such as "Indigo" or "Leaf". Use the real collections and piece names.
 
 ### 2.2 Colour tokens (define once as CSS variables and Tailwind theme, never hardcode hex in components)

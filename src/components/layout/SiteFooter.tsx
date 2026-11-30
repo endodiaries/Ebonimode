@@ -12,9 +12,9 @@ const OPTIONAL: { key: keyof ExplorePages; label: string; href: string }[] = [
   { key: "artisans", label: "Artisans", href: "/artisans" },
   { key: "reviews", label: "Reviews", href: "/reviews" },
 ];
-import logo from "@/assets/ebonimode-logo-light.png";
+import logo from "@/assets/brand/ebonimode-logo-mono-ivory.svg";
 
-/** Strata divider, then the footer. The full logo sits here, straight on the green, with the name in ivory. */
+/** Strata divider, then the footer. The full logo sits here in Mono Ivory, as the brand system asks for emerald backgrounds. */
 export function SiteFooter({ explore }: { explore: ExplorePages }) {
   const nav = footerNav.map((g) => (g.title === "Explore" ? { ...g, links: [...g.links, ...OPTIONAL.filter((l) => explore[l.key])] } : g));
   return (
@@ -24,7 +24,7 @@ export function SiteFooter({ explore }: { explore: ExplorePages }) {
         <div className="mx-auto grid max-w-[90rem] gap-12 lg:grid-cols-[minmax(0,22rem)_1fr]">
           <div>
             <Link href="/" aria-label="Ebonímode home" className="inline-block">
-              <Image src={logo} alt="Ebonímode logo" width={104} sizes="104px" className="h-auto w-[6.5rem]" />
+              <Image src={logo} alt="Ebonímode logo" width={104} unoptimized className="h-auto w-[6.5rem]" />
             </Link>
             <p className="mt-6 max-w-sm font-editorial text-lg leading-snug italic text-ivory/90">{BRAND_STORY}</p>
           </div>

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { signOut } from "@/app/account/actions";
 import { AdminNav } from "@/components/admin/AdminNav";
+import mark from "@/assets/brand/ebonimode-mark.svg";
 import { requireAdmin } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -31,7 +33,8 @@ async function Gate({ children }: { children: ReactNode }) {
     <>
       <header className="sticky top-0 z-40 border-b border-ink/10 bg-white">
         <div className="mx-auto flex h-14 max-w-[100rem] items-center justify-between gap-4 px-4 md:px-6">
-          <Link href="/admin" className="flex items-baseline gap-2">
+          <Link href="/admin" className="flex items-center gap-2.5">
+            <Image src={mark} alt="" width={26} unoptimized className="h-auto w-[1.625rem]" />
             <span className="font-display text-[1rem] tracking-[0.16em]">Ebonímode</span>
             <span className="admin-eyebrow">Admin</span>
           </Link>
