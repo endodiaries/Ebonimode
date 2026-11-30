@@ -27,12 +27,12 @@ async function Overview() {
   return (
     <>
       <AdminTitle title="Overview" sub="Today at a glance. Tap any box to see the details." />
-      <ul className="grid grid-cols-2 gap-px bg-ink/10 md:grid-cols-3 xl:grid-cols-6">
+      <ul className="grid grid-cols-2 gap-px bg-ink/10 md:grid-cols-3 2xl:grid-cols-6">
         {tiles.map((t) => (
           <li key={t.label} className="bg-ivory">
             <Link href={t.href} className="block h-full p-5 transition-colors hover:bg-sand md:p-6">
               <p className="label text-ink-soft">{t.label}</p>
-              <p className={`font-display mt-3 text-3xl md:text-4xl ${t.tone ?? ""}`} style={{ textTransform: "none" }}>
+              <p className={`mt-2 text-3xl font-medium tabular-nums md:text-4xl ${t.tone ?? ""}`}>
                 {t.value}
               </p>
               <p className="mt-2 text-base text-ink-soft">{t.note}</p>

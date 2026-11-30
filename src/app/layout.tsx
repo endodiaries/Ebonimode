@@ -62,15 +62,20 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <CurrencyProvider currencies={currencies}>
-        <SiteHeader menu={menu} />
+        {/* .shop-chrome is hidden on admin pages (see .admin-shell in globals.css). */}
+        <div className="shop-chrome contents">
+          <SiteHeader menu={menu} />
+        </div>
         <main id="main" className="flex-1">
           {children}
         </main>
-        <SiteFooter />
-        {/* The tab bar highlights the current page, so it reads the address: keep it in its own boundary. */}
-        <Suspense fallback={null}>
-          <MobileTabBar />
-        </Suspense>
+        <div className="shop-chrome contents">
+          <SiteFooter />
+          {/* The tab bar highlights the current page, so it reads the address: keep it in its own boundary. */}
+          <Suspense fallback={null}>
+            <MobileTabBar />
+          </Suspense>
+        </div>
         <WishlistSync />
         </CurrencyProvider>
       </body>

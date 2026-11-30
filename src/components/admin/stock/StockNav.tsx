@@ -18,7 +18,7 @@ const LINKS = [
 export function StockNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Stock" className="-mx-[var(--gutter)] mb-8 overflow-x-auto px-[var(--gutter)]">
+    <nav aria-label="Stock" className="-mx-4 mb-8 overflow-x-auto px-4 md:mx-0 md:px-0">
       <ul className="flex min-w-max gap-2">
         {LINKS.map((l) => {
           const active = l.href === "/admin/stock" ? path === "/admin/stock" || path.startsWith("/admin/stock/piece") : path.startsWith(l.href);

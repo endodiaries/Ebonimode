@@ -89,7 +89,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/stock/
         {tiles.map((t) => (
           <div key={t.label} className="bg-ivory p-5">
             <dt className="text-base text-ink-soft">{t.label}</dt>
-            <dd className="font-display mt-2 text-2xl tabular-nums">{t.value}</dd>
+            <dd className="mt-2 text-2xl font-medium tabular-nums">{t.value}</dd>
             {t.note && <dd className="mt-1 text-sm text-ink-soft">{t.note}</dd>}
           </div>
         ))}

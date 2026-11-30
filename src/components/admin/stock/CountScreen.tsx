@@ -159,7 +159,7 @@ export function CountScreen({ pieces }: { pieces: CountPiece[] }) {
       </ul>
 
       {/* Always-visible footer with the running total and the next step. */}
-      <div className="pb-safe fixed inset-x-0 bottom-[var(--tabbar-h,0px)] z-30 border-t border-ink/15 bg-ivory md:bottom-0">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-ink/15 bg-ivory">
         <div className="gutter mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-3 py-3">
           <p className="text-base">
             <strong className="tabular-nums">{entries.length}</strong> {entries.length === 1 ? "size" : "sizes"} counted · <strong className="tabular-nums">{differences.length}</strong> different
