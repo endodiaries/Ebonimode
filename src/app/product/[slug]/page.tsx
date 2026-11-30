@@ -49,7 +49,7 @@ export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
-  const { card, description, fabricCare, images, sizeGuide, related, pairsWith, rating, reviews } = product;
+  const { card, description, fabricCare, images, sizeGuide, related, pairsWith, rating, reviews, artisan } = product;
   const { details, occasions, fabric, fabricWeight, lining, care } = product;
   const dept = DEPARTMENT[card.department];
   const price = formatPrice(card.priceNgn, card.tags);
@@ -177,6 +177,7 @@ export default async function ProductPage({ params }: Props) {
                   lining={lining}
                   care={care}
                   careNote={fabricCare}
+                  artisan={artisan}
                 />
               </div>
             </div>

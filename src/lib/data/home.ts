@@ -95,6 +95,7 @@ type ProductRow = {
   colourway_group_id: string | null;
   created_at: string;
   sleeve_length: string | null;
+  artisan_id: string | null;
   categories: { name: string; slug: string } | null;
   product_collections: { collections: { slug: string } | null }[];
   product_variants: VariantRow[];
@@ -112,7 +113,7 @@ async function fetchProducts(): Promise<ProductRow[]> {
   const { data, error } = await createPublicClient()
     .from("products")
     .select(
-      "id,name,slug,department,price_ngn,tags,is_featured,colour_family,colourway_group_id,created_at,sleeve_length," +
+      "id,name,slug,department,price_ngn,tags,is_featured,colour_family,colourway_group_id,created_at,sleeve_length,artisan_id," +
         "categories(name,slug),product_collections(collections(slug))," +
         "product_variants(size,stock,colour,colour_hex),product_images(cloudinary_public_id,alt,sort_order)",
     )
@@ -334,6 +335,12 @@ function toLookData(look: LookRow, all: Awaited<ReturnType<typeof fetchProducts>
         return p ? [{ id: h.id, x: Number(h.x_pct), y: Number(h.y_pct), product: toCard(p, all) }] : [];
       }),
   };
+}
+
+/** Product cards with the artisan who made each piece (used inside the cached Artisans loader). */
+export async function fetchCatalogueForArtisans(): Promise<(ProductCardData & { artisanId: string | null })[]> {
+  const all = await fetchProducts();
+  return all.map((p) => ({ ...toCard(p, all), artisanId: p.artisan_id }));
 }
 
 /** The first shown look, for the homepage. */

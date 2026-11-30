@@ -34,7 +34,7 @@ export function slugify(name: string, fallback = "item"): string {
 }
 
 /** A slug that no other row in `table` uses yet. */
-export async function uniqueSlug(db: Db, table: "collections" | "products" | "categories" | "looks", name: string, ignoreId?: string): Promise<string> {
+export async function uniqueSlug(db: Db, table: "collections" | "products" | "categories" | "looks" | "blog_posts" | "artisans", name: string, ignoreId?: string): Promise<string> {
   const base = slugify(name);
   for (let n = 1; n < 50; n++) {
     const slug = n === 1 ? base : `${base}-${n}`;
@@ -50,14 +50,14 @@ export async function uniqueSlug(db: Db, table: "collections" | "products" | "ca
  */
 export async function moveInList(
   db: Db,
-  table: "collections" | "hero_slides" | "categories" | "looks" | "size_guides",
+  table: "collections" | "hero_slides" | "categories" | "looks" | "size_guides" | "artisans",
   id: string,
   dir: -1 | 1,
   scope?: { column: "department"; value: string | null },
 ): Promise<void> {
   let query = db.from(table).select("id").order("sort_order");
-  // size_guides has no created_at column; the others break ties by age.
-  if (table !== "size_guides") query = query.order("created_at");
+  // size_guides and artisans have no created_at column; the others break ties by age.
+  if (table !== "size_guides" && table !== "artisans") query = query.order("created_at");
   if (scope) query = scope.value === null ? query.is(scope.column, null) : query.eq(scope.column, scope.value);
   const { data } = await query;
   const list = (data ?? []).map((r) => r.id as string);

@@ -27,10 +27,12 @@ export const ADMIN_GROUPS: { title: string; links: { href: string; label: string
     ],
   },
   {
-    title: "Homepage",
+    title: "Content",
     links: [
       { href: "/admin/hero", label: "Homepage slides" },
       { href: "/admin/looks", label: "Shop the Look" },
+      { href: "/admin/journal", label: "Journal" },
+      { href: "/admin/artisans", label: "Artisans" },
     ],
   },
   {

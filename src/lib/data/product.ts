@@ -13,6 +13,8 @@ export type ProductDetail = {
   occasions: string[];
   fabric: string | null;
   fabricWeight: string | null;
+  /** Who made the piece, when set and their profile is shown. */
+  artisan: { name: string; slug: string; craft: string | null } | null;
   lining: string | null;
   care: string[];
   images: { publicId: string; alt: string }[];
@@ -43,7 +45,7 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
     const [detail, guide] = await Promise.all([
       db
         .from("products")
-        .select("description,fabric_care,details,occasions,fabric,fabric_weight,lining,care,avg_rating,review_count,product_images(cloudinary_public_id,alt,sort_order)")
+        .select("description,fabric_care,details,occasions,fabric,fabric_weight,lining,care,avg_rating,review_count,product_images(cloudinary_public_id,alt,sort_order),artisans(name,slug,craft)")
         .eq("id", card.id)
         .single(),
       // Unisex pieces have no chart of their own: letter-sized ones (S–XXL) use the men's
@@ -69,6 +71,7 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
       avg_rating: number;
       review_count: number;
       product_images: { cloudinary_public_id: string; alt: string | null; sort_order: number }[];
+      artisans: { name: string; slug: string; craft: string | null } | null;
     };
     const row = detail.data as unknown as Row;
     type GuideRow = { name: string; unit: string; table_data: { columns: string[]; rows: (string | null)[][] }; notes: string | null };
@@ -95,6 +98,7 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
       occasions: row.occasions ?? [],
       fabric: row.fabric,
       fabricWeight: row.fabric_weight,
+      artisan: row.artisans ?? null,
       lining: row.lining,
       care: row.care ?? [],
       images: [...row.product_images]

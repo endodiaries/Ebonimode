@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, type KeyboardEvent } from "react";
 import type { SizeGuide } from "@/lib/data/product";
 
@@ -13,12 +14,14 @@ type Props = {
   care: string[];
   /** Older free-text care note, shown when no structured care lines exist. */
   careNote: string | null;
+  /** Who made the piece (Craft & care). */
+  artisan?: { name: string; slug: string; craft: string | null } | null;
 };
 
 /** Details, Size guide and Fabric & care as tabs under the product description. */
-export function ProductTabs({ details, occasions, sizeGuide, fabric, weight, lining, care, careNote }: Props) {
+export function ProductTabs({ details, occasions, sizeGuide, fabric, weight, lining, care, careNote, artisan }: Props) {
   const uid = useId();
-  const hasFabric = Boolean(fabric || weight || lining || care.length > 0 || careNote);
+  const hasFabric = Boolean(fabric || weight || lining || care.length > 0 || careNote || artisan);
   const tabs = [
     details.length > 0 || occasions.length > 0 ? { key: "details", label: "Details" } : null,
     sizeGuide ? { key: "size", label: "Size guide" } : null,
@@ -141,6 +144,15 @@ export function ProductTabs({ details, occasions, sizeGuide, fabric, weight, lin
             </div>
           ) : (
             careNote && <p className="mt-3 border border-ink/15 bg-white p-5">{careNote}</p>
+          )}
+          {artisan && (
+            <p className="mt-3 border border-ink/15 bg-white p-5 text-center">
+              <span className="label block text-ink-soft">Made by</span>
+              <Link href={`/artisans#${artisan.slug}`} className="text-link font-editorial mt-3 inline-block text-xl italic">
+                {artisan.name}
+              </Link>
+              {artisan.craft && <span className="mt-1 block text-ink-soft">{artisan.craft}</span>}
+            </p>
           )}
         </div>
       )}

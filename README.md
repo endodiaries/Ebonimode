@@ -135,3 +135,6 @@ Setup:
 3. In Supabase → Edge Functions → Secrets: the same four plus `SITE_URL`, then redeploy `payment-webhook` and `payment-verify`.
 4. Admin → Emails shows a setup checklist, sends a test email, and lists every email with failures.
 5. Optional: send Supabase Auth's own emails (confirm address, reset password) through Resend: Supabase → Authentication → SMTP, host `smtp.resend.com`, port 465, user `resend`, password = the API key.
+
+## Journal and Artisans
+Written in the admin (Content → Journal / Artisans) as plain text with light formatting (blank line = paragraph, `## Heading`, `- list`, `1. list`, `> quote`, `**bold**`, `*italic*`, `[link](https://…)`), rendered by `src/lib/content/markup.tsx` without ever accepting HTML. Stories need a cover photo to publish (with BlogPosting JSON-LD and their own SEO title and description); artisan profiles need a photo and a few lines of story to be shown, and the pieces ticked on a profile show "Made by" in Fabric & care. Lookbook, Reviews, Journal and Artisans are linked from the menu, footer and sitemap only once they have content (`getExplorePages`).
