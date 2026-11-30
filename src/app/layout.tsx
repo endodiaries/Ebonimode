@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { WishlistSync } from "@/components/account/WishlistSync";
 import { CurrencyProvider } from "@/lib/currency";
-import { getDisplayCurrencies, getMenuData } from "@/lib/data/home";
+import { getDisplayCurrencies, getExplorePages, getMenuData } from "@/lib/data/home";
 import { BRAND_NAME, BRAND_STORY, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -51,7 +51,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [menu, currencies] = await Promise.all([getMenuData(), getDisplayCurrencies()]);
+  const [menu, currencies, explore] = await Promise.all([getMenuData(), getDisplayCurrencies(), getExplorePages()]);
   return (
     <html lang="en-NG" className={`${jost.variable} ${marcellus.variable}`}>
       <body className="flex min-h-dvh flex-col">
@@ -64,13 +64,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <CurrencyProvider currencies={currencies}>
         {/* .shop-chrome is hidden on admin pages (see .admin-shell in globals.css). */}
         <div className="shop-chrome contents">
-          <SiteHeader menu={menu} />
+          <SiteHeader menu={menu} explore={explore} />
         </div>
         <main id="main" className="flex-1">
           {children}
         </main>
         <div className="shop-chrome contents">
-          <SiteFooter />
+          <SiteFooter explore={explore} />
           {/* The tab bar highlights the current page, so it reads the address: keep it in its own boundary. */}
           <Suspense fallback={null}>
             <MobileTabBar />

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import wordmark from "@/assets/ebonimode-wordmark.png";
 import { AccountIcon, BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from "@/components/icons";
 import { colourFamilyToken } from "@/lib/colour";
-import type { MenuData } from "@/lib/data/home";
+import type { ExplorePages, MenuData } from "@/lib/data/home";
 import { useBagCount } from "@/lib/bag";
 import { contact, primaryNav, socialLinks } from "@/lib/site";
 import { CurrencySwitcher } from "./CurrencySwitcher";
@@ -22,6 +22,13 @@ const DRAWER_WORLD = [
   { label: "About us", href: "/about", note: "Our story, vision and values" },
   { label: "Our impact", href: "/impact", note: "Artisans, culture and conscious making" },
   { label: "Contact", href: "/contact", note: "WhatsApp, email and our Lagos address" },
+];
+/** Pages that appear only once they have real content (see getExplorePages). */
+const DRAWER_OPTIONAL: { key: keyof ExplorePages; label: string; href: string; note: string }[] = [
+  { key: "lookbook", label: "Lookbook", href: "/lookbook", note: "Pieces styled together, ready to shop" },
+  { key: "journal", label: "Journal", href: "/journal", note: "Stories from the studio" },
+  { key: "artisans", label: "Artisans", href: "/artisans", note: "The hands behind each piece" },
+  { key: "reviews", label: "Reviews", href: "/reviews", note: "What customers say" },
 ];
 const DRAWER_HELP = [
   { label: "Size guide", href: "/size-guide" },
@@ -40,7 +47,8 @@ const iconBtn =
  * scroll up. A menu button (every screen size) opens a drawer with the shop, our world (about,
  * impact, contact), help pages and shortcuts; on desktop each department also opens a mega-menu.
  */
-export function SiteHeader({ menu }: { menu: MenuData }) {
+export function SiteHeader({ menu, explore }: { menu: MenuData; explore: ExplorePages }) {
+  const world = [...DRAWER_WORLD, ...DRAWER_OPTIONAL.filter((l) => explore[l.key])];
   const bagCount = useBagCount();
   const [hidden, setHidden] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -189,7 +197,7 @@ export function SiteHeader({ menu }: { menu: MenuData }) {
               Our world
             </p>
             <ul className="mt-3 divide-y divide-ink/10 border-y border-ink/10">
-              {DRAWER_WORLD.map((l) => (
+              {world.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="group block py-4">
                     <span className="block text-lg group-hover:text-emerald">{l.label}</span>

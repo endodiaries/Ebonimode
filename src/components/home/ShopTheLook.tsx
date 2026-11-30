@@ -13,7 +13,7 @@ import type { LookData } from "@/lib/data/home";
  * Campaign photo with numbered hotspots. Every piece in the look is listed beside it;
  * tapping a hotspot highlights its piece in the list.
  */
-export function ShopTheLook({ look }: { look: LookData }) {
+export function ShopTheLook({ look, heading: Heading = "h3" }: { look: LookData; heading?: "h2" | "h3" }) {
   const [selected, setSelected] = useState(0);
   const field = look.themeHex ?? "#EFE6D8";
   const tone = readableOn(field) === "ink" ? "text-ink" : "text-ivory";
@@ -54,7 +54,8 @@ export function ShopTheLook({ look }: { look: LookData }) {
       </div>
 
       <div>
-        <h3 className="font-display text-2xl leading-tight md:text-3xl">{look.title}</h3>
+        <Heading className="font-display text-2xl leading-tight md:text-3xl">{look.title}</Heading>
+        {look.description && <p className="mt-3 text-pretty text-ink-soft">{look.description}</p>}
         <ol className="mt-6 divide-y divide-ink/15 border-y border-ink/15">
           {look.hotspots.map((h, i) => {
             const href = `/product/${h.product.slug}`;

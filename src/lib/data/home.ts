@@ -70,6 +70,7 @@ export type ProductCardData = {
 export type LookData = {
   title: string;
   slug: string;
+  description: string | null;
   image: string;
   themeHex: string | null;
   hotspots: { id: string; x: number; y: number; product: ProductCardData }[];
@@ -307,45 +308,77 @@ export async function getDepartmentCounts(): Promise<{ women: number; men: numbe
   }
 }
 
+type LookRow = {
+  title: string;
+  slug: string;
+  description: string | null;
+  image_public_id: string;
+  collections: { theme_hex: string | null } | null;
+  look_hotspots: { id: string; x_pct: number; y_pct: number; sort_order: number; product_id: string }[];
+};
+
+const LOOK_SELECT = "title,slug,description,image_public_id,collections(theme_hex),look_hotspots(id,x_pct,y_pct,sort_order,product_id)";
+
+/** A look with its tags turned into product cards; tags on pieces that are not in the shop are left out. */
+function toLookData(look: LookRow, all: Awaited<ReturnType<typeof fetchProducts>>): LookData {
+  return {
+    title: look.title,
+    slug: look.slug,
+    description: look.description,
+    image: look.image_public_id,
+    themeHex: look.collections?.theme_hex ?? null,
+    hotspots: [...look.look_hotspots]
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .flatMap((h) => {
+        const p = all.find((o) => o.id === h.product_id);
+        return p ? [{ id: h.id, x: Number(h.x_pct), y: Number(h.y_pct), product: toCard(p, all) }] : [];
+      }),
+  };
+}
+
+/** The first shown look, for the homepage. */
 export async function getFeaturedLook(): Promise<LookData | null> {
+  return (await getLooks())[0] ?? null;
+}
+
+/** Every shown look, in the admin's order, for the Lookbook page. */
+export async function getLooks(): Promise<LookData[]> {
   "use cache";
   cacheLife("minutes"); // stock changes with every sale: keep it fresh
   cacheTag("looks", "products");
   try {
-    const { data, error } = await createPublicClient()
-      .from("looks")
-      .select("title,slug,image_public_id,collections(theme_hex),look_hotspots(id,x_pct,y_pct,sort_order,product_id)")
-      .eq("is_published", true)
-      .order("sort_order")
-      .order("created_at")
-      .limit(1)
-      .maybeSingle();
+    const { data, error } = await createPublicClient().from("looks").select(LOOK_SELECT).eq("is_published", true).order("sort_order").order("created_at");
     if (error) throw error;
-    if (!data) return null;
-    type Row = {
-      title: string;
-      slug: string;
-      image_public_id: string;
-      collections: { theme_hex: string | null } | null;
-      look_hotspots: { id: string; x_pct: number; y_pct: number; sort_order: number; product_id: string }[];
-    };
-    const look = data as unknown as Row;
     const all = await fetchProducts();
-    return {
-      title: look.title,
-      slug: look.slug,
-      image: look.image_public_id,
-      themeHex: look.collections?.theme_hex ?? null,
-      hotspots: [...look.look_hotspots]
-        .sort((a, b) => a.sort_order - b.sort_order)
-        .flatMap((h) => {
-          const p = all.find((o) => o.id === h.product_id);
-          return p ? [{ id: h.id, x: Number(h.x_pct), y: Number(h.y_pct), product: toCard(p, all) }] : [];
-        }),
-    };
+    return ((data ?? []) as unknown as LookRow[]).map((l) => toLookData(l, all)).filter((l) => l.hotspots.length > 0);
   } catch (e) {
-    console.error("getFeaturedLook failed", e);
-    return null;
+    console.error("getLooks failed", e);
+    return [];
+  }
+}
+
+export type ExplorePages = { lookbook: boolean; reviews: boolean; journal: boolean; artisans: boolean };
+
+/**
+ * Which optional pages have something to show. The menu and footer link to Lookbook, Reviews,
+ * Journal and Artisans only when they do: no empty pages, no placeholders.
+ */
+export async function getExplorePages(): Promise<ExplorePages> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("looks", "reviews", "journal", "artisans");
+  try {
+    const db = createPublicClient();
+    const has = async (q: PromiseLike<{ count: number | null }>) => ((await q).count ?? 0) > 0;
+    const [lookbook, reviews, journal, artisans] = await Promise.all([
+      has(db.from("looks").select("id", { count: "exact", head: true }).eq("is_published", true)),
+      has(db.from("reviews").select("id", { count: "exact", head: true }).eq("status", "approved")),
+      has(db.from("blog_posts").select("id", { count: "exact", head: true }).eq("status", "published")),
+      has(db.from("artisans").select("id", { count: "exact", head: true }).eq("is_published", true)),
+    ]);
+    return { lookbook, reviews, journal, artisans };
+  } catch {
+    return { lookbook: false, reviews: false, journal: false, artisans: false };
   }
 }
 

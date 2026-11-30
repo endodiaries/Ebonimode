@@ -2,11 +2,21 @@ import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { StrataDivider } from "@/components/brand/StrataDivider";
+import type { ExplorePages } from "@/lib/data/home";
 import { BRAND_STORY, footerNav, paymentMethods, socialLinks } from "@/lib/site";
+
+/** Explore pages that appear only once they have real content. */
+const OPTIONAL: { key: keyof ExplorePages; label: string; href: string }[] = [
+  { key: "lookbook", label: "Lookbook", href: "/lookbook" },
+  { key: "journal", label: "Journal", href: "/journal" },
+  { key: "artisans", label: "Artisans", href: "/artisans" },
+  { key: "reviews", label: "Reviews", href: "/reviews" },
+];
 import logo from "@/assets/ebonimode-logo-light.png";
 
 /** Strata divider, then the footer. The full logo sits here, straight on the green, with the name in ivory. */
-export function SiteFooter() {
+export function SiteFooter({ explore }: { explore: ExplorePages }) {
+  const nav = footerNav.map((g) => (g.title === "Explore" ? { ...g, links: [...g.links, ...OPTIONAL.filter((l) => explore[l.key])] } : g));
   return (
     <footer className="mt-auto">
       <StrataDivider />
@@ -20,7 +30,7 @@ export function SiteFooter() {
           </div>
 
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
-            {footerNav.map((group) => (
+            {nav.map((group) => (
               <nav key={group.title} aria-label={group.title}>
                 <h2 className="label mb-4 text-marigold">{group.title}</h2>
                 <ul className="space-y-1">
