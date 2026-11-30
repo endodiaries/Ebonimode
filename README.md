@@ -80,6 +80,8 @@ The admin Stock section covers levels, per-size settings (cost price, reorder le
 
 Also in the admin: Reviews (approve, reject, reply; approving marks verified purchases), Promo codes (percentage or amount off, minimum spend, usage limit, dates, some pieces or collections only; checked again by `create-order`), Delivery (zones by country and the options and fees offered at checkout) and Customers (accounts and guest buyers with their orders and spend).
 
+Catalogue tools: Categories (name, department, menu order, show in menu), Size guides (grid editor with paste-from-spreadsheet; the first guide per department is used on product pages and by the size finder, which needs the women's "Bust" row and the men's "Chest" column) and Shop the Look (upload the photo, tap to tag pieces, drag or arrow-key to move; framed 4:5 exactly as on the homepage; the first shown look is featured).
+
 Payment Edge Functions and their setup notes are in `supabase/functions/` and [supabase/PAYMENTS_README.md](supabase/PAYMENTS_README.md).
 
 ### Sample data

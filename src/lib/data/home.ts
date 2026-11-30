@@ -317,6 +317,7 @@ export async function getFeaturedLook(): Promise<LookData | null> {
       .select("title,slug,image_public_id,collections(theme_hex),look_hotspots(id,x_pct,y_pct,sort_order,product_id)")
       .eq("is_published", true)
       .order("sort_order")
+      .order("created_at")
       .limit(1)
       .maybeSingle();
     if (error) throw error;

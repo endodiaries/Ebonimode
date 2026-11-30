@@ -34,7 +34,7 @@ export function slugify(name: string, fallback = "item"): string {
 }
 
 /** A slug that no other row in `table` uses yet. */
-export async function uniqueSlug(db: Db, table: "collections" | "products", name: string, ignoreId?: string): Promise<string> {
+export async function uniqueSlug(db: Db, table: "collections" | "products" | "categories" | "looks", name: string, ignoreId?: string): Promise<string> {
   const base = slugify(name);
   for (let n = 1; n < 50; n++) {
     const slug = n === 1 ? base : `${base}-${n}`;
@@ -48,8 +48,18 @@ export async function uniqueSlug(db: Db, table: "collections" | "products", name
  * Moves one row a place earlier or later in a sort_order list and renumbers the whole list
  * 0, 1, 2… so duplicate numbers from older data stop causing jumps.
  */
-export async function moveInList(db: Db, table: "collections" | "hero_slides", id: string, dir: -1 | 1): Promise<void> {
-  const { data } = await db.from(table).select("id").order("sort_order").order("created_at");
+export async function moveInList(
+  db: Db,
+  table: "collections" | "hero_slides" | "categories" | "looks" | "size_guides",
+  id: string,
+  dir: -1 | 1,
+  scope?: { column: "department"; value: string | null },
+): Promise<void> {
+  let query = db.from(table).select("id").order("sort_order");
+  // size_guides has no created_at column; the others break ties by age.
+  if (table !== "size_guides") query = query.order("created_at");
+  if (scope) query = scope.value === null ? query.is(scope.column, null) : query.eq(scope.column, scope.value);
+  const { data } = await query;
   const list = (data ?? []).map((r) => r.id as string);
   const i = list.indexOf(id);
   const j = i + dir;
