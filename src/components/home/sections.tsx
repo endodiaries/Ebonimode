@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { CldImage } from "@/components/brand/CldImage";
+import { Lockup } from "@/components/brand/Lockup";
 import { LockIcon, QualityIcon, TapeIcon, TruckIcon } from "@/components/icons";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import { readableOn } from "@/lib/colour";
@@ -188,7 +189,9 @@ export function OurStory() {
           </div>
         )}
         <div className={cloudinaryEnabled ? "max-w-xl" : "mx-auto max-w-3xl text-center md:col-span-2"} data-reveal>
-          <h2 className="font-display text-xl md:text-2xl">Our story</h2>
+          <h2 className="font-display text-xl md:text-2xl">
+            <Lockup script="Our" caps="Story" />
+          </h2>
           <p className="mt-6 font-editorial text-xl leading-relaxed md:text-2xl md:leading-relaxed">{BRAND_STORY}</p>
           <dl className="mt-10 grid gap-6 border-t border-ink/15 pt-8 text-left sm:grid-cols-3">
             {CRAFT.map((c) => (
@@ -287,7 +290,9 @@ export function NewsletterSection({ children }: { children: ReactNode }) {
   return (
     <section className="gutter bg-sand py-16 text-center md:py-24">
       <div data-reveal>
-        <h2 className="font-display text-xl md:text-2xl">Newsletter</h2>
+        <h2 className="font-display text-xl md:text-2xl">
+          <Lockup script="Stay close" caps="Newsletter" />
+        </h2>
         <p className="mt-4 mb-10 text-ink-soft">Be first to see new collections and stories from the studio.</p>
         {children}
       </div>

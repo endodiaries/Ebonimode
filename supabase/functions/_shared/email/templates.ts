@@ -43,6 +43,18 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export const naira = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || "there";
 
+/**
+ * The logo kit's email header once the site is live (images need a public address); the
+ * wordmark in text before that, and as the image's alt text so it reads with images off.
+ */
+function masthead(brand: Brand): string {
+  const live = /^https:\/\//.test(brand.siteUrl) && !/localhost|127\.0\.0\.1/.test(brand.siteUrl);
+  if (live) {
+    return `<a href="${brand.siteUrl}" style="text-decoration:none;"><img src="${brand.siteUrl}/brand/email-header.png" width="600" height="150" alt="Ebonímode" style="display:block;width:100%;max-width:600px;height:auto;border:0;font-family:${SERIF};font-size:22px;letter-spacing:6px;color:${INK};"></a>`;
+  }
+  return `<a href="${brand.siteUrl}" style="font-family:${SERIF};font-size:22px;letter-spacing:6px;color:${INK};text-decoration:none;">EBONÍMODE</a>`;
+}
+
 /** The shared frame: wordmark, content, contact footer. Readable without images. */
 function frame(brand: Brand, preheader: string, body: string, footnote: string): string {
   return `<!doctype html>
@@ -53,7 +65,7 @@ function frame(brand: Brand, preheader: string, body: string, footnote: string):
 <tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
 <tr><td align="center" style="padding:0 0 28px;border-bottom:1px solid ${SAND};">
-<a href="${brand.siteUrl}" style="font-family:${SERIF};font-size:22px;letter-spacing:6px;color:${INK};text-decoration:none;">EBONÍMODE</a>
+${masthead(brand)}
 </td></tr>
 <tr><td style="padding:32px 0;font-family:${SANS};font-size:16px;line-height:1.6;color:${INK};">${body}</td></tr>
 <tr><td style="padding:24px 0 0;border-top:1px solid ${SAND};font-family:${SANS};font-size:13px;line-height:1.6;color:${SOFT};">

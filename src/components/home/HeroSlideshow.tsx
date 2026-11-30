@@ -159,7 +159,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
 
             <div className="hero-copy gutter">
               {s.context && (
-                <p className="hero-line label" style={{ "--i": 0 } as CSSProperties}>
+                <p className="hero-line hero-script font-script" style={{ "--i": 0 } as CSSProperties}>
                   {s.context}
                 </p>
               )}

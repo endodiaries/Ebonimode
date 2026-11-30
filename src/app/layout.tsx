@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Jost, Marcellus } from "next/font/google";
+import { Jost, Marcellus, Pinyon_Script } from "next/font/google";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -23,6 +23,14 @@ const marcellus = Marcellus({
   weight: "400",
   subsets: ["latin", "latin-ext"],
   variable: "--font-marcellus",
+  display: "swap",
+});
+
+/** Calligraphy accents only (one word over spaced capitals, sign-offs): Pinyon Script, a formal copperplate. Chosen by the owner, 30 Nov 2026. */
+const pinyon = Pinyon_Script({
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-pinyon",
   display: "swap",
 });
 
@@ -53,7 +61,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [menu, currencies, explore] = await Promise.all([getMenuData(), getDisplayCurrencies(), getExplorePages()]);
   return (
-    <html lang="en-NG" className={`${jost.variable} ${marcellus.variable}`}>
+    <html lang="en-NG" className={`${jost.variable} ${marcellus.variable} ${pinyon.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
