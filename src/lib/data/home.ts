@@ -79,7 +79,7 @@ export type LookData = {
 export type MenuData = {
   categories: { name: string; slug: string; department: "women" | "men" | "unisex" | null }[];
   colours: { department: "women" | "men"; families: string[] }[];
-  collections: { name: string; slug: string; themeHex: string; bannerPublicId: string | null }[];
+  collections: { name: string; slug: string; themeHex: string }[];
 };
 
 type VariantRow = { size: string | null; stock: number; colour: string | null; colour_hex: string | null };
@@ -456,7 +456,7 @@ export async function getMenuData(): Promise<MenuData> {
         { department: "women", families: families("women") },
         { department: "men", families: families("men") },
       ],
-      collections: collections.map((c) => ({ name: c.name, slug: c.slug, themeHex: c.themeHex, bannerPublicId: c.bannerPublicId })),
+      collections: collections.map((c) => ({ name: c.name, slug: c.slug, themeHex: c.themeHex })),
     };
   } catch (e) {
     console.error("getMenuData failed", e);

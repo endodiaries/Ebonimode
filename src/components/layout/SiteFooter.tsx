@@ -12,7 +12,7 @@ const OPTIONAL: { key: keyof ExplorePages; label: string; href: string }[] = [
   { key: "artisans", label: "Artisans", href: "/artisans" },
   { key: "reviews", label: "Reviews", href: "/reviews" },
 ];
-import logo from "@/assets/brand/ebonimode-mono-ivory.svg";
+import logo from "@/assets/brand/ebonimode-logo-mono-ivory.svg";
 
 /** Strata divider, then the footer. The full logo sits here in Mono Ivory, as the brand system asks for emerald backgrounds. */
 export function SiteFooter({ explore }: { explore: ExplorePages }) {
@@ -27,7 +27,6 @@ export function SiteFooter({ explore }: { explore: ExplorePages }) {
               <Image src={logo} alt="Ebonímode logo" width={104} unoptimized className="h-auto w-[6.5rem]" />
             </Link>
             <p className="mt-6 max-w-sm font-editorial text-lg leading-snug italic text-ivory/90">{BRAND_STORY}</p>
-            <p className="font-script mt-5 text-[2rem] text-marigold">with love, from Lagos</p>
           </div>
 
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Lockup } from "@/components/brand/Lockup";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
@@ -10,14 +9,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  */
 export function ProductRail({
   title,
-  script,
   href,
   linkLabel,
   children,
 }: {
   title: string;
-  /** Optional calligraphy word above the title (e.g. "Shop" over NEW ARRIVALS). */
-  script?: string;
   href?: string;
   linkLabel?: string;
   children: ReactNode;
@@ -48,9 +44,9 @@ export function ProductRail({
   };
 
   return (
-    <section className="py-12 md:py-16" aria-label={script ? `${script} ${title}` : title}>
+    <section className="py-12 md:py-16" aria-label={title}>
       <div className="gutter mb-6 flex items-end justify-between gap-6 md:mb-8">
-        <h2 className="font-display text-xl md:text-2xl">{script ? <Lockup script={script} caps={title} /> : title}</h2>
+        <h2 className="font-display text-xl md:text-2xl">{title}</h2>
         <div className="flex items-center gap-6">
           {href && linkLabel && (
             <Link href={href} className="text-link label whitespace-nowrap">

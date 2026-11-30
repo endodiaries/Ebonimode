@@ -42,8 +42,6 @@
   --font-display: var(--font-marcellus), Georgia, "Times New Roman", serif;
   --font-editorial: var(--font-jost), "Helvetica Neue", Arial, sans-serif;
   --font-sans: var(--font-jost), "Helvetica Neue", Arial, sans-serif;
-  /* Calligraphy accents only: never body text, prices, sizes or buttons */
-  --font-script: var(--font-pinyon), "Snell Roundhand", "Apple Chancery", cursive;
 
   /* Motion easing */
   --ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
@@ -62,8 +60,6 @@
 
   /* Layout */
   --header-h: 4rem;
-  /* The full masthead (top line, wordmark, departments): the hero fills the screen below it */
-  --masthead-h: 6.5625rem;
   --tabbar-h: 3.75rem;
   --gutter: clamp(1rem, 4vw, 3rem);
 
@@ -73,7 +69,6 @@
 @media (min-width: 768px) {
   :root {
     --header-h: 5rem;
-    --masthead-h: 7rem;
   }
 }
 
@@ -896,11 +891,11 @@ body {
 
 /* Hero size: fills the screen below the header (and above the tab bar on phones) */
 .hero {
-  height: clamp(36rem, calc(100svh - var(--masthead-h)), 56rem);
+  height: clamp(36rem, calc(100svh - var(--header-h)), 56rem);
 }
 @media (max-width: 767px) {
   .hero {
-    height: max(36rem, calc(100svh - var(--masthead-h) - var(--tabbar-h)));
+    height: max(36rem, calc(100svh - var(--header-h) - var(--tabbar-h)));
   }
   .hero-stage {
     height: 56%;
@@ -1244,79 +1239,4 @@ body:has(.admin-shell) {
 }
 .admin-menu summary::-webkit-details-marker {
   display: none;
-}
-
-/* ──────────────────────────────────────────────────────────────
-   CALLIGRAPHY (owner, 30 Nov 2026: Pinyon Script). One flowing word over
-   the spaced Marcellus capitals, the couture way, and short sign-offs.
-   Script needs size to read: never below ~1.5rem.
-   ────────────────────────────────────────────────────────────── */
-.font-script {
-  font-family: var(--font-script);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  line-height: 1;
-}
-/* The lockup: a script word floating just above the capitals */
-.lockup {
-  position: relative;
-  display: inline-block;
-  padding-top: 1.25em;
-}
-.lockup-script {
-  position: absolute;
-  top: -0.05em;
-  left: -0.1em;
-  font-size: 1.6em;
-  line-height: 0.9;
-  color: var(--color-emerald);
-  transform: rotate(-4deg);
-  transform-origin: left bottom;
-}
-.lockup-caps {
-  position: relative;
-  display: block;
-}
-/* Header: the masthead scrolls away; a compact bar slides down when scrolling back up. */
-.compact-bar {
-  transform: translate3d(0, -100%, 0);
-  transition: transform var(--dur-section) var(--ease-entrance);
-}
-.compact-bar[data-shown] {
-  transform: none;
-}
-/* Department links: a fine line draws in under the hovered or open one */
-.dept-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.35rem;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-ui) var(--ease-entrance);
-}
-.dept-link:hover::after,
-.dept-link[aria-expanded="true"]::after,
-.dept-link[aria-current="page"]::after {
-  transform: scaleX(1);
-}
-
-@media (min-width: 1024px) {
-  :root {
-    --masthead-h: 10.75rem;
-  }
-}
-/* Hero: the collection name in calligraphy above the headline */
-.hero-script {
-  font-size: clamp(1.75rem, 6vw, 2.25rem);
-  color: var(--color-emerald);
-}
-@media (min-width: 768px) {
-  .hero-script {
-    font-size: clamp(2.25rem, 3vw, 3rem);
-  }
 }

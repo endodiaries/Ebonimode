@@ -114,10 +114,10 @@ function withHeroGroups(slides: HeroSlide[], catalogue: ProductCardData[]): Hero
 
 const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
 
-function Rail({ title, script, href, linkLabel, cards }: { title: string; script?: string; href: string; linkLabel: string; cards: ProductCardData[] }) {
+function Rail({ title, href, linkLabel, cards }: { title: string; href: string; linkLabel: string; cards: ProductCardData[] }) {
   if (cards.length === 0) return null;
   return (
-    <ProductRail title={title} script={script} href={href} linkLabel={linkLabel}>
+    <ProductRail title={title} href={href} linkLabel={linkLabel}>
       {cards.slice(0, RAIL_LENGTH).map((p, i) => (
         <li key={p.id}>
           <ProductCard product={p} index={i} />
@@ -222,7 +222,7 @@ export default async function HomePage() {
       <h1 className="sr-only">Ebonímode: Afrocentric modest fashion for women and men</h1>
       <HeroSlideshow slides={slides} />
 
-      <Rail script="Shop" title="New arrivals" href="/shop" linkLabel="Shop all" cards={newArrivals} />
+      <Rail title="Shop new arrivals" href="/shop" linkLabel="Shop all" cards={newArrivals} />
 
       <Statement />
 
