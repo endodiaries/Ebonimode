@@ -22,11 +22,12 @@ async function Overview() {
     { label: "Needs attention", value: String(o.attention), note: "Payment or stock to check", href: "/admin/orders?tab=attention", tone: o.attention ? "text-chestnut" : "" },
     { label: "Sold-out sizes", value: String(o.soldOutSizes), note: `${o.lowSizes} more running low · see what to reorder`, href: "/admin/stock/reorder", tone: o.soldOutSizes ? "text-crimson" : "" },
     { label: "Waiting for restock", value: String(o.waitingAlerts), note: "“Notify me” requests", href: "/admin/stock?view=waiting" },
+    { label: "Reviews waiting", value: String(o.reviewsWaiting), note: "To approve or reject", href: "/admin/reviews", tone: o.reviewsWaiting ? "text-emerald" : "" },
   ];
   return (
     <>
       <AdminTitle title="Overview" sub="Today at a glance. Tap any box to see the details." />
-      <ul className="grid grid-cols-2 gap-px bg-ink/10 md:grid-cols-3 xl:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-px bg-ink/10 md:grid-cols-3 xl:grid-cols-6">
         {tiles.map((t) => (
           <li key={t.label} className="bg-ivory">
             <Link href={t.href} className="block h-full p-5 transition-colors hover:bg-sand md:p-6">

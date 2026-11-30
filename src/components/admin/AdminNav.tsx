@@ -10,6 +10,10 @@ const LINKS = [
   { href: "/admin/products", label: "Products" },
   { href: "/admin/collections", label: "Collections" },
   { href: "/admin/hero", label: "Homepage slides" },
+  { href: "/admin/reviews", label: "Reviews" },
+  { href: "/admin/promos", label: "Promo codes" },
+  { href: "/admin/delivery", label: "Delivery" },
+  { href: "/admin/customers", label: "Customers" },
   { href: "/admin/currencies", label: "Exchange rates" },
 ];
 
