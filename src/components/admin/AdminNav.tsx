@@ -8,6 +8,8 @@ const LINKS = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/stock", label: "Stock" },
   { href: "/admin/products", label: "Products" },
+  { href: "/admin/collections", label: "Collections" },
+  { href: "/admin/hero", label: "Homepage slides" },
   { href: "/admin/currencies", label: "Exchange rates" },
 ];
 

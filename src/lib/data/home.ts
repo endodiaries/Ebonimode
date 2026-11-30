@@ -38,6 +38,10 @@ export type CollectionSummary = {
   description: string | null;
   themeHex: string;
   bannerPublicId: string | null;
+  /** Campaign film (Cloudinary video id): shown on the homepage instead of the banner. */
+  filmPublicId: string | null;
+  /** Optional line over the film, after the description. */
+  filmNote: string | null;
   productCount: number;
 };
 
@@ -171,7 +175,8 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
         "id,bg_hex,print_key,model_public_id,model_alt,tagline,story_name,collections(name,is_published),products(id,slug,status,department,product_collections(collections(name,is_published)))",
       )
       .eq("is_active", true)
-      .order("sort_order");
+      .order("sort_order")
+      .order("created_at");
     if (error) throw error;
     type Row = {
       id: string;
@@ -223,9 +228,10 @@ export async function getCollections(): Promise<CollectionSummary[]> {
   try {
     const { data, error } = await createPublicClient()
       .from("collections")
-      .select("id,name,slug,description,theme_hex,banner_public_id,product_collections(products(status))")
+      .select("id,name,slug,description,theme_hex,banner_public_id,banner_video_public_id,film_note,product_collections(products(status))")
       .eq("is_published", true)
-      .order("sort_order");
+      .order("sort_order")
+      .order("created_at");
     if (error) throw error;
     type Row = {
       id: string;
@@ -234,6 +240,8 @@ export async function getCollections(): Promise<CollectionSummary[]> {
       description: string | null;
       theme_hex: string | null;
       banner_public_id: string | null;
+      banner_video_public_id: string | null;
+      film_note: string | null;
       product_collections: { products: { status: string } | null }[];
     };
     return ((data ?? []) as unknown as Row[]).map((r) => ({
@@ -243,6 +251,8 @@ export async function getCollections(): Promise<CollectionSummary[]> {
       description: r.description,
       themeHex: r.theme_hex ?? "#EFE6D8",
       bannerPublicId: r.banner_public_id,
+      filmPublicId: r.banner_video_public_id,
+      filmNote: r.film_note,
       // Only published pieces count; drafts stay hidden from shoppers.
       productCount: r.product_collections.filter((l) => l.products?.status === "published").length,
     }));

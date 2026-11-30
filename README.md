@@ -68,6 +68,11 @@ Migrations are in `supabase/migrations/`. Apply them in order:
 | 0006_hero_slides.sql | admin-editable hero slides (renamed from a second `0005_` file so versions stay unique) |
 | 0007_hardening.sql | advisor fixes: pinned `search_path`, internal functions not callable over the API |
 | 0008_hero_slide_copy.sql | tagline and colour-story name on hero slides |
+| 0009_product_details.sql | product details, occasions, care and fabric |
+| 0010_hero_slide_product.sql | the piece each hero slide shows (`product_id`) |
+| 0011_collection_film.sql | `film_note` on collections; moves the Eko campaign film out of the code |
+
+Collections (banner photo, campaign film, colour, pieces, order) and homepage slides (piece, headline, colour, dates, order) are edited in the admin under Collections and Homepage slides.
 
 Payment Edge Functions and their setup notes are in `supabase/functions/` and [supabase/PAYMENTS_README.md](supabase/PAYMENTS_README.md).
 

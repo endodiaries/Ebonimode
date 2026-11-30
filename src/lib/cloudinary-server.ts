@@ -20,22 +20,30 @@ function sign(params: Record<string, string | number>): string {
   return createHash("sha1").update(base + apiSecret).digest("hex");
 }
 
-export type UploadTicket = { cloudName: string; apiKey: string; timestamp: number; signature: string; folder: string; publicId: string };
+export type UploadTicket = {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+  publicId: string;
+  resourceType: "image" | "video";
+};
 
-/** A one-off, signed permission to upload one image into `folder` as `publicId`. */
-export function uploadTicket(folder: string, publicId: string): UploadTicket {
+/** A one-off, signed permission to upload one image (or video) into `folder` as `publicId`. */
+export function uploadTicket(folder: string, publicId: string, resourceType: "image" | "video" = "image"): UploadTicket {
   const timestamp = Math.floor(Date.now() / 1000);
   const params = { folder, public_id: publicId, timestamp };
-  return { cloudName, apiKey, timestamp, signature: sign(params), folder, publicId };
+  return { cloudName, apiKey, timestamp, signature: sign(params), folder, publicId, resourceType };
 }
 
 /**
- * Makes a background-free, trimmed copy of an uploaded photo and stores it under
- * site/product-cutouts/, like every other product photo on the site. Cloudinary's background
+ * Makes a background-free, trimmed copy of an uploaded photo and stores it in `folder`
+ * (site/product-cutouts/ by default, like every other product photo on the site). Cloudinary's background
  * removal runs on first request and answers 423 while it works, so we wait for it first.
  * Returns the new public id, or null if removal did not finish in time.
  */
-export async function makeCutout(sourcePublicId: string, targetName: string): Promise<string | null> {
+export async function makeCutout(sourcePublicId: string, targetName: string, folder = "site/product-cutouts"): Promise<string | null> {
   const derived = `https://res.cloudinary.com/${cloudName}/image/upload/e_background_removal/e_trim/f_png/${sourcePublicId}`;
   let ready = false;
   for (let i = 0; i < 24; i++) {
@@ -49,7 +57,6 @@ export async function makeCutout(sourcePublicId: string, targetName: string): Pr
   }
   if (!ready) return null;
 
-  const folder = "site/product-cutouts";
   const timestamp = Math.floor(Date.now() / 1000);
   const params = { folder, overwrite: "true", public_id: targetName, timestamp };
   const form = new FormData();

@@ -34,16 +34,6 @@ import {
 
 const RAIL_LENGTH = 12;
 
-/** Campaign films by collection slug (Cloudinary video ids). Admin-editable in Phase 7. */
-const FILMS: Record<string, { publicId: string; lines: string[] }> = {
-  "chronicles-of-africa-eko": {
-    publicId: "site/video/campaign-4",
-    lines: [
-      "Inspired by the movement of Lagos’ waterways, with fluid wave patterns that pay homage to the lagoon and the Atlantic Ocean.",
-    ],
-  },
-};
-
 /** One card per style: the other colourways are a swatch away. */
 function onePerStyle(cards: ProductCardData[], skip = new Set<string>()) {
   const seen = new Set<string>();
@@ -185,15 +175,14 @@ export default async function HomePage() {
   const collectionBlock = (c: (typeof collections)[number], side: "left" | "right") => {
     // Every colourway gets its own card in a collection row (Eko III in blue and in green).
     const cards = catalogue.filter((p) => p.collections.includes(c.slug));
-    const film = FILMS[c.slug];
     return (
       <div key={c.id}>
-        {film ? (
+        {c.filmPublicId ? (
           <CampaignFilm
-            publicId={film.publicId}
+            publicId={c.filmPublicId}
             kicker={c.productCount > 0 ? `The film · ${pieces(c.productCount)}` : "The film"}
             title={c.name}
-            lines={[...(c.description ? [c.description] : []), ...film.lines]}
+            lines={[c.description, c.filmNote].filter((l): l is string => Boolean(l))}
             href={`/collections/${c.slug}`}
             linkLabel="Shop the collection"
           />

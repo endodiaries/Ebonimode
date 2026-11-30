@@ -16,8 +16,8 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const INK = "#1A1718";
-const IVORY = "#FAF6EF";
+export const INK = "#1A1718";
+export const IVORY = "#FAF6EF";
 
 /** Picks ink or ivory text, whichever reads better on the given background (WCAG contrast). */
 export function readableOn(bgHex: string): "ink" | "ivory" {
