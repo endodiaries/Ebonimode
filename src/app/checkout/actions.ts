@@ -1,5 +1,7 @@
 "use server";
 
+import { TOO_MANY, allow } from "@/lib/rate-limit";
+
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
@@ -59,6 +61,7 @@ async function callFunction(name: string, body: unknown, accessToken?: string) {
  * trusts a price from the browser. The order becomes paid only after verification.
  */
 export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> {
+  if (!(await allow("checkout", 10, 10 * 60_000))) return { error: TOO_MANY };
   const supabase = await createClient();
   const { data: session } = await supabase.auth.getSession();
   const token = session.session?.access_token;

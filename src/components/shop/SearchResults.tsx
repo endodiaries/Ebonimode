@@ -155,7 +155,7 @@ export function SearchResults({ products }: { products: ProductCardData[] }) {
             <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-4">
               {results.map((p, i) => (
                 <li key={p.id}>
-                  <ProductCard product={p} index={i} reveal={false} />
+                  <ProductCard product={p} index={i} reveal={false} layout="grid" />
                 </li>
               ))}
             </ul>

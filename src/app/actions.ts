@@ -1,5 +1,7 @@
 "use server";
 
+import { TOO_MANY, allow } from "@/lib/rate-limit";
+
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,6 +17,7 @@ export async function subscribeToNewsletter(_prev: NewsletterState, formData: Fo
   const raw = formData.get("email");
   const email = typeof raw === "string" ? raw.trim().toLowerCase().slice(0, 254) : "";
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address." };
+  if (!(await allow("newsletter", 5, 10 * 60_000))) return { error: TOO_MANY };
 
   const { error } = await createPublicClient().from("newsletter_subscribers").insert({ email, source: "homepage" });
   // 23505 = already subscribed. Treated as success so we never reveal who is on the list.
@@ -30,6 +33,7 @@ export type ReviewState = { ok?: boolean; error?: string; signIn?: boolean };
  */
 export async function submitReview(_prev: ReviewState, formData: FormData): Promise<ReviewState> {
   if (formData.get("company")) return { ok: true }; // honeypot
+  if (!(await allow("review", 5, 60 * 60_000))) return { error: TOO_MANY };
   const text = (key: string, max: number) => {
     const v = formData.get(key);
     return typeof v === "string" ? v.trim().slice(0, max) : "";

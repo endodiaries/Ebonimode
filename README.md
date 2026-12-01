@@ -138,3 +138,19 @@ Setup:
 
 ## Journal and Artisans
 Written in the admin (Content → Journal / Artisans) as plain text with light formatting (blank line = paragraph, `## Heading`, `- list`, `1. list`, `> quote`, `**bold**`, `*italic*`, `[link](https://…)`), rendered by `src/lib/content/markup.tsx` without ever accepting HTML. Stories need a cover photo to publish (with BlogPosting JSON-LD and their own SEO title and description); artisan profiles need a photo and a few lines of story to be shown, and the pieces ticked on a profile show "Made by" in Fabric & care. Lookbook, Reviews, Journal and Artisans are linked from the menu, footer and sitemap only once they have content (`getExplorePages`).
+
+## Tests
+```bash
+npm test                 # unit tests (Vitest): pricing, currency rounding, stock import, CSV, payment webhook signatures, email escaping
+npm run build && npm start   # then, in another terminal:
+npm run test:e2e         # Playwright on a phone and a desktop: browse, filter, bag, checkout page, accessibility (axe, WCAG 2.2 AA), health, headers, PWA, SEO files
+```
+Tests that write to the live database are opt-in (see `.env.example`): guest checkout up to Paystack (`E2E_CHECKOUT=1`), the back-in-stock sign-up and the admin product and stock flow (`E2E_WRITES=1` plus admin credentials).
+
+## Launch checklist (Phase 9)
+- **Analytics:** set `NEXT_PUBLIC_GA4_ID` and/or `NEXT_PUBLIC_META_PIXEL_ID`. A cookie banner appears; nothing loads until a visitor accepts. Events: `view_item`, `add_to_cart`, `begin_checkout`, `purchase` (Pixel: ViewContent, AddToCart, InitiateCheckout, Purchase). Prices are not sent for add-to-cart and purchase (the bag stores no prices by design).
+- **Error tracking:** set `SENTRY_DSN`. `src/instrumentation.ts` reports every server error; `app/error.tsx` and `app/global-error.tsx` show a calm message and report browser errors via `/api/client-error` (rate-limited).
+- **Uptime:** point an uptime monitor (UptimeRobot, Better Stack…) at `/api/health`; it returns 200 when the site and the database answer, 503 otherwise.
+- **Installable app:** `app/manifest.ts`, icons from the logo kit, and `public/sw.js`, which only shows `/offline` when a page cannot load (it never caches pages, prices or stock).
+- **Security:** headers in `next.config.ts` (nosniff, no framing, referrer policy, HSTS, permissions policy; no `X-Powered-By`), per-visitor rate limits on public forms (`src/lib/rate-limit.ts`), RLS on every table. Turn on Supabase → Authentication → leaked-password protection.
+- **Images:** photos on the site are served as AVIF (`format: "avif"` in `cldImage`); link previews keep `f_auto`.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { track } from "@/lib/analytics";
 
 /**
  * Guest shopping bag kept in local storage. It stores what was chosen, never a price:
@@ -64,6 +65,7 @@ export function addToBag(line: Omit<BagLine, "qty">, max: number): boolean {
     return false;
   }
   window.dispatchEvent(new Event(EVENT));
+  track("add_to_cart", { currency: "NGN", items: [{ item_id: line.productId, item_name: line.name, item_variant: line.size, quantity: 1 }] });
   return true;
 }
 

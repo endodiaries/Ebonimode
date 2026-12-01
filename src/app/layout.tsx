@@ -5,14 +5,18 @@ import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { WishlistSync } from "@/components/account/WishlistSync";
+import { Analytics } from "@/components/analytics/Analytics";
+import { ServiceWorker } from "@/components/layout/ServiceWorker";
 import { CurrencyProvider } from "@/lib/currency";
 import { getDisplayCurrencies, getExplorePages, getMenuData } from "@/lib/data/home";
 import { BRAND_NAME, BRAND_STORY, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 /** Text and UI: Jost, a clean geometric sans. */
+// Only the basic Latin files are preloaded; letters like ọ and ẹ (latin-ext) still load on
+// demand through unicode-range, so the first paint waits for half as many font files.
 const jost = Jost({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-jost",
   display: "swap",
@@ -21,7 +25,7 @@ const jost = Jost({
 /** Headings: Marcellus, a soft, flared classical face that reads feminine in spaced capitals. */
 const marcellus = Marcellus({
   weight: "400",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-marcellus",
   display: "swap",
 });
@@ -77,6 +81,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </div>
         <WishlistSync />
+        <Analytics />
+        <ServiceWorker />
         </CurrencyProvider>
       </body>
     </html>

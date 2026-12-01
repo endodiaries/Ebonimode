@@ -33,6 +33,7 @@ export function CldImage({ publicId, alt, sizes, className = "", crop, priority 
         cldImage(publicId, {
           width,
           quality: quality && quality < 60 ? "auto:eco" : "auto",
+          format: "avif",
           ...(crop ? { height: Math.round(width * crop.ratio), crop: "fill" as const, gravity: crop.gravity } : {}),
         })
       }

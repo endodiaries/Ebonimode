@@ -53,6 +53,10 @@ export function SiteHeader({ menu, explore }: { menu: MenuData; explore: Explore
   const [hidden, setHidden] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // The mega-menus and drawer are built the first time they could be needed (pointer or focus
+  // in the header, or the menu button), so the page has less to load and wake up.
+  const [armed, setArmed] = useState(false);
+  const [drawerReady, setDrawerReady] = useState(false);
   const lastY = useRef(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -89,7 +93,12 @@ export function SiteHeader({ menu, explore }: { menu: MenuData; explore: Explore
         transform: hidden && !menuOpen && !openMenu ? "translateY(-100%)" : "translateY(0)",
         viewTransitionName: "site-header",
       }}
-      onFocusCapture={() => setHidden(false)}
+      onFocusCapture={() => {
+        setHidden(false);
+        setArmed(true);
+      }}
+      onMouseEnter={() => setArmed(true)}
+      onTouchStart={() => setArmed(true)}
       onMouseLeave={() => setOpenMenu(null)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpenMenu(null);
@@ -107,7 +116,10 @@ export function SiteHeader({ menu, explore }: { menu: MenuData; explore: Explore
             aria-label="Open menu"
             aria-haspopup="dialog"
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(true)}
+            onClick={() => {
+              setDrawerReady(true);
+              setMenuOpen(true);
+            }}
           >
             <MenuIcon />
           </button>
@@ -161,9 +173,10 @@ export function SiteHeader({ menu, explore }: { menu: MenuData; explore: Explore
       </div>
 
       {/* Desktop mega-menu: one panel per department, shown on hover or keyboard focus */}
-      {primaryNav.map((l) => (
-        <MegaPanel key={l.label} label={l.label} href={l.href} menu={menu} open={openMenu === l.label} onNavigate={() => setOpenMenu(null)} />
-      ))}
+      {armed &&
+        primaryNav.map((l) => (
+          <MegaPanel key={l.label} label={l.label} href={l.href} menu={menu} open={openMenu === l.label} onNavigate={() => setOpenMenu(null)} />
+        ))}
 
       {/* Menu drawer for every screen size (native dialog: focus trap and Esc for free) */}
       <dialog
@@ -173,6 +186,8 @@ export function SiteHeader({ menu, explore }: { menu: MenuData; explore: Explore
         onClick={(e) => e.target === e.currentTarget && setMenuOpen(false)}
         className="menu-drawer m-0 h-dvh max-h-none w-[min(26rem,90vw)] max-w-none overflow-y-auto bg-ivory p-0 text-ink backdrop:bg-ink/40"
       >
+        {drawerReady && (
+        <>
         <div className="gutter sticky top-0 z-10 flex h-[var(--header-h)] items-center justify-between border-b border-ink/10 bg-ivory">
           <span className="label">Menu</span>
           <button type="button" className={`${iconBtn} -mr-2.5 flex`} aria-label="Close menu" onClick={() => setMenuOpen(false)}>
@@ -260,6 +275,8 @@ export function SiteHeader({ menu, explore }: { menu: MenuData; explore: Explore
             </div>
           </section>
         </nav>
+        </>
+        )}
       </dialog>
     </header>
   );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { ProductCardData } from "@/lib/data/home";
 import { siteUrl } from "@/lib/site";
 import { ProductListing } from "./ProductListing";
@@ -64,9 +64,8 @@ export function ListingShell({
             </header>
           )}
           {banner && <div className="h-6" />}
-          <Suspense fallback={<div className="min-h-[60vh]" />}>
-            <ProductListing products={products} hide={hide} />
-          </Suspense>
+          {/* Rendered in full on the server: the grid and its photos are in the first HTML. */}
+          <ProductListing products={products} hide={hide} />
         </div>
       </div>
     </>

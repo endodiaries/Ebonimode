@@ -8,7 +8,9 @@ import { PauseIcon, PlayIcon } from "@/components/icons";
 import { cloudinaryEnabled, cloudinaryLoader } from "@/lib/cloudinary";
 import type { HeroFigure, HeroSlide } from "@/lib/data/home";
 
-type State = { index: number; prev: number | null };
+/** `seen`: slides whose photos may load (shown so far, plus the next one). The others stay
+ *  empty until their turn, so the first slide's photos do not compete with all the rest. */
+type State = { index: number; prev: number | null; seen: number[] };
 
 
 /** "Modest by design. Bold by nature." becomes two lines that stagger in. */
@@ -44,22 +46,24 @@ function Model({ slide, first }: { slide: HeroSlide; first: boolean }) {
 const VARIANTS = ["arches", "cascade", "columns", "spotlight"] as const;
 
 /** One piece in the line-up; it links to the piece's page. */
-function Figure({ f, eager, n }: { f: HeroFigure; eager: boolean; n: number }) {
+function Figure({ f, eager, n, load }: { f: HeroFigure; eager: boolean; n: number; load: boolean }) {
   return (
     <Link href={`/product/${f.slug}`} className="hero-figure" style={{ "--n": n, ...(f.hex ? { "--tint": f.hex } : {}) } as CSSProperties}>
       <span className="hero-figure-art">
         <span className="hero-figure-frame" aria-hidden="true" />
+        {load && (
         <Image
-          src={f.publicId}
-          alt={f.alt}
-          fill
-          sizes="(min-width: 768px) 16rem, 30vw"
-          className="hero-figure-img object-contain object-bottom"
-          loader={cloudinaryLoader}
-          preload={eager}
-          fetchPriority={eager ? "high" : "auto"}
-          loading={eager ? "eager" : "lazy"}
-        />
+            src={f.publicId}
+            alt={f.alt}
+            fill
+            sizes="(min-width: 768px) 16rem, 30vw"
+            className="hero-figure-img object-contain object-bottom"
+            loader={cloudinaryLoader}
+            preload={eager}
+            fetchPriority={eager ? "high" : "auto"}
+            loading={eager ? "eager" : "lazy"}
+          />
+        )}
       </span>
     </Link>
   );
@@ -73,10 +77,14 @@ function Figure({ f, eager, n }: { f: HeroFigure; eager: boolean; n: number }) {
  */
 export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
   const count = slides.length;
-  const [{ index, prev }, go] = useReducer((s: State, to: number): State => {
-    const next = ((to % count) + count) % count;
-    return next === s.index ? s : { index: next, prev: s.index };
-  }, { index: 0, prev: null });
+  const [{ index, prev, seen }, go] = useReducer(
+    (s: State, to: number): State => {
+      const next = ((to % count) + count) % count;
+      if (next === s.index) return s;
+      return { index: next, prev: s.index, seen: [...new Set([...s.seen, next, (next + 1) % count])] };
+    },
+    { index: 0, prev: null, seen: [0, 1 % Math.max(count, 1)] },
+  );
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
@@ -140,7 +148,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
               {s.group.length > 1 ? (
                 <div className="hero-group" data-count={s.group.length}>
                   {s.group.map((f, n) => (
-                    <Figure key={f.slug} f={f} eager={i === 0} n={n} />
+                    <Figure key={f.slug} f={f} eager={i === 0} n={n} load={seen.includes(i)} />
                   ))}
                 </div>
               ) : (
@@ -148,10 +156,10 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                   {s.productSlug ? (
                     // The model links to the piece too; the named link below is the accessible one.
                     <Link href={`/product/${s.productSlug}`} tabIndex={-1} aria-hidden="true" className="absolute inset-0 block">
-                      <Model slide={s} first={i === 0} />
+                      {seen.includes(i) && <Model slide={s} first={i === 0} />}
                     </Link>
                   ) : (
-                    <Model slide={s} first={i === 0} />
+                    seen.includes(i) && <Model slide={s} first={i === 0} />
                   )}
                 </div>
               )}

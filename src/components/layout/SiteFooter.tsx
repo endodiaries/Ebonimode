@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
+import { CookieSettings } from "@/components/analytics/Analytics";
 import { StrataDivider } from "@/components/brand/StrataDivider";
 import type { ExplorePages } from "@/lib/data/home";
 import { BRAND_STORY, footerNav, paymentMethods, socialLinks } from "@/lib/site";
@@ -62,6 +63,7 @@ export function SiteFooter({ explore }: { explore: ExplorePages }) {
               ))}
             </ul>
           )}
+          <CookieSettings className="text-ivory/75 hover:text-ivory hover:underline" />
           <p>
             <span className="sr-only">We accept: </span>
             {paymentMethods.join(" · ")}

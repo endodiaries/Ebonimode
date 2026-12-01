@@ -25,7 +25,7 @@ export function WishlistView({ products }: { products: ProductCardData[] }) {
     <ul className="grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-4">
       {saved.map((p, i) => (
         <li key={p.id}>
-          <ProductCard product={p} index={i} reveal={false} />
+          <ProductCard product={p} index={i} reveal={false} layout="grid" />
         </li>
       ))}
     </ul>

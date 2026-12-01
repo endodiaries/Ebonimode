@@ -1,5 +1,7 @@
 "use server";
 
+import { TOO_MANY, allow } from "@/lib/rate-limit";
+
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { safeNextPath } from "@/lib/auth";
@@ -35,6 +37,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
 
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address.", email };
   if (!password) return { error: "Enter your password.", email };
+  if (!(await allow("sign-in", 10, 10 * 60_000))) return { error: TOO_MANY, email };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -58,6 +61,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (password.length < MIN_PASSWORD) {
     return { error: `Choose a password with at least ${MIN_PASSWORD} characters.`, email, fullName };
   }
+  if (!(await allow("sign-up", 5, 60 * 60_000))) return { error: TOO_MANY, email, fullName };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -93,6 +97,7 @@ export async function signInWithGoogle(formData: FormData): Promise<void> {
 export async function requestPasswordReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = text(formData, "email").toLowerCase();
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address.", email };
+  if (!(await allow("password-reset", 5, 60 * 60_000))) return { error: TOO_MANY, email };
 
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, {

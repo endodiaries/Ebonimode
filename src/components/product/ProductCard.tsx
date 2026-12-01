@@ -17,7 +17,7 @@ const isCutout = (publicId: string) => publicId.startsWith("site/product-cutouts
  * Product photo, or a colour field in the product's own colour until photos are uploaded.
  * With `hoverSwap`, a second cut-out fades in when the card is hovered (hover devices only).
  */
-export function ProductMedia({ product, sizes, hoverSwap = false }: { product: ProductCardData; sizes: string; hoverSwap?: boolean }) {
+export function ProductMedia({ product, sizes, hoverSwap = false, priority = false }: { product: ProductCardData; sizes: string; hoverSwap?: boolean; priority?: boolean }) {
   if (product.image && cloudinaryEnabled) {
     const swap = hoverSwap && product.altImage && isCutout(product.image.publicId);
     if (isCutout(product.image.publicId)) {
@@ -29,11 +29,11 @@ export function ProductMedia({ product, sizes, hoverSwap = false }: { product: P
               swap ? "group-hover:opacity-0" : ""
             }`}
           >
-            <CldImage publicId={product.image.publicId} alt={product.image.alt} sizes={sizes} className="object-contain object-bottom" />
+            <CldImage publicId={product.image.publicId} alt={product.image.alt} sizes={sizes} priority={priority} className="object-contain object-bottom" />
           </span>
           {swap && product.altImage && (
             <span
-              className="absolute inset-x-[2%] top-[3%] bottom-0 scale-[0.98] opacity-0 transition-[opacity,transform] duration-700 ease-entrance group-hover:scale-100 group-hover:opacity-100"
+              className="absolute inset-x-[2%] top-[3%] bottom-0 hidden scale-[0.98] opacity-0 transition-[opacity,transform] duration-700 ease-entrance group-hover:scale-100 group-hover:opacity-100 [@media(hover:hover)]:block"
               aria-hidden="true"
             >
               <CldImage publicId={product.altImage.publicId} alt="" sizes={sizes} className="object-contain object-bottom" />
@@ -47,6 +47,7 @@ export function ProductMedia({ product, sizes, hoverSwap = false }: { product: P
         publicId={product.image.publicId}
         alt={product.image.alt}
         sizes={sizes}
+        priority={priority}
         crop={{ ratio: 4 / 3, gravity: "auto" }}
         className="object-cover transition-transform duration-700 ease-entrance group-hover:scale-[1.03]"
       />
@@ -99,10 +100,16 @@ export function ProductCard({
   index = 0,
   showPrice = true,
   reveal = true,
+  layout = "rail",
+  priority = false,
 }: {
   product: ProductCardData;
   index?: number;
   showPrice?: boolean;
+  /** "rail": swipeable homepage rows; "grid": 2 columns on phones, 4 on large screens. Sets the photo size asked for. */
+  layout?: "rail" | "grid";
+  /** The first cards on a listing load straight away (they are the page's main image). */
+  priority?: boolean;
   /** Off in filtered lists, where cards change without a page load. */
   reveal?: boolean;
 }) {
@@ -114,11 +121,12 @@ export function ProductCard({
       <div className="relative">
         <Link
           href={href}
+          prefetch={false}
           className={`card-studio relative block aspect-[2/3] overflow-hidden ${soldOut ? "[&_img]:opacity-60" : ""}`}
           tabIndex={-1}
           aria-hidden="true"
         >
-          <ProductMedia product={product} sizes="(min-width: 1280px) 30vw, (min-width: 768px) 38vw, 72vw" hoverSwap />
+          <ProductMedia product={product} sizes={layout === "grid" ? "(min-width: 1024px) 23vw, 46vw" : "(min-width: 1280px) 28vw, (min-width: 768px) 38vw, 72vw"} hoverSwap priority={priority} />
         </Link>
         {soldOut ? (
           <span className="label pointer-events-none absolute top-3 left-3 bg-ivory px-2.5 py-1.5 text-ink">Sold out</span>
@@ -129,7 +137,7 @@ export function ProductCard({
       <WishlistButton productId={product.id} productName={product.name} />
 
       <h3 className="mt-4 text-base leading-snug tracking-[0.02em]">
-        <Link href={href} className="hover:underline">
+        <Link href={href} prefetch={false} className="hover:underline">
           {product.name}
           {soldOut && <span className="sr-only"> (sold out)</span>}
         </Link>

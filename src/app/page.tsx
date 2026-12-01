@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CampaignFilm } from "@/components/home/CampaignFilm";
 import { HeroSlideshow } from "@/components/home/HeroSlideshow";
 import { MenswearShowcase } from "@/components/home/MenswearShowcase";
@@ -32,7 +33,11 @@ import {
   type ProductCardData,
 } from "@/lib/data/home";
 
-const RAIL_LENGTH = 12;
+/** The homepage keeps the site-wide title and description; this adds its canonical address. */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/** Pieces per homepage row; each row ends with a link to see them all. Kept short so the page loads fast. */
+const RAIL_LENGTH = 8;
 
 /** One card per style: the other colourways are a swatch away. */
 function onePerStyle(cards: ProductCardData[], skip = new Set<string>()) {

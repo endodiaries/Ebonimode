@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { ProductCard } from "@/components/product/ProductCard";
 import type { ProductCardData } from "@/lib/data/home";
 
@@ -20,6 +20,19 @@ const SORTS: Option[] = [
   { value: "name", label: "Name: A to Z" },
 ];
 const PAGE = 24;
+
+/*
+ * The filters are read from the address bar in the browser only. On the server (and during
+ * hydration) the listing renders unfiltered, so the full grid and its photos are in the first
+ * HTML instead of waiting for JavaScript (useSearchParams would make Next render it in the
+ * browser). A filtered link then narrows a moment after the page appears.
+ */
+const subscribe = (onChange: () => void) => {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+};
+const readSearch = () => window.location.search;
+const serverSearch = () => "";
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " ");
 const priced = (p: ProductCardData) => !p.tags.includes("price-pending") && !p.tags.includes("sample");
 
@@ -51,7 +64,11 @@ function valuesOf(p: ProductCardData, key: GroupKey): string[] {
 export function ProductListing({ products, hide = [] }: { products: ProductCardData[]; hide?: GroupKey[] }) {
   const router = useRouter();
   const pathname = usePathname();
-  const params = useSearchParams();
+  const urlSearch = useSyncExternalStore(subscribe, readSearch, serverSearch);
+  // The latest choice made here, until the address bar catches up (or back/forward replaces it).
+  const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
+  const search = pending && pending.from === urlSearch ? pending.to : urlSearch;
+  const params = useMemo(() => new URLSearchParams(search), [search]);
   const [shown, setShown] = useState(PAGE);
 
   const groups = useMemo(() => {
@@ -104,6 +121,7 @@ export function ProductListing({ products, hide = [] }: { products: ProductCardD
     mutate(next);
     setShown(PAGE);
     const qs = next.toString();
+    setPending({ from: urlSearch, to: qs ? `?${qs}` : "" });
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
   const toggle = (key: GroupKey, value: string) =>
@@ -202,13 +220,17 @@ export function ProductListing({ products, hide = [] }: { products: ProductCardD
       {results.length === 0 ? (
         <p className="py-20 text-center font-editorial text-2xl italic">Nothing matches those filters yet. Try removing one.</p>
       ) : (
+        <>
+        {/* Keeps headings in order: the page title, then this, then each piece's name. */}
+        <h2 className="sr-only">{results.length === 1 ? "1 piece" : `${results.length} pieces`}</h2>
         <ul className="grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-4">
           {results.slice(0, shown).map((p, i) => (
             <li key={p.id}>
-              <ProductCard product={p} index={i} reveal={false} />
+              <ProductCard product={p} index={i} reveal={false} layout="grid" priority={i < 2} />
             </li>
           ))}
         </ul>
+        </>
       )}
       {results.length > shown && (
         <p className="mt-14 text-center">

@@ -7,6 +7,7 @@ import { Gallery } from "@/components/product/Gallery";
 import { RevealObserver } from "@/components/motion/RevealObserver";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductTabs } from "@/components/product/ProductTabs";
+import { TrackOnView } from "@/components/analytics/TrackOnView";
 import { ReviewForm } from "@/components/product/ReviewForm";
 import { cldImage, cloudinaryEnabled } from "@/lib/cloudinary";
 import { Price } from "@/lib/currency";
@@ -156,6 +157,7 @@ export default async function ProductPage({ params }: Props) {
               <div className="mt-8">
                 <Suspense fallback={<div className="h-40" />}>
                   <BuyBox product={card} sizeGuide={sizeGuide} />
+                  <TrackOnView event="view_item" id={card.id} name={card.name} priceNgn={card.priceNgn} />
                 </Suspense>
               </div>
 
@@ -189,7 +191,7 @@ export default async function ProductPage({ params }: Props) {
               <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-4">
                 {pairsWith.map((p, i) => (
                   <li key={p.id}>
-                    <ProductCard product={p} index={i} />
+                    <ProductCard product={p} index={i} layout="grid" />
                   </li>
                 ))}
               </ul>
@@ -231,7 +233,7 @@ export default async function ProductPage({ params }: Props) {
               <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-4">
                 {related.map((p, i) => (
                   <li key={p.id}>
-                    <ProductCard product={p} index={i} />
+                    <ProductCard product={p} index={i} layout="grid" />
                   </li>
                 ))}
               </ul>

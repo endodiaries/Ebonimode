@@ -1,5 +1,7 @@
 "use server";
 
+import { TOO_MANY, allow } from "@/lib/rate-limit";
+
 import { createClient } from "@/lib/supabase/server";
 
 export type NotifyState = { ok?: boolean; error?: string };
@@ -17,6 +19,7 @@ export async function requestRestockAlert(_prev: NotifyState, form: FormData): P
   const size = String(form.get("size") ?? "").slice(0, 12);
   if (!EMAIL_RE.test(email)) return { error: "Please enter a valid email address." };
   if (!/^[0-9a-f-]{36}$/i.test(productId) || !size) return { error: "Please choose a size." };
+  if (!(await allow("restock-alert", 10, 10 * 60_000))) return { error: TOO_MANY };
 
   const supabase = await createClient();
   const { data: variant } = await supabase.from("product_variants").select("id").eq("product_id", productId).eq("size", size).maybeSingle();

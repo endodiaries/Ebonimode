@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TrackOnView } from "@/components/analytics/TrackOnView";
 import { Suspense } from "react";
 import { ClearBag, RecheckSoon } from "@/components/checkout/ConfirmationHelpers";
 import { contact } from "@/lib/site";
@@ -47,6 +48,7 @@ async function Result({ searchParams }: { searchParams: PageProps<"/order/confir
     return (
       <>
         <ClearBag />
+        <TrackOnView event="purchase" reference={reference} />
         <p className="label text-ink-soft">Order confirmed</p>
         <h1 className="font-display mt-5 text-3xl md:text-5xl">Thank you.</h1>
         <p className="font-editorial mt-6 text-xl">

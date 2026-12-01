@@ -47,7 +47,7 @@ export default async function ArtisansPage() {
                       <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                         {a.pieces.map((p, n) => (
                           <li key={p.id}>
-                            <ProductCard product={p} index={n} reveal={false} />
+                            <ProductCard product={p} index={n} reveal={false} layout="grid" />
                           </li>
                         ))}
                       </ul>
