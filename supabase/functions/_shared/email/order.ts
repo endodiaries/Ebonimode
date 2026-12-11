@@ -19,7 +19,8 @@ export async function sendPaidOrderEmails(db: SupabaseClient, reference: string)
     .maybeSingle();
   if (!o || !["paid", "processing", "shipped", "delivered"].includes(o.status)) return;
 
-  const brand = brandFor(cfg.siteUrl);
+  const { data: saved } = await db.from("site_settings").select("value").eq("key", "contact").maybeSingle();
+  const brand = brandFor(cfg.siteUrl, saved?.value);
   const a = o.shipping_address as Address;
   let country = a?.country ?? "";
   try {

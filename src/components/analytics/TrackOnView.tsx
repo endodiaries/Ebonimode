@@ -6,7 +6,7 @@ import { track } from "@/lib/analytics";
 type Props =
   | { event: "view_item"; id: string; name: string; priceNgn: number }
   | { event: "begin_checkout"; items: { id: string; name: string; size: string; qty: number }[] }
-  | { event: "purchase"; reference: string };
+  | { event: "purchase"; reference: string; valueNgn?: number };
 
 /** Sends one analytics event when the page is shown (only if the visitor agreed to analytics). */
 export function TrackOnView(props: Props) {
@@ -16,7 +16,7 @@ export function TrackOnView(props: Props) {
     if (p.event === "view_item") track("view_item", { currency: "NGN", value: p.priceNgn, items: [{ item_id: p.id, item_name: p.name, price: p.priceNgn }] });
     if (p.event === "begin_checkout")
       track("begin_checkout", { currency: "NGN", items: p.items.map((i) => ({ item_id: i.id, item_name: i.name, item_variant: i.size, quantity: i.qty })) });
-    if (p.event === "purchase") track("purchase", { transaction_id: p.reference, currency: "NGN" });
+    if (p.event === "purchase") track("purchase", { transaction_id: p.reference, currency: "NGN", ...(typeof p.valueNgn === "number" ? { value: p.valueNgn } : {}) });
   }, [key]);
   return null;
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { CldImage } from "@/components/brand/CldImage";
-import { placeOrder, type CheckoutResult } from "@/app/checkout/actions";
+import { checkGiftCard, placeOrder, type CheckoutResult } from "@/app/checkout/actions";
 import { TrackOnView } from "@/components/analytics/TrackOnView";
 import { useBag } from "@/lib/bag";
 import { formatIn, useCurrency } from "@/lib/currency";
@@ -53,6 +53,11 @@ export function CheckoutForm({
   const [rateId, setRateId] = useState("");
   const [result, setResult] = useState<CheckoutResult | null>(null);
   const [pending, startTransition] = useTransition();
+  // Gift card: checked on the server; the amount is worked out again when the order is placed.
+  const [giftCode, setGiftCode] = useState("");
+  const [gift, setGift] = useState<{ code: string; balanceNgn: number } | null>(null);
+  const [giftError, setGiftError] = useState("");
+  const [checkingGift, startGiftCheck] = useTransition();
 
   const rows = useMemo(
     () =>
@@ -67,6 +72,25 @@ export function CheckoutForm({
   const subtotal = rows.reduce((s, r) => s + (priced(r.product) ? r.product.priceNgn * r.line.qty : 0), 0);
   const blocked = rows.some((r) => !priced(r.product));
   const bad = new Set(result?.fields ?? []);
+  const total = subtotal + (rate?.priceNgn ?? 0);
+  const giftUsed = gift ? Math.min(gift.balanceNgn, total) : 0;
+  const due = total - giftUsed;
+
+  const applyGift = () => {
+    setGiftError("");
+    startGiftCheck(async () => {
+      const r = await checkGiftCard(giftCode);
+      if (r.balanceNgn === undefined) {
+        setGift(null);
+        setGiftError(r.error ?? "That gift card code is not valid.");
+      } else if (r.balanceNgn <= 0) {
+        setGift(null);
+        setGiftError("That gift card has no balance left.");
+      } else {
+        setGift({ code: giftCode.trim(), balanceNgn: r.balanceNgn });
+      }
+    });
+  };
 
   if (rows.length === 0) {
     return (
@@ -95,6 +119,7 @@ export function CheckoutForm({
         country: "NG",
         shippingRateId: rate?.id ?? "",
         promoCode: get("promoCode"),
+        giftCardCode: gift?.code ?? "",
         notes: get("notes"),
       });
       // placeOrder redirects to Paystack on success, so a value here is always an error.
@@ -234,6 +259,59 @@ export function CheckoutForm({
           <input id="promoCode" name="promoCode" className="field uppercase" autoComplete="off" maxLength={40} />
         </div>
 
+        <div className="mt-5">
+          <label htmlFor="giftCardCode" className="label mb-2 block">
+            Gift card (optional)
+          </label>
+          {gift ? (
+            <p className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+              <span>
+                <span className="font-mono">{gift.code.toUpperCase()}</span>
+                <span className="block text-base text-ink-soft">{naira(gift.balanceNgn)} on the card</span>
+              </span>
+              <button
+                type="button"
+                className="text-link label min-h-11 cursor-pointer"
+                onClick={() => {
+                  setGift(null);
+                  setGiftCode("");
+                }}
+              >
+                Remove
+              </button>
+            </p>
+          ) : (
+            <div className="flex gap-2">
+              <input
+                id="giftCardCode"
+                value={giftCode}
+                onChange={(e) => setGiftCode(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (giftCode.trim()) applyGift();
+                  }
+                }}
+                className="field min-w-0 flex-1 font-mono uppercase"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={40}
+                placeholder="EBO-XXXX-XXXX-XXXX"
+                aria-invalid={giftError ? true : undefined}
+                aria-describedby={giftError ? "gift-error" : undefined}
+              />
+              <button type="button" className="btn btn-outline min-h-0 px-5" disabled={checkingGift || !giftCode.trim()} onClick={applyGift}>
+                {checkingGift ? "Checking…" : "Apply"}
+              </button>
+            </div>
+          )}
+          {giftError && (
+            <p id="gift-error" role="alert" className="mt-2 text-base text-vermilion">
+              {giftError}
+            </p>
+          )}
+        </div>
+
         <dl className="mt-6 space-y-2 border-t border-ink/15 pt-5">
           <div className="flex justify-between">
             <dt>Subtotal</dt>
@@ -243,15 +321,20 @@ export function CheckoutForm({
             <dt>Delivery</dt>
             <dd className="tabular-nums">{rate ? naira(rate.priceNgn) : state ? "Choose an option" : "Choose a state"}</dd>
           </div>
+          {giftUsed > 0 && (
+            <div className="flex justify-between">
+              <dt>Gift card</dt>
+              <dd className="tabular-nums">−{naira(giftUsed)}</dd>
+            </div>
+          )}
           <div className="flex justify-between border-t border-ink/15 pt-3 text-lg font-medium">
-            <dt>Total</dt>
-            <dd className="tabular-nums">{naira(subtotal + (rate?.priceNgn ?? 0))}</dd>
+            <dt>{giftUsed > 0 ? "To pay" : "Total"}</dt>
+            <dd className="tabular-nums">{naira(due)}</dd>
           </div>
         </dl>
-        {currency.code !== "NGN" && (
+        {currency.code !== "NGN" && due > 0 && (
           <p className="mt-3 text-sm">
-            You will be charged {naira(subtotal + (rate?.priceNgn ?? 0))}, about {formatIn(subtotal + (rate?.priceNgn ?? 0), currency)}. Your bank sets the exact
-            conversion.
+            You will be charged {naira(due)}, about {formatIn(due, currency)}. Your bank sets the exact conversion.
           </p>
         )}
         <p className="mt-2 text-sm text-ink-soft">Prices are checked again when you pay. Any promo code is applied on the payment page total.</p>
@@ -264,10 +347,17 @@ export function CheckoutForm({
         {blocked && <p className="mt-5 text-vermilion">One of these pieces cannot be ordered yet. Please remove it from your bag.</p>}
 
         <button type="submit" className="btn mt-6 w-full" disabled={pending || blocked || !rate}>
-          {pending ? "Taking you to payment…" : `Pay ${naira(subtotal + (rate?.priceNgn ?? 0))}`}
+          {rate && gift && due <= 0
+            ? pending
+              ? "Placing your order…"
+              : "Place order with gift card"
+            : pending
+              ? "Taking you to payment…"
+              : `Pay ${naira(due)}`}
         </button>
         <p className="mt-3 text-sm text-ink-soft">
-          You will pay securely with Paystack: card, bank transfer or USSD. By paying you agree to our{" "}
+          {rate && gift && due <= 0 ? "Your gift card covers the whole order. " : "You will pay securely with Paystack: card, bank transfer or USSD. "}
+          By placing your order you agree to our{" "}
           <Link href="/terms" className="text-link">
             terms of sale
           </Link>

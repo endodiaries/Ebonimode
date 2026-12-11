@@ -44,9 +44,9 @@ export function subscribeConsent(onChange: () => void) {
 type Item = { item_id: string; item_name: string; item_variant?: string; price?: number; quantity?: number };
 type Events = {
   view_item: { currency: "NGN"; value: number; items: Item[] };
-  add_to_cart: { currency: "NGN"; items: Item[] };
-  begin_checkout: { currency: "NGN"; items: Item[] };
-  purchase: { transaction_id: string; currency: "NGN" };
+  add_to_cart: { currency: "NGN"; value?: number; items: Item[] };
+  begin_checkout: { currency: "NGN"; value?: number; items: Item[] };
+  purchase: { transaction_id: string; currency: "NGN"; value?: number };
 };
 
 // The Meta Pixel's names for the same moments.
@@ -62,7 +62,7 @@ export function track<K extends keyof Events>(name: K, params: Events[K]): void 
   const items = "items" in params ? params.items : [];
   w.fbq?.("track", PIXEL[name], {
     currency: params.currency,
-    ...("value" in params ? { value: params.value } : {}),
+    ...("value" in params && typeof params.value === "number" ? { value: params.value } : {}),
     ...(items.length ? { content_ids: items.map((i) => i.item_id), content_type: "product" } : {}),
     ...("transaction_id" in params ? { order_id: params.transaction_id } : {}),
   });

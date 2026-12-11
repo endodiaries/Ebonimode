@@ -3,6 +3,7 @@
 import { TOO_MANY, allow } from "@/lib/rate-limit";
 
 import { redirect } from "next/navigation";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
@@ -18,6 +19,7 @@ export type CheckoutInput = {
   country: string;
   shippingRateId: string;
   promoCode: string;
+  giftCardCode: string;
   notes: string;
 };
 
@@ -35,6 +37,8 @@ const MESSAGES: Record<string, string> = {
   promo_invalid: "That code is not valid.",
   promo_min_spend: "Your bag does not reach the minimum spend for that code.",
   promo_not_applicable: "That code does not apply to the pieces in your bag.",
+  gift_card_invalid: "That gift card code is not valid. Please check it and try again.",
+  gift_card_empty: "That gift card has no balance left.",
   currency_not_supported_by_provider: "Payment in this currency is not available yet.",
 };
 const FALLBACK = "We could not start your payment just now. Nothing has been charged. Please try again.";
@@ -76,6 +80,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       address: { line1: input.line1, line2: input.line2, city: input.city, state: input.state, country: input.country },
       shipping_rate_id: input.shippingRateId,
       promo_code: input.promoCode,
+      gift_card_code: input.giftCardCode,
       notes: input.notes,
     },
     token,
@@ -89,6 +94,11 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
     };
   }
 
+  // Paid in full by gift card: already settled on the server, so go straight to the confirmation.
+  if (created.data.paid === true && typeof created.data.reference === "string") {
+    redirect(`/order/confirmation?provider=gift_card&reference=${encodeURIComponent(created.data.reference)}`);
+  }
+
   const started = await callFunction(
     "payment-initiate",
     { order_id: created.data.order_id, provider: "paystack", access_token: created.data.access_token },
@@ -100,4 +110,21 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
     return { error: MESSAGES[String(started.data.error ?? "")] ?? FALLBACK };
   }
   redirect(url);
+}
+
+export type GiftCardCheck = { balanceNgn?: number; error?: string };
+
+/**
+ * Looks up a gift card's balance (checkout and the gift cards page). The database reveals only the
+ * balance of an active card; codes carry 60 random bits, and this is rate-limited as well.
+ */
+export async function checkGiftCard(code: string): Promise<GiftCardCheck> {
+  if (!(await allow("gift-card-check", 8, 10 * 60_000))) return { error: TOO_MANY };
+  const clean = String(code ?? "").trim().slice(0, 40);
+  if (!clean) return { error: "Enter the code from your gift card." };
+  const { data, error } = await createPublicClient().rpc("gift_card_lookup", { p_code: clean });
+  if (error) return { error: "We could not check that code just now. Please try again." };
+  const row = (data as { balance_ngn: number }[] | null)?.[0];
+  if (!row) return { error: "That gift card code is not valid. Please check it and try again." };
+  return { balanceNgn: Number(row.balance_ngn) };
 }

@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/shipping-returns", 0.5),
     page("/size-guide", 0.5),
     page("/contact", 0.5),
+    page("/gift-cards", 0.4),
     page("/privacy", 0.3),
     page("/terms", 0.3),
     // Optional pages, listed only once they have real content.

@@ -8,7 +8,7 @@ import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false, follow: false } };
 
-type Verify = { status?: string; orderNumber?: number; error?: string };
+type Verify = { status?: string; orderNumber?: number; valueNgn?: number; error?: string };
 
 /** Asks our server to confirm the payment with Paystack. The browser's word is never enough. */
 async function verify(provider: string, reference: string): Promise<Verify> {
@@ -34,7 +34,7 @@ export default function ConfirmationPage({ searchParams }: PageProps<"/order/con
 async function Result({ searchParams }: { searchParams: PageProps<"/order/confirmation">["searchParams"] }) {
   const sp = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
-  const provider = one(sp.provider) || "paystack";
+  const provider = one(sp.provider) === "gift_card" ? "gift_card" : one(sp.provider) || "paystack";
   const reference = one(sp.reference) || one(sp.trxref);
   const attempt = Number(one(sp.attempt)) || 0;
 
@@ -48,13 +48,13 @@ async function Result({ searchParams }: { searchParams: PageProps<"/order/confir
     return (
       <>
         <ClearBag />
-        <TrackOnView event="purchase" reference={reference} />
+        <TrackOnView event="purchase" reference={reference} valueNgn={r.valueNgn} />
         <p className="label text-ink-soft">Order confirmed</p>
         <h1 className="font-display mt-5 text-3xl md:text-5xl">Thank you.</h1>
         <p className="font-editorial mt-6 text-xl">
-          {r.orderNumber ? `Your order number is ${r.orderNumber}.` : "Your payment is confirmed."} We will prepare it within 1 to 3 working days and let you know when it is on its way.
+          {r.orderNumber ? `Your order number is ${r.orderNumber}.` : provider === "gift_card" ? "Your order is confirmed." : "Your payment is confirmed."} We will prepare it within 1 to 3 working days and let you know when it is on its way.
         </p>
-        <p className="mt-4 text-ink-soft">Your payment reference: {reference}</p>
+        <p className="mt-4 text-ink-soft">{provider === "gift_card" ? "Paid with your gift card. Reference" : "Your payment reference"}: {reference}</p>
         <p className="mt-10 flex flex-wrap justify-center gap-8">
           <Link href="/account" className="text-link label">
             Your account

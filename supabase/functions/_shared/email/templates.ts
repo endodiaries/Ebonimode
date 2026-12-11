@@ -7,14 +7,22 @@ export type Email = { subject: string; html: string; text: string };
 
 export type Brand = { siteUrl: string; email: string; phone: string; whatsapp: string; instagram: string };
 
-/** The shop's contact details in every email footer (same as src/lib/site.ts). */
-export const brandFor = (siteUrl: string): Brand => ({
-  siteUrl: siteUrl.replace(/\/$/, ""),
-  email: "talktoebonimode@gmail.com",
-  phone: "+234 809 945 4494",
-  whatsapp: "https://wa.me/2348099454494",
-  instagram: "https://www.instagram.com/ebonimode_",
-});
+/**
+ * The shop's contact details in every email footer. `saved` is the admin's Shop details
+ * (site_settings "contact"); anything missing or malformed falls back to the original details.
+ */
+export const brandFor = (siteUrl: string, saved?: unknown): Brand => {
+  const s = (saved && typeof saved === "object" ? saved : {}) as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const digits = str(s.whatsapp).replace(/\D/g, "");
+  return {
+    siteUrl: siteUrl.replace(/\/$/, ""),
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str(s.email)) ? str(s.email) : "talktoebonimode@gmail.com",
+    phone: str(s.phone) || "+234 809 945 4494",
+    whatsapp: `https://wa.me/${digits.length >= 8 ? digits : "2348099454494"}`,
+    instagram: /^https:\/\//.test(str(s.instagram)) ? str(s.instagram) : "https://www.instagram.com/ebonimode_",
+  };
+};
 
 export type OrderLine = { name: string; colour: string | null; size: string | null; quantity: number; unitNgn: number };
 

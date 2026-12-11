@@ -2,15 +2,18 @@
 //   lines: [{ product_id, size, qty }],
 //   email, full_name, phone,
 //   address: { line1, line2?, city, state, country },
-//   shipping_rate_id, promo_code?, notes?
+//   shipping_rate_id, promo_code?, gift_card_code?, notes?
 // }
 // Optional header Authorization: Bearer <user access token> links the order to the signed-in shopper.
-// Returns { order_id, order_number, access_token, total_ngn }.
+// Returns { order_id, order_number, access_token, total_ngn, gift_card_ngn, due_ngn }.
+// When a gift card covers the whole order it is settled here (no payment page) and the reply also
+// carries { paid: true, reference } for the confirmation page.
 //
 // Every price, the delivery fee and any discount are read from the database here. The browser
 // only says WHAT was chosen, never what it costs. The order is created "pending"; it becomes
 // paid only after payment-verify / payment-webhook confirm with the provider.
 import { adminClient, corsHeaders, json } from "../_shared/supabase.ts";
+import { sendPaidOrderEmails } from "../_shared/email/order.ts";
 
 type Line = { product_id: string; size: string; qty: number };
 const MAX_LINES = 30;
@@ -117,7 +120,7 @@ Deno.serve(async (req) => {
     .select("id,name,price_ngn,is_active,shipping_zones(countries,is_active)")
     .eq("id", body.shipping_rate_id)
     .maybeSingle();
-  const zone = rate?.shipping_zones as { countries: string[]; is_active: boolean } | null;
+  const zone = rate?.shipping_zones as unknown as { countries: string[]; is_active: boolean } | null;
   if (!rate || !rate.is_active || !zone?.is_active || !zone.countries.includes(address.country)) {
     return json({ error: "delivery_unavailable" }, 422);
   }
@@ -148,6 +151,32 @@ Deno.serve(async (req) => {
 
   const total = subtotal - discount + shipping;
 
+  // ---- Gift card (optional): pays part or all of the total ----
+  // The balance is only deducted when the order is paid (finalize_order_payment). Pending orders
+  // from the last two hours hold their share, so one card cannot be spent twice at once.
+  let giftCardId: string | null = null;
+  let giftCardAmount = 0;
+  const giftCode = text(body.gift_card_code, 40);
+  if (giftCode) {
+    const { data: normalised } = await admin.rpc("normalise_gift_card_code", { p_code: giftCode });
+    const { data: card } = normalised
+      ? await admin.from("gift_cards").select("id,balance_ngn,is_active").eq("code", normalised).maybeSingle()
+      : { data: null };
+    if (!card || !card.is_active) return json({ error: "gift_card_invalid" }, 422);
+    const since = new Date(Date.now() - 2 * 60 * 60_000).toISOString();
+    const { data: held } = await admin
+      .from("orders")
+      .select("gift_card_ngn")
+      .eq("gift_card_id", card.id)
+      .eq("status", "pending")
+      .gte("created_at", since);
+    const available = Number(card.balance_ngn) - (held ?? []).reduce((s, o) => s + Number(o.gift_card_ngn), 0);
+    if (available <= 0) return json({ error: "gift_card_empty" }, 422);
+    giftCardId = card.id;
+    giftCardAmount = Math.min(available, total);
+  }
+  const due = total - giftCardAmount;
+
   // ---- Create the pending order and its line snapshots ----
   const { data: order, error: oErr } = await admin
     .from("orders")
@@ -159,7 +188,8 @@ Deno.serve(async (req) => {
       exchange_rate: 1,
       subtotal_ngn: subtotal,
       discount_ngn: discount,
-      gift_card_ngn: 0,
+      gift_card_ngn: giftCardAmount,
+      gift_card_id: giftCardId,
       shipping_ngn: shipping,
       total_ngn: total,
       promo_code_id: promoId,
@@ -183,5 +213,22 @@ Deno.serve(async (req) => {
   const { error: cErr } = await admin.rpc("snapshot_order_currency", { p_order: order.id, p_currency: "NGN" });
   if (cErr) return json({ error: "currency_failed" }, 500);
 
-  return json({ order_id: order.id, order_number: order.order_number, access_token: order.access_token, total_ngn: total });
+  const reply = { order_id: order.id, order_number: order.order_number, access_token: order.access_token, total_ngn: total, gift_card_ngn: giftCardAmount, due_ngn: due };
+
+  // ---- Fully paid by gift card: settle now, server-side, through the same idempotent function ----
+  if (due <= 0) {
+    const reference = `EBM-${order.order_number}-gc${crypto.randomUUID().slice(0, 6)}`;
+    await admin.from("orders").update({ payment_reference: reference, payment_type: "full" }).eq("id", order.id);
+    const { data: settled, error: sErr } = await admin.rpc("finalize_order_payment", {
+      p_reference: reference,
+      p_provider: "gift_card",
+      p_paid_minor: 0,
+      p_currency: "NGN",
+    });
+    if (sErr || settled?.result !== "paid") return json({ error: "order_failed" }, 500);
+    await sendPaidOrderEmails(admin, reference).catch((e) => console.error("order emails failed", e));
+    return json({ ...reply, paid: true, reference });
+  }
+
+  return json(reply);
 });
