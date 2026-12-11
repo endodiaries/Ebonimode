@@ -1,0 +1,27 @@
+# Keeps the free Supabase project from being paused for inactivity before launch.
+# Every three days it reads one row from a public table (exchange rates) with the public key,
+# the same read any visitor's browser makes. Remove this once the project is on a paid plan.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *" # 06:17 UTC every third day
+  workflow_dispatch: # run it by hand from the Actions tab
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read one row
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          status=$(curl -sS -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 20 \
+            "$SUPABASE_URL/rest/v1/currencies?select=code&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "Supabase answered $status"
+          test "$status" = "200"
