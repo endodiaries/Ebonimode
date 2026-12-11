@@ -1,5 +1,31 @@
 import type { NextConfig } from "next";
 
+/**
+ * Content Security Policy: where the browser may load code, images, video and data from.
+ * Scripts allow 'unsafe-inline' because pages are prerendered (per-request nonces would make every
+ * page dynamic); everything else is limited to this site and the services it really uses:
+ * Supabase (data, sign-in), Cloudinary (images, video, admin uploads), Paystack (payment page),
+ * and GA4 and the Meta Pixel (only loaded after the visitor agrees to analytics).
+ */
+const dev = process.env.NODE_ENV !== "production";
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://connect.facebook.net`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com",
+  "media-src 'self' blob: https://res.cloudinary.com",
+  "font-src 'self'",
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net${dev ? " ws:" : ""}`,
+  "frame-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  // Without JavaScript, checkout and Google sign-in post here and are redirected onwards.
+  "form-action 'self' https://checkout.paystack.com https://*.supabase.co https://accounts.google.com",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
@@ -20,6 +46,7 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
+          { key: "Content-Security-Policy", value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
