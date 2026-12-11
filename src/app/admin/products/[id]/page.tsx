@@ -53,7 +53,7 @@ async function Editor({ params, searchParams }: Pick<PageProps<"/admin/products/
             Sizes and stock
           </h2>
           <p className="mt-2 text-ink-soft">
-            {p.sizes.length ? p.sizes.map((s) => `${s.size}: ${s.stock}`).join(" · ") : "No sizes yet."}{" "}
+            {p.sizes.length ? p.sizes.map((s) => `${s.size}: ${s.stock}`).join(", ") : "No sizes yet."}{" "}
             <Link href={`/admin/stock?q=${encodeURIComponent(p.name)}`} className="text-link">
               Change stock
             </Link>

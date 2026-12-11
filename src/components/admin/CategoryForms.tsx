@@ -53,7 +53,7 @@ export function CategoryRow({ c, first, last }: { c: AdminCategory; first: boole
           {pending ? "Saving…" : "Save"}
         </button>
         <span className="pb-3 text-base text-ink-soft">
-          {c.shownPieces} in the shop{c.pieces !== c.shownPieces && `, ${c.pieces - c.shownPieces} hidden`} · /category/{c.slug}
+          {c.shownPieces} in the shop{c.pieces !== c.shownPieces && `, ${c.pieces - c.shownPieces} hidden`}. Address: /category/{c.slug}
         </span>
         <ConfirmButton
           label="Delete"

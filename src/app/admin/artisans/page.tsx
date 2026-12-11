@@ -39,9 +39,9 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/artisans
                 <span className="block font-medium group-hover:underline">{a.name}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
                   <span className={`px-2 py-0.5 font-medium ${a.shown ? "bg-emerald/12 text-emerald-deep" : "bg-ink/8 text-ink"}`}>{a.shown ? "Shown" : "Hidden"}</span>
-                  {a.craft && <span>{a.craft}</span>}
                   <span>
-                    · {a.pieces} {a.pieces === 1 ? "piece" : "pieces"}
+                    {a.craft ? `${a.craft}, ` : ""}
+                    {a.pieces} {a.pieces === 1 ? "piece" : "pieces"}
                   </span>
                 </span>
               </span>

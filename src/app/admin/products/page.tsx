@@ -50,7 +50,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
               <div className="min-w-0">
                 <p className="font-medium">{p.name}</p>
                 <p className="text-base text-ink-soft">
-                  {p.status === "published" ? "Shown in the shop" : "Hidden"} ·{" "}
+                  {p.status === "published" ? "Shown in the shop." : "Hidden."}{" "}
                   <Link href={`/admin/products/${p.id}`} className="text-link">
                     Edit photos and details
                   </Link>

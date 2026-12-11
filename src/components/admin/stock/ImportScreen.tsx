@@ -45,7 +45,7 @@ export function ImportScreen() {
             Preview (nothing is saved yet)
           </h2>
           <p className="mt-2 text-ink-soft">
-            {plan.rowsRead} rows read · {plan.changes.length} sizes would change · {plan.errors.length} {plan.errors.length === 1 ? "problem" : "problems"}
+            {plan.rowsRead} rows read, {plan.changes.length} sizes would change, {plan.errors.length} {plan.errors.length === 1 ? "problem" : "problems"}
           </p>
 
           {plan.errors.length > 0 && (
@@ -86,7 +86,7 @@ export function ImportScreen() {
                           <span className="text-ink-soft">same</span>
                         )}
                       </td>
-                      <td className="py-2 text-ink-soft">{c.settings.join(" · ") || "same"}</td>
+                      <td className="py-2 text-ink-soft">{c.settings.join(", ") || "same"}</td>
                     </tr>
                   ))}
                 </tbody>

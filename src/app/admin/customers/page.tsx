@@ -65,7 +65,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/customer
         </form>
       </div>
       <p className="mt-4 text-base text-ink-soft">
-        {customers.length} {customers.length === 1 ? "customer" : "customers"} · {subscribers} on the newsletter. Unpaid checkouts are not counted as orders.
+        {customers.length} {customers.length === 1 ? "customer" : "customers"}, {subscribers} on the newsletter. Unpaid checkouts are not counted as orders.
       </p>
       <div className="relative mt-6 overflow-x-auto">
         <table className="w-full min-w-[44rem] text-left text-base">
@@ -92,7 +92,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/customer
                 <td className="py-3 pr-4 text-ink-soft">{c.lastOrderAt ? day(c.lastOrderAt) : "–"}</td>
                 <td className="py-3 text-ink-soft">
                   {c.hasAccount ? "Yes" : "Guest"}
-                  {c.newsletter && " · newsletter"}
+                  {c.newsletter && ", on the newsletter"}
                 </td>
               </tr>
             ))}

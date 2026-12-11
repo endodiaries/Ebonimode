@@ -47,7 +47,7 @@ export function ReviewCard({ r }: { r: AdminReview }) {
           </ul>
         )}
         <p className="mt-2 text-sm text-ink-soft">
-          {r.customer} · {dateTime(r.createdAt)}
+          {r.customer}, {dateTime(r.createdAt)}
         </p>
 
         {showReply ? (

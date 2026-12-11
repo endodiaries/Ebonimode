@@ -37,15 +37,15 @@ async function List() {
             <li key={p.id}>
               <Link href={`/admin/stock/orders/${p.id}`} className="flex flex-col gap-2 py-5 hover:bg-sand/40 sm:flex-row sm:items-center sm:justify-between sm:px-2">
                 <span>
-                  <span className="font-medium">PO {p.number}</span> · {p.supplierName ?? "No supplier"}
+                  <span className="font-medium">PO {p.number}</span>, {p.supplierName ?? "no supplier"}
                   <span className="block text-base text-ink-soft">
                     Started {day(p.createdAt)}
-                    {p.expectedAt && ` · expected ${day(p.expectedAt)}`}
+                    {p.expectedAt && `, expected ${day(p.expectedAt)}`}
                   </span>
                 </span>
                 <span className="flex flex-wrap items-center gap-3 text-base">
                   <span className="tabular-nums text-ink-soft">
-                    {p.received}/{p.units} arrived{p.costNgn > 0 && ` · ${naira(p.costNgn)}`}
+                    {p.received}/{p.units} arrived{p.costNgn > 0 && `, ${naira(p.costNgn)}`}
                   </span>
                   <span className={`px-2.5 py-1 text-sm font-medium ${st.cls}`}>{st.label}</span>
                 </span>

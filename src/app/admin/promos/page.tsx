@@ -42,16 +42,15 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/promos">
                 <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-ink-soft">
                   <span className={`px-2 py-0.5 text-sm font-medium ${st.cls}`}>{st.label}</span>
                   <span>
-                    Used {p.timesUsed}
-                    {p.usageLimit != null && ` of ${p.usageLimit}`}
+                    {[
+                      `Used ${p.timesUsed}${p.usageLimit != null ? ` of ${p.usageLimit}` : ""}`,
+                      p.minSpendNgn != null && `over ${naira(p.minSpendNgn)}`,
+                      (p.productIds.length > 0 || p.collectionIds.length > 0) && "some pieces only",
+                      (p.startsAt || p.endsAt) && `${p.startsAt ? day(p.startsAt) : "now"} to ${p.endsAt ? day(p.endsAt) : "no end"}`,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
                   </span>
-                  {p.minSpendNgn != null && <span>· over {naira(p.minSpendNgn)}</span>}
-                  {(p.productIds.length > 0 || p.collectionIds.length > 0) && <span>· some pieces only</span>}
-                  {(p.startsAt || p.endsAt) && (
-                    <span>
-                      · {p.startsAt ? day(p.startsAt) : "now"} to {p.endsAt ? day(p.endsAt) : "no end"}
-                    </span>
-                  )}
                 </span>
               </Link>
               <div className="flex gap-3">

@@ -55,7 +55,7 @@ export function CountScreen({ pieces }: { pieces: CountPiece[] }) {
 
   const byCode = useMemo(() => {
     const m = new Map<string, { variantId: string; label: string }>();
-    for (const p of pieces) for (const s of p.sizes) for (const c of s.codes) m.set(c.toLowerCase(), { variantId: s.variantId, label: `${p.name} · size ${s.size}` });
+    for (const p of pieces) for (const s of p.sizes) for (const c of s.codes) m.set(c.toLowerCase(), { variantId: s.variantId, label: `${p.name}, size ${s.size}` });
     return m;
   }, [pieces]);
 
@@ -78,7 +78,7 @@ export function CountScreen({ pieces }: { pieces: CountPiece[] }) {
   const entries = pieces.flatMap((p) =>
     p.sizes.flatMap((s) => {
       const v = counted[s.variantId];
-      return v === undefined || v === "" ? [] : [{ variantId: s.variantId, label: `${p.name} · size ${s.size}`, expected: s.stock, counted: Number(v) }];
+      return v === undefined || v === "" ? [] : [{ variantId: s.variantId, label: `${p.name}, size ${s.size}`, expected: s.stock, counted: Number(v) }];
     }),
   );
   const differences = entries.filter((e) => e.counted !== e.expected);
@@ -162,7 +162,7 @@ export function CountScreen({ pieces }: { pieces: CountPiece[] }) {
       <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-ink/15 bg-ivory">
         <div className="gutter mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-3 py-3">
           <p className="text-base">
-            <strong className="tabular-nums">{entries.length}</strong> {entries.length === 1 ? "size" : "sizes"} counted · <strong className="tabular-nums">{differences.length}</strong> different
+            <strong className="tabular-nums">{entries.length}</strong> {entries.length === 1 ? "size" : "sizes"} counted, <strong className="tabular-nums">{differences.length}</strong> different
           </p>
           <div className="flex gap-3">
             {entries.length > 0 && (

@@ -38,7 +38,7 @@ async function Piece({ params }: Pick<PageProps<"/admin/stock/piece/[id]">, "par
         <div>
           <h1 className="font-display text-2xl md:text-3xl">{first.productName}</h1>
           <p className="mt-1 text-ink-soft">
-            {sizes.reduce((n, s) => n + s.stock, 0)} in stock ·{" "}
+            {sizes.reduce((n, s) => n + s.stock, 0)} in stock.{" "}
             <Link href={`/admin/products/${first.productId}`} className="text-link">
               Edit photos and details
             </Link>

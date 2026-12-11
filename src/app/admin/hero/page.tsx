@@ -28,7 +28,7 @@ function status(s: AdminSlideRow, slot: number | null): { label: string; cls: st
   if (!s.live && s.startsAt && Date.parse(s.startsAt) > Date.now()) return { label: `Starts ${lagosDay(s.startsAt)}`, cls: "bg-gold/15 text-ink" };
   if (!s.live) return { label: "Ended", cls: "bg-ink/8 text-ink" };
   if (slot === null) return { label: `On, but only the first ${HERO_SLOTS} show`, cls: "bg-tangerine/15 text-chestnut" };
-  return { label: `On the homepage · ${slot}`, cls: "bg-emerald/12 text-emerald-deep" };
+  return { label: `On the homepage, ${slot}`, cls: "bg-emerald/12 text-emerald-deep" };
 }
 
 async function List({ searchParams }: { searchParams: PageProps<"/admin/hero">["searchParams"] }) {

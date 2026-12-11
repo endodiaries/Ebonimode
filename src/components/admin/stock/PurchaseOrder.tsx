@@ -90,7 +90,7 @@ function LineRow({ line, editable }: { line: PurchaseOrder["lines"][number]; edi
       <th scope="row" className="py-3 pr-3 text-left font-normal">
         <span className="font-medium">{line.name}</span>
         <span className="block text-sm text-ink-soft">
-          Size {line.size} · {line.stock} in stock now
+          Size {line.size}, {line.stock} in stock now
         </span>
       </th>
       <td className="py-3 pr-3">
@@ -193,7 +193,7 @@ export function AddPoLine({ poId, sizes, existing }: { poId: string; sizes: Inve
           </option>
           {options.map((s) => (
             <option key={s.variantId} value={s.variantId}>
-              {s.productName} · size {s.size} ({s.stock} in stock)
+              {s.productName}, size {s.size} ({s.stock} in stock)
             </option>
           ))}
         </select>
@@ -262,7 +262,7 @@ export function ReceiveForm({ po }: { po: PurchaseOrder }) {
         {waiting.map((l) => (
           <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <label htmlFor={`rcv-${l.id}`} className="min-w-0">
-              <span className="font-medium">{l.name}</span> · size {l.size}
+              <span className="font-medium">{l.name}</span>, size {l.size}
               <span className="block text-sm text-ink-soft">{l.ordered - l.received} still to come</span>
             </label>
             <input

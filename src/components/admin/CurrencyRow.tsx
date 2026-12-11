@@ -15,7 +15,7 @@ export function CurrencyRow({ code, name, symbol, nairaPerUnit, display, ageDays
         <p className="font-medium">{name}</p>
         <p className={`text-sm ${days > 7 ? "text-chestnut" : "text-ink-soft"}`}>
           Updated {days === 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`}
-          {days > 7 ? " · please check the rate" : ""}
+          {days > 7 ? ". Please check the rate." : ""}
         </p>
       </div>
       <label className="flex items-center gap-2">

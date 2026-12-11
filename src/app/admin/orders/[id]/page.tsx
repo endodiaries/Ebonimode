@@ -36,7 +36,7 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
       </header>
       <p className="mt-2 text-ink-soft">
         Placed {dateTime(o.createdAt)}
-        {o.paidAt ? ` · paid ${dateTime(o.paidAt)}` : ""}
+        {o.paidAt ? `, paid ${dateTime(o.paidAt)}` : ""}
       </p>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -61,7 +61,7 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
                     <span className="block font-medium">{i.name}</span>
                     <span className="block text-ink-soft">
                       Size {i.size ?? "–"}
-                      {i.colour ? ` · ${i.colour}` : ""} · Qty {i.quantity}
+                      {i.colour ? `, ${i.colour}` : ""}, qty {i.quantity}
                     </span>
                   </span>
                   <span className="tabular-nums">{naira(i.unitNgn * i.quantity)}</span>
@@ -122,8 +122,8 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
                 <p className="mt-2">
                   <a href={`tel:${o.phone.replace(/\s/g, "")}`} className="text-link">
                     {o.phone}
-                  </a>{" "}
-                  ·{" "}
+                  </a>
+                  {" or "}
                   <a href={`https://wa.me/${o.phone.replace(/\D/g, "").replace(/^0/, "234")}`} target="_blank" rel="noopener" className="text-link">
                     WhatsApp
                   </a>
@@ -139,7 +139,7 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
             </h2>
             <p className="mt-3">
               {o.paymentProvider ? `Paid with ${o.paymentProvider[0].toUpperCase()}${o.paymentProvider.slice(1)}` : "Not paid yet"}
-              {o.paymentReference ? ` · reference ${o.paymentReference}` : ""}
+              {o.paymentReference ? `, reference ${o.paymentReference}` : ""}
             </p>
             {o.trackingNumber && <p className="mt-2">Tracking: {o.trackingNumber}</p>}
           </section>

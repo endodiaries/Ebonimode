@@ -7,7 +7,7 @@ export const dateTime = (iso: string) =>
 
 const STATUS: Record<OrderStatus, { label: string; cls: string }> = {
   pending: { label: "Awaiting payment", cls: "bg-gold/15 text-ink" },
-  paid: { label: "Paid · to pack", cls: "bg-emerald/12 text-emerald-deep" },
+  paid: { label: "Paid, to pack", cls: "bg-emerald/12 text-emerald-deep" },
   processing: { label: "Packing", cls: "bg-gold/20 text-ink" },
   shipped: { label: "Shipped", cls: "bg-cobalt/12 text-indigo" },
   delivered: { label: "Delivered", cls: "bg-ink/8 text-ink" },

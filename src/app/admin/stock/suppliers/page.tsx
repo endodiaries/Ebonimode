@@ -36,12 +36,12 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/stock/su
                 {s.name}
               </Link>
               <p className="text-base text-ink-soft">
-                {[s.contactName, s.phone, s.email].filter(Boolean).join(" · ") || "No contact details yet"}
-                {s.leadTimeDays != null && ` · usually ${s.leadTimeDays} days`}
+                {[s.contactName, s.phone, s.email].filter(Boolean).join(", ") || "No contact details yet"}
+                {s.leadTimeDays != null && `, usually ${s.leadTimeDays} days`}
               </p>
             </div>
             <p className="text-base text-ink-soft">
-              {s.sizesSupplied} {s.sizesSupplied === 1 ? "size" : "sizes"} · {s.openOrders} open {s.openOrders === 1 ? "order" : "orders"}
+              {s.sizesSupplied} {s.sizesSupplied === 1 ? "size" : "sizes"}, {s.openOrders} open {s.openOrders === 1 ? "order" : "orders"}
             </p>
           </li>
         ))}

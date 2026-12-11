@@ -36,7 +36,7 @@ async function List() {
         <section key={g.supplierId ?? "none"} aria-labelledby={`g-${g.supplierId ?? "none"}`}>
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-3">
             <h2 id={`g-${g.supplierId ?? "none"}`} className="font-display text-xl">
-              {g.name} <span className="text-base text-ink-soft">· {g.rows.length} {g.rows.length === 1 ? "size" : "sizes"}</span>
+              {g.name} <span className="text-base text-ink-soft">({g.rows.length} {g.rows.length === 1 ? "size" : "sizes"})</span>
             </h2>
             <StartPurchaseOrder supplierId={g.supplierId} fromReorder label="Create purchase order" />
           </div>

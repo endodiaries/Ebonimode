@@ -59,7 +59,7 @@ export function planImport(text: string, inventory: InventoryRow[], suppliers: {
     if (!v) return errors.push({ line, message: id || sku ? `No size found for ${id || get("sku")}.` : "No variant_id or sku on this row." });
     if (seen.has(v.variantId)) return errors.push({ line, message: `${v.productName} size ${v.size} appears more than once in the file.` });
     seen.add(v.variantId);
-    const label = `${v.productName} · size ${v.size}`;
+    const label = `${v.productName}, size ${v.size}`;
 
     const whole = (name: string, what: string): number | undefined | null => {
       const raw = get(name).replace(/,/g, "");

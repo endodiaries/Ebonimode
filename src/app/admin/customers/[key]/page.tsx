@@ -36,7 +36,7 @@ async function Customer({ params }: Pick<PageProps<"/admin/customers/[key]">, "p
       <header className="mt-6">
         <h1 className="font-display text-2xl md:text-3xl">{c.name || c.email}</h1>
         <p className="mt-2 text-ink-soft">
-          {c.orders} paid {c.orders === 1 ? "order" : "orders"} · {naira(c.spentNgn)} spent
+          {c.orders} paid {c.orders === 1 ? "order" : "orders"}, {naira(c.spentNgn)} spent
         </p>
       </header>
       <dl className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">

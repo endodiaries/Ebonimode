@@ -80,7 +80,7 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/stock">
                   <h2 className="font-medium">{p.name}</h2>
                   <p className="text-base text-ink-soft">
                     {p.sizes.reduce((n, s) => n + s.stock, 0)} in stock
-                    {p.status !== "published" ? " · hidden from the shop" : ""} ·{" "}
+                    {p.status !== "published" ? ", hidden from the shop" : ""}.{" "}
                     <Link href={`/admin/stock/piece/${p.productId}`} className="text-link">
                       Settings and history
                     </Link>

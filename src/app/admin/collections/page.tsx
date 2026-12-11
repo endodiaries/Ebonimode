@@ -45,9 +45,9 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/collecti
                   <span>
                     {c.pieces === 1 ? "1 piece" : `${c.pieces} pieces`}
                     {c.pieces !== c.shownPieces && ` (${c.shownPieces} shown in the shop)`}
+                    {c.hasFilm && ", has a film"}
                   </span>
-                  {c.hasFilm && <span>· Has a film</span>}
-                  {!c.banner && !c.hasFilm && <span className="text-chestnut">· No banner yet</span>}
+                  {!c.banner && !c.hasFilm && <span className="text-chestnut">No banner yet</span>}
                 </span>
               </span>
             </Link>

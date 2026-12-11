@@ -33,7 +33,7 @@ async function Editor({ params }: Pick<PageProps<"/admin/promos/[id]">, "params"
         <span className={`px-2.5 py-1 text-sm font-medium ${st.cls}`}>{st.label}</span>
         <span className="text-ink-soft">
           Used {promo.timesUsed} {promo.timesUsed === 1 ? "time" : "times"}
-          {revenueNgn > 0 && ` · ${naira(revenueNgn)} in paid orders`}
+          {revenueNgn > 0 && `, ${naira(revenueNgn)} in paid orders`}
         </span>
       </header>
       <PromoForm key={promo.id} promo={promo} options={options} />

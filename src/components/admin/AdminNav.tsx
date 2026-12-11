@@ -96,7 +96,7 @@ export function AdminNav() {
       <details ref={details} className="admin-menu relative lg:hidden">
         <summary className="flex h-11 cursor-pointer list-none items-center justify-between border border-ink/15 bg-white px-4 text-[0.9375rem]">
           <span>
-            <span className="text-ink-soft">Menu · </span>
+            <span className="text-ink-soft">Menu: </span>
             <span className="font-medium">{current?.label ?? "Admin"}</span>
           </span>
           <span aria-hidden="true" className="admin-menu-caret text-ink-soft">

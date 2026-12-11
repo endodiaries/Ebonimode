@@ -60,7 +60,7 @@ export function HistoryList({ rows, showPiece = true }: { rows: Movement[]; show
                 {(link(m) || m.note) && (
                   <span className="mt-1 block text-sm text-ink-soft">
                     {link(m)}
-                    {link(m) && m.note && " · "}
+                    {link(m) && m.note && ": "}
                     {m.note}
                   </span>
                 )}

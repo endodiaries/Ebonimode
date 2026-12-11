@@ -34,7 +34,7 @@ async function Order({ params }: Pick<PageProps<"/admin/stock/orders/[id]">, "pa
         <h1 className="font-display text-2xl md:text-3xl">PO {po.number}</h1>
         <span className={`px-2.5 py-1 text-sm font-medium ${st.cls}`}>{st.label}</span>
         <span className="text-ink-soft">
-          {po.received}/{po.units} arrived{po.costNgn > 0 && ` · ${naira(po.costNgn)} in total`}
+          {po.received}/{po.units} arrived{po.costNgn > 0 && `, ${naira(po.costNgn)} in total`}
         </span>
       </header>
       {po.status === "draft" && <p className="mt-4 border border-gold/40 bg-gold/10 p-4">Draft. Check the lines and quantities, send the order to the supplier, then press “Mark as ordered”.</p>}
