@@ -129,7 +129,7 @@ export function SiteHeader({ menu, explore }: { menu: MenuData; explore: Explore
                 <li key={l.href} onMouseEnter={() => setOpenMenu(l.label)}>
                   <Link
                     href={l.href}
-                    className="label inline-flex h-11 items-center hover:text-emerald aria-expanded:text-emerald"
+                    className="label-caps inline-flex h-11 items-center hover:text-emerald aria-expanded:text-emerald"
                     aria-haspopup="true"
                     aria-expanded={openMenu === l.label}
                     onFocus={() => setOpenMenu(l.label)}
@@ -162,7 +162,7 @@ export function SiteHeader({ menu, explore }: { menu: MenuData; explore: Explore
           </Link>
           <Link href="/cart" className={`${iconBtn} -mr-2.5 flex sm:mr-0`} aria-label={`Bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`}>
             <BagIcon />
-            <span className="label tabular-nums" aria-hidden="true">
+            <span className="label-caps tabular-nums" aria-hidden="true">
               {bagCount}
             </span>
           </Link>
@@ -189,7 +189,7 @@ export function SiteHeader({ menu, explore }: { menu: MenuData; explore: Explore
         {drawerReady && (
         <>
         <div className="gutter sticky top-0 z-10 flex h-[var(--header-h)] items-center justify-between border-b border-ink/10 bg-ivory">
-          <span className="label">Menu</span>
+          <span className="label-caps">Menu</span>
           <button type="button" className={`${iconBtn} -mr-2.5 flex`} aria-label="Close menu" onClick={() => setMenuOpen(false)}>
             <CloseIcon />
           </button>

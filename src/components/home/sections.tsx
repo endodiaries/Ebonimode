@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { CldImage } from "@/components/brand/CldImage";
-import { LockIcon, QualityIcon, TapeIcon, TruckIcon } from "@/components/icons";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import { readableOn } from "@/lib/colour";
 import type { JournalCard, ProductCardData, ReviewCard } from "@/lib/data/home";
@@ -16,6 +15,19 @@ const CRAFT = [
   { term: "Handwoven Asooke", note: "Traditional Nigerian weaving, cut into contemporary shapes." },
   { term: "Lagos in every print", note: "Skylines, waterways and landmarks, told in cloth." },
 ];
+
+/** The signature mark: a stitch-resist line under one phrase, like the running stitches that keep dye off Adire cloth. Used once per page at most. */
+function stitched(text: string, phrase: string) {
+  const at = text.indexOf(phrase);
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="stitch">{phrase}</span>
+      {text.slice(at + phrase.length)}
+    </>
+  );
+}
 
 const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -91,7 +103,7 @@ export function Statement() {
       <div className="mx-auto max-w-4xl" data-reveal>
         {/* Sentence case: the unlayered .font-display rule would otherwise set it in capitals. */}
         <p className="font-display text-3xl leading-snug text-balance md:text-5xl md:leading-[1.2]" style={{ textTransform: "none", letterSpacing: "0.01em" }}>
-          {last}
+          {stitched(last, "African stories")}
         </p>
         <p className="mx-auto mt-8 max-w-2xl text-pretty text-ink-soft">
           {first} {third}
@@ -131,25 +143,23 @@ export function CategoryTiles({ items }: { items: { name: string; slug: string; 
   );
 }
 
-/** Trust row: only facts the business has confirmed. No returns promise until the policy exists. */
+/**
+ * What to know before ordering, said the way a house would say it: two quiet sentences, no icons.
+ * Only facts the business has confirmed. No returns promise until the policy exists.
+ */
 export function TrustRow() {
-  const points = [
-    { Icon: TapeIcon, title: "Your size", note: "Sizes 8 to 18 in stock. Others made to order in 5 to 7 days." },
-    { Icon: QualityIcon, title: "Made by hand", note: "Hand-dyed Adire and handwoven Asooke." },
-    { Icon: TruckIcon, title: "Delivered", note: "Lagos in 1 to 3 working days after dispatch, the rest of Nigeria in 2 to 5, worldwide in 5 to 10." },
-    { Icon: LockIcon, title: "Secure payment", note: "Card, bank transfer or USSD." },
-  ];
   return (
-    <section aria-label="Why shop with us" className="gutter">
-      <ul className="mx-auto grid max-w-[90rem] grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-4 md:py-16">
-        {points.map(({ Icon, title, note }, i) => (
-          <li key={title} className="flex flex-col items-start" data-reveal style={stagger(i)}>
-            <Icon size={26} className="text-ink" />
-            <h3 className="label mt-4">{title}</h3>
-            <p className="mt-2 max-w-[26ch] text-base text-pretty text-ink-soft">{note}</p>
-          </li>
-        ))}
-      </ul>
+    <section aria-label="Before you order" className="gutter py-14 md:py-20">
+      <div className="mx-auto max-w-3xl text-center" data-reveal>
+        <p className="text-lg text-pretty text-ink-soft md:text-xl md:leading-relaxed">
+          Sizes 8 to 18 are in stock, and other sizes are made to order in 5 to 7 days. We deliver across Lagos in 1 to 3
+          working days after dispatch, the rest of Nigeria in 2 to 5 and worldwide in 5 to 10, and you can pay by card, bank
+          transfer or USSD.
+        </p>
+        <Link href="/shipping-returns" className="text-link label mt-6 inline-block">
+          Delivery and returns
+        </Link>
+      </div>
     </section>
   );
 }
@@ -231,7 +241,7 @@ export function Reviews({ count, latest }: { count: number; latest: ReviewCard[]
         <ul className="grid gap-px bg-ink/10 md:grid-cols-3">
           {(hasReal ? latest : [null, null, null]).map((r, i) => (
             <li key={r?.id ?? i} className="bg-sand py-8 md:px-8 md:first:pl-0" data-reveal style={stagger(i)}>
-              <p className="text-gold" aria-label={r ? `${r.rating} out of 5` : "Rating to come"}>
+              <p className="text-ink" aria-label={r ? `${r.rating} out of 5` : "Rating to come"}>
                 {r ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "☆☆☆☆☆"}
               </p>
               {r?.title && <h3 className="mt-3 font-medium">{r.title}</h3>}
@@ -285,7 +295,7 @@ export function NewsletterSection({ children }: { children: ReactNode }) {
   return (
     <section className="gutter bg-sand py-16 text-center md:py-24">
       <div data-reveal>
-        <h2 className="font-display text-xl md:text-2xl">Newsletter</h2>
+        <h2 className="font-display text-xl md:text-2xl">Letters from the studio</h2>
         <p className="mt-4 mb-10 text-ink-soft">Be first to see new collections and stories from the studio.</p>
         {children}
       </div>

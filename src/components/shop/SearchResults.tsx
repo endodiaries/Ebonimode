@@ -111,7 +111,7 @@ export function SearchResults({ products }: { products: ProductCardData[] }) {
           autoFocus
           autoComplete="off"
           placeholder="Try “boubou” or “linen”"
-          className="mt-3 block w-full border-b-2 border-ink bg-transparent py-3 font-display text-3xl outline-none placeholder:text-ink/30 md:text-5xl"
+          className="mt-3 block w-full border-b-2 border-ink bg-transparent py-3 font-display text-3xl outline-none transition-colors focus:border-emerald placeholder:text-ink/30 md:text-5xl"
         />
       </form>
 

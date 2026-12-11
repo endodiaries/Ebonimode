@@ -17,7 +17,7 @@ export function CurrencySwitcher({ id = "currency" }: { id?: string }) {
         value={current.code}
         onChange={(e) => setCurrency(e.target.value)}
         disabled={currencies.length < 2}
-        className="label h-11 cursor-pointer appearance-none bg-transparent pr-1 pl-2 text-ink disabled:cursor-default disabled:opacity-100"
+        className="label-caps h-11 cursor-pointer appearance-none bg-transparent pr-1 pl-2 text-ink disabled:cursor-default disabled:opacity-100"
       >
         {currencies.map((c) => (
           <option key={c.code} value={c.code}>

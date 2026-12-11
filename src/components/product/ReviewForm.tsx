@@ -24,7 +24,7 @@ export function ReviewForm({ productId, productName }: { productId: string; prod
           {[1, 2, 3, 4, 5].map((n) => (
             <label key={n} className="cursor-pointer text-3xl leading-none has-[:focus-visible]:outline-2">
               <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" required />
-              <span aria-hidden="true" className={n <= rating ? "text-gold" : "text-ink/25"}>
+              <span aria-hidden="true" className={n <= rating ? "text-ink" : "text-ink/25"}>
                 ★
               </span>
               <span className="sr-only">

@@ -126,7 +126,7 @@ export default async function ProductPage({ params }: Props) {
               {rating.count > 0 && (
                 <p className="mt-2">
                   <a href="#reviews" className="text-link">
-                    <span className="text-gold" aria-hidden="true">
+                    <span className="text-ink" aria-hidden="true">
                       {"★".repeat(Math.round(rating.average))}
                     </span>{" "}
                     {rating.average.toFixed(1)} from {rating.count} {rating.count === 1 ? "review" : "reviews"}
@@ -208,7 +208,7 @@ export default async function ProductPage({ params }: Props) {
                   <ul className="space-y-8">
                     {reviews.map((r) => (
                       <li key={r.id} className="border-b border-ink/10 pb-8">
-                        <p className="text-gold" aria-label={`${r.rating} out of 5`}>
+                        <p className="text-ink" aria-label={`${r.rating} out of 5`}>
                           {"★".repeat(r.rating)}
                           <span className="text-ink/20">{"★".repeat(5 - r.rating)}</span>
                         </p>
