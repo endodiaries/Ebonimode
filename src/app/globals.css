@@ -118,15 +118,27 @@ body {
     line-height: 1.2;
   }
 
-  /* The signature mark (see stitched() on the homepage): a dashed emerald line, like the running
-     stitches that keep dye off Adire cloth. One phrase per page at most. */
-  .stitch {
-    text-decoration-line: underline;
-    text-decoration-style: dashed;
-    text-decoration-color: var(--color-emerald);
-    text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.2em;
-    text-decoration-skip-ink: none;
+  /* The signature mark (see circled() on the homepage): one phrase circled by hand in burnt
+     orange, like a mark on a pattern draft. One phrase per page at most. */
+  .hand-circle {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    margin-inline: 0.1em;
+  }
+  .hand-circle-mark {
+    position: absolute;
+    left: -8%;
+    top: -20%;
+    width: 116%;
+    height: 146%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--color-burnt-orange);
+    stroke-width: 2;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
   }
 
   /* Underlined text link: the default action style outside the hero */

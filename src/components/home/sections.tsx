@@ -16,14 +16,22 @@ const CRAFT = [
   { term: "Lagos in every print", note: "Skylines, waterways and landmarks, told in cloth." },
 ];
 
-/** The signature mark: a stitch-resist line under one phrase, like the running stitches that keep dye off Adire cloth. Used once per page at most. */
-function stitched(text: string, phrase: string) {
+/**
+ * The signature mark: one phrase circled by hand in burnt orange, like a mark on a pattern draft.
+ * Used once per page at most. The circle is decoration only (hidden from screen readers).
+ */
+function circled(text: string, phrase: string) {
   const at = text.indexOf(phrase);
   if (at < 0) return text;
   return (
     <>
       {text.slice(0, at)}
-      <span className="stitch">{phrase}</span>
+      <span className="hand-circle">
+        {phrase}
+        <svg className="hand-circle-mark" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M30 13C70 3 158 2 186 17c18 10 6 33-52 38C78 60 14 54 8 35 3 19 38 9 76 7" />
+        </svg>
+      </span>
       {text.slice(at + phrase.length)}
     </>
   );
@@ -103,7 +111,7 @@ export function Statement() {
       <div className="mx-auto max-w-4xl" data-reveal>
         {/* Sentence case: the unlayered .font-display rule would otherwise set it in capitals. */}
         <p className="font-display text-3xl leading-snug text-balance md:text-5xl md:leading-[1.2]" style={{ textTransform: "none", letterSpacing: "0.01em" }}>
-          {stitched(last, "African stories")}
+          {circled(last, "African stories")}
         </p>
         <p className="mx-auto mt-8 max-w-2xl text-pretty text-ink-soft">
           {first} {third}
