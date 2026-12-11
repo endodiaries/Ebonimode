@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { HeartIcon } from "@/components/icons";
 import { saveWishlistChange } from "@/app/actions";
 import { addToBag } from "@/lib/bag";
+import { knownPrice } from "@/lib/price";
 import { NotifyMe } from "./NotifyMe";
 import { Price } from "@/lib/currency";
 import type { ProductCardData } from "@/lib/data/home";
@@ -36,6 +37,7 @@ export function BuyBox({ product, sizeGuide, whatsappHref }: { product: ProductC
     const ok = addToBag(
       { productId: product.id, slug: product.slug, name: product.name, size: chosen.size, image: product.image?.publicId ?? null },
       chosen.stock,
+      knownPrice(product.priceNgn, product.tags),
     );
     setMessage(ok ? { tone: "ok", text: `Added to your bag: size ${chosen.size}.` } : { tone: "warn", text: "That is all we have in this size." });
   };

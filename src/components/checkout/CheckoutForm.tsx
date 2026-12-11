@@ -140,7 +140,13 @@ export function CheckoutForm({
 
   return (
     <form action={submit} className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16" noValidate>
-      {lines.length > 0 && <TrackOnView event="begin_checkout" items={lines.map((l) => ({ id: l.productId, name: l.name, size: l.size, qty: l.qty }))} />}
+      {rows.length > 0 && (
+        <TrackOnView
+          event="begin_checkout"
+          valueNgn={blocked ? undefined : subtotal}
+          items={rows.map((r) => ({ id: r.line.productId, name: r.line.name, size: r.line.size, qty: r.line.qty, priceNgn: priced(r.product) ? r.product.priceNgn : undefined }))}
+        />
+      )}
       <div className="space-y-12">
         <fieldset className="space-y-5">
           <legend className="font-display mb-6 text-xl">Contact</legend>

@@ -1,5 +1,6 @@
 "use client";
 
+import { knownPrice } from "@/lib/price";
 import { useState } from "react";
 import { addToBag } from "@/lib/bag";
 import type { ProductCardData } from "@/lib/data/home";
@@ -18,6 +19,7 @@ export function QuickAdd({ product }: { product: ProductCardData }) {
     const ok = addToBag(
       { productId: product.id, slug: product.slug, name: product.name, size, image: product.image?.publicId ?? null },
       stock,
+      knownPrice(product.priceNgn, product.tags),
     );
     setNote(ok ? `Size ${size} added to your bag` : `No more of size ${size} available`);
   };

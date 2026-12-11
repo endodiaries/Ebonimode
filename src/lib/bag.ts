@@ -48,8 +48,11 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Adds one of a size, up to `max` (the stock for that size). Returns false if the limit is reached. */
-export function addToBag(line: Omit<BagLine, "qty">, max: number): boolean {
+/**
+ * Adds one of a size, up to `max` (the stock for that size). Returns false if the limit is reached.
+ * `priceNgn` (when the price is real) is sent with the analytics event.
+ */
+export function addToBag(line: Omit<BagLine, "qty">, max: number, priceNgn?: number): boolean {
   const lines = [...read()];
   const i = lines.findIndex((l) => l.productId === line.productId && l.size === line.size);
   if (i >= 0) {
@@ -65,7 +68,11 @@ export function addToBag(line: Omit<BagLine, "qty">, max: number): boolean {
     return false;
   }
   window.dispatchEvent(new Event(EVENT));
-  track("add_to_cart", { currency: "NGN", items: [{ item_id: line.productId, item_name: line.name, item_variant: line.size, quantity: 1 }] });
+  track("add_to_cart", {
+    currency: "NGN",
+    ...(priceNgn !== undefined ? { value: priceNgn } : {}),
+    items: [{ item_id: line.productId, item_name: line.name, item_variant: line.size, quantity: 1, ...(priceNgn !== undefined ? { price: priceNgn } : {}) }],
+  });
   return true;
 }
 
