@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/content/ContentPage";
 import { getSizeGuides } from "@/lib/data/content";
-import { contact } from "@/lib/site";
+import { getSiteContact } from "@/lib/data/settings";
 
 export const metadata: Metadata = {
   title: "Size guide",
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SizeGuidePage() {
+  const contact = await getSiteContact();
   const guides = await getSizeGuides();
   return (
     <>

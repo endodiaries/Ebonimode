@@ -12,6 +12,7 @@ import { ReviewForm } from "@/components/product/ReviewForm";
 import { cldImage, cloudinaryEnabled } from "@/lib/cloudinary";
 import { Price } from "@/lib/currency";
 import { getProduct, getProductSlugs } from "@/lib/data/product";
+import { getSiteContact } from "@/lib/data/settings";
 import { formatPrice, PRICE_PLACEHOLDER } from "@/lib/price";
 import { BRAND_NAME, siteUrl } from "@/lib/site";
 
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const [product, contact] = await Promise.all([getProduct(slug), getSiteContact()]);
   if (!product) notFound();
   const { card, description, fabricCare, images, sizeGuide, related, pairsWith, rating, reviews, artisan } = product;
   const { details, occasions, fabric, fabricWeight, lining, care } = product;
@@ -156,7 +157,7 @@ export default async function ProductPage({ params }: Props) {
 
               <div className="mt-8">
                 <Suspense fallback={<div className="h-40" />}>
-                  <BuyBox product={card} sizeGuide={sizeGuide} />
+                  <BuyBox product={card} sizeGuide={sizeGuide} whatsappHref={contact.whatsappHref} />
                   <TrackOnView event="view_item" id={card.id} name={card.name} priceNgn={card.priceNgn} />
                 </Suspense>
               </div>

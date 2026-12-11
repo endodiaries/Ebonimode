@@ -3,7 +3,8 @@ import Link from "next/link";
 import { TrackOnView } from "@/components/analytics/TrackOnView";
 import { Suspense } from "react";
 import { ClearBag, RecheckSoon } from "@/components/checkout/ConfirmationHelpers";
-import { contact } from "@/lib/site";
+import type { SiteContact } from "@/lib/contact";
+import { getSiteContact } from "@/lib/data/settings";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false, follow: false } };
@@ -39,10 +40,10 @@ async function Result({ searchParams }: { searchParams: PageProps<"/order/confir
   const attempt = Number(one(sp.attempt)) || 0;
 
   if (!/^EBM-[\w-]{1,40}$/.test(reference)) {
-    return <Message title="We could not find that order." body="If you have just paid, please check your email for a receipt, or contact us." />;
+    return <Message contact={await getSiteContact()} title="We could not find that order." body="If you have just paid, please check your email for a receipt, or contact us." />;
   }
 
-  const r = await verify(provider, reference);
+  const [r, contact] = await Promise.all([verify(provider, reference), getSiteContact()]);
 
   if (r.status === "paid" || r.status === "already_paid") {
     return (
@@ -78,7 +79,7 @@ async function Result({ searchParams }: { searchParams: PageProps<"/order/confir
             ? "Paystack is still confirming your payment. This page will update by itself."
             : "This is taking longer than usual. If money has left your account, your order is safe: we will confirm it by email. Questions? Contact us below."}
         </p>
-        <Contact reference={reference} />
+        <Contact contact={contact} reference={reference} />
       </>
     );
   }
@@ -101,20 +102,20 @@ async function Result({ searchParams }: { searchParams: PageProps<"/order/confir
     );
   }
 
-  return <Message title="We need to check this order." body="Something did not match on your payment, so we will review it and contact you. You do not need to pay again." reference={reference} />;
+  return <Message contact={contact} title="We need to check this order." body="Something did not match on your payment, so we will review it and contact you. You do not need to pay again." reference={reference} />;
 }
 
-function Message({ title, body, reference }: { title: string; body: string; reference?: string }) {
+function Message({ title, body, reference, contact }: { title: string; body: string; reference?: string; contact: SiteContact }) {
   return (
     <>
       <h1 className="font-display text-3xl md:text-4xl">{title}</h1>
       <p className="mt-6 text-ink-soft">{body}</p>
-      <Contact reference={reference} />
+      <Contact contact={contact} reference={reference} />
     </>
   );
 }
 
-function Contact({ reference }: { reference?: string }) {
+function Contact({ reference, contact }: { reference?: string; contact: SiteContact }) {
   return (
     <p className="mt-8 text-base text-ink-soft">
       Email{" "}

@@ -13,11 +13,10 @@ import type { SizeGuide } from "@/lib/data/product";
 import { toggleWishlist, useWishlist } from "@/lib/wishlist";
 import { FitFinder } from "./FitFinder";
 
-const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
 const LOW_STOCK = 3;
 
 /** Size choice, Add to Bag (the one primary button), wishlist, WhatsApp order and the size guide. */
-export function BuyBox({ product, sizeGuide }: { product: ProductCardData; sizeGuide: SizeGuide | null }) {
+export function BuyBox({ product, sizeGuide, whatsappHref }: { product: ProductCardData; sizeGuide: SizeGuide | null; whatsappHref: string }) {
   const wanted = useSearchParams().get("size");
   const startSize = product.sizes.find((s) => s.size === wanted && s.stock > 0)?.size ?? null;
   const [size, setSize] = useState<string | null>(startSize);
@@ -131,13 +130,12 @@ export function BuyBox({ product, sizeGuide }: { product: ProductCardData; sizeG
           </>
         )}
       </p>
-      {whatsapp && (
-        <p className="mt-2">
-          <a href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="text-link label">
-            Order on WhatsApp
-          </a>
-        </p>
-      )}
+      <p className="mt-2 text-base text-ink-soft">
+        Prefer to talk first?{" "}
+        <a href={`${whatsappHref}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="text-link">
+          Order or ask on WhatsApp
+        </a>
+      </p>
 
       {/* Phones: Add to bag stays in reach above the tab bar */}
       {hasSizes && !allSoldOut && (

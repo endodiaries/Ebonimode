@@ -4,13 +4,13 @@
  * The owner should have them reviewed before launch. Edit the text here; the pages render it.
  */
 import { RETURNS_POLICY } from "@/lib/content/brand";
-import { contact } from "@/lib/site";
+import type { SiteContact } from "@/lib/contact";
 
 export type LegalSection = { heading: string; paragraphs?: string[]; list?: string[]; after?: string[] };
 
 export const LEGAL_UPDATED = "26 November 2026";
 
-export const PRIVACY: LegalSection[] = [
+export const privacySections = (contact: SiteContact): LegalSection[] => [
   {
     heading: "Who we are",
     paragraphs: [
@@ -120,7 +120,7 @@ export const PRIVACY: LegalSection[] = [
   },
 ];
 
-export const TERMS: LegalSection[] = [
+export const termsSections = (contact: SiteContact): LegalSection[] => [
   {
     heading: "About these terms",
     paragraphs: [

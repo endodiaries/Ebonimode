@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/LegalPage";
-import { LEGAL_UPDATED, PRIVACY } from "@/lib/content/legal";
+import { LEGAL_UPDATED, privacySections } from "@/lib/content/legal";
+import { getSiteContact } from "@/lib/data/settings";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -8,6 +9,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-export default function PrivacyPage() {
-  return <LegalPage title="Privacy policy" updated={LEGAL_UPDATED} sections={PRIVACY} />;
+export default async function PrivacyPage() {
+  return <LegalPage title="Privacy policy" updated={LEGAL_UPDATED} sections={privacySections(await getSiteContact())} />;
 }

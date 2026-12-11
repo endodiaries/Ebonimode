@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader, ProseSection } from "@/components/content/ContentPage";
 import { RETURNS_POLICY, SHIPPING_POLICY } from "@/lib/content/brand";
 import { getShippingRates } from "@/lib/data/checkout";
-import { contact } from "@/lib/site";
+import { getSiteContact } from "@/lib/data/settings";
 
 export const metadata: Metadata = {
   title: "Shipping & returns",
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 const naira = (n: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(n);
 
 export default async function ShippingReturnsPage() {
+  const contact = await getSiteContact();
   const rates = (await getShippingRates()).filter((r) => r.countries.includes("NG"));
   return (
     <>

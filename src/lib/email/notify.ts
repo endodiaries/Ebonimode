@@ -2,9 +2,12 @@ import "server-only";
 import { backInStock, brandFor, orderDelivered, orderShipped, testEmail, welcome } from "@email/templates";
 import type { createClient } from "@/lib/supabase/server";
 import { emailConfig, emailReady, postToResend, sendOnce, type SendResult } from "./send";
+import { getSavedContact } from "@/lib/data/settings";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
-const brand = () => brandFor(emailConfig().siteUrl);
+/** The site address (for links) and the shop's saved contact details (for the email footer). */
+const site = () => brandFor(emailConfig().siteUrl).siteUrl;
+const brand = async () => brandFor(emailConfig().siteUrl, await getSavedContact());
 
 type OrderRow = {
   id: string;
@@ -27,13 +30,13 @@ async function loadOrder(db: Db, id: string) {
   return data as unknown as OrderRow | null;
 }
 
-const viewUrl = (o: OrderRow) => `${brand().siteUrl}/order/confirmation?provider=${encodeURIComponent(o.payment_provider ?? "paystack")}&reference=${encodeURIComponent(o.payment_reference ?? "")}`;
+const viewUrl = (o: OrderRow) => `${site()}/order/confirmation?provider=${encodeURIComponent(o.payment_provider ?? "paystack")}&reference=${encodeURIComponent(o.payment_reference ?? "")}`;
 
 /** "On its way", with the tracking number when there is one. Run as the admin who shipped it. */
 export async function emailOrderShipped(db: Db, orderId: string): Promise<SendResult> {
   const o = await loadOrder(db, orderId);
   if (!o) return { status: "failed", error: "Order not found." };
-  return sendOnce(db, "shipped", o.id, o.email, orderShipped(brand(), { number: o.order_number, customerName: o.shipping_address?.full_name ?? "", tracking: o.tracking_number, deliveryName: o.shipping_rate_name, viewUrl: viewUrl(o) }));
+  return sendOnce(db, "shipped", o.id, o.email, orderShipped(await brand(), { number: o.order_number, customerName: o.shipping_address?.full_name ?? "", tracking: o.tracking_number, deliveryName: o.shipping_rate_name, viewUrl: viewUrl(o) }));
 }
 
 /** "It has arrived", with a link to review the first piece. */
@@ -41,8 +44,8 @@ export async function emailOrderDelivered(db: Db, orderId: string): Promise<Send
   const o = await loadOrder(db, orderId);
   if (!o) return { status: "failed", error: "Order not found." };
   const slug = o.order_items.find((i) => i.product_variants?.products?.slug)?.product_variants?.products?.slug;
-  const reviewUrl = slug ? `${brand().siteUrl}/product/${slug}#reviews` : brand().siteUrl;
-  return sendOnce(db, "delivered", o.id, o.email, orderDelivered(brand(), { number: o.order_number, customerName: o.shipping_address?.full_name ?? "", reviewUrl }));
+  const reviewUrl = slug ? `${site()}/product/${slug}#reviews` : site();
+  return sendOnce(db, "delivered", o.id, o.email, orderDelivered(await brand(), { number: o.order_number, customerName: o.shipping_address?.full_name ?? "", reviewUrl }));
 }
 
 /**
@@ -62,7 +65,7 @@ export async function notifyBackInStock(db: Db): Promise<number> {
   let sent = 0;
   for (const r of (data ?? []) as unknown as Row[]) {
     const v = r.product_variants;
-    const result = await sendOnce(db, "back_in_stock", r.id, r.email, backInStock(brand(), { productName: v.products.name, size: v.size ?? "", url: `${brand().siteUrl}/product/${v.products.slug}` }));
+    const result = await sendOnce(db, "back_in_stock", r.id, r.email, backInStock(await brand(), { productName: v.products.name, size: v.size ?? "", url: `${site()}/product/${v.products.slug}` }));
     if (result.status === "sent" || result.status === "skipped") {
       await db.from("stock_notifications").update({ notified_at: new Date().toISOString() }).eq("id", r.id);
       if (result.status === "sent") sent++;
@@ -75,7 +78,7 @@ export async function notifyBackInStock(db: Db): Promise<number> {
 export async function emailTest(to: string): Promise<SendResult> {
   if (!emailReady()) return { status: "off" };
   try {
-    await postToResend(to, testEmail(brand()), `test:${to}:${Date.now()}`, "test");
+    await postToResend(to, testEmail(await brand()), `test:${to}:${Date.now()}`, "test");
     return { status: "sent" };
   } catch (e) {
     return { status: "failed", error: String((e as Error).message ?? e) };
@@ -94,7 +97,7 @@ export async function emailWelcomeIfFirst(db: Db, name: string): Promise<void> {
   const to = user.user?.email;
   if (!to) return;
   try {
-    const id = await postToResend(to, welcome(brand(), { name }), `welcome:${user.user!.id}`, "welcome");
+    const id = await postToResend(to, welcome(await brand(), { name }), `welcome:${user.user!.id}`, "welcome");
     await db.rpc("finish_welcome_email", { p_id: claimId, p_ok: true, p_provider_id: id });
   } catch (e) {
     await db.rpc("finish_welcome_email", { p_id: claimId, p_ok: false, p_error: String((e as Error).message ?? e) });

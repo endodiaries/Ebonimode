@@ -4,7 +4,8 @@ import Link from "next/link";
 import { CookieSettings } from "@/components/analytics/Analytics";
 import { StrataDivider } from "@/components/brand/StrataDivider";
 import type { ExplorePages } from "@/lib/data/home";
-import { BRAND_STORY, footerNav, paymentMethods, socialLinks } from "@/lib/site";
+import type { SiteContact } from "@/lib/contact";
+import { BRAND_STORY, footerNav, paymentMethods } from "@/lib/site";
 
 /** Explore pages that appear only once they have real content. */
 const OPTIONAL: { key: keyof ExplorePages; label: string; href: string }[] = [
@@ -16,7 +17,8 @@ const OPTIONAL: { key: keyof ExplorePages; label: string; href: string }[] = [
 import logo from "@/assets/brand/ebonimode-logo-mono-ivory.svg";
 
 /** Strata divider, then the footer. The full logo sits here in Mono Ivory, as the brand system asks for emerald backgrounds. */
-export function SiteFooter({ explore }: { explore: ExplorePages }) {
+export function SiteFooter({ explore, contact }: { explore: ExplorePages; contact: SiteContact }) {
+  const socialLinks = [{ label: "WhatsApp", href: contact.whatsappHref }, ...contact.social];
   const nav = footerNav.map((g) => (g.title === "Explore" ? { ...g, links: [...g.links, ...OPTIONAL.filter((l) => explore[l.key])] } : g));
   return (
     <footer className="mt-auto">

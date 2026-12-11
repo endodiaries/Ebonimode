@@ -39,6 +39,7 @@ export const ADMIN_GROUPS: { title: string; links: { href: string; label: string
   {
     title: "Settings",
     links: [
+      { href: "/admin/settings", label: "Shop details" },
       { href: "/admin/delivery", label: "Delivery" },
       { href: "/admin/currencies", label: "Exchange rates" },
       { href: "/admin/emails", label: "Emails" },

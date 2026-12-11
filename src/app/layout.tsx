@@ -4,6 +4,8 @@ import { Jost, Marcellus } from "next/font/google";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { ChatWithUs } from "@/components/layout/ChatWithUs";
+import { getSiteContact } from "@/lib/data/settings";
 import { WishlistSync } from "@/components/account/WishlistSync";
 import { Analytics } from "@/components/analytics/Analytics";
 import { ServiceWorker } from "@/components/layout/ServiceWorker";
@@ -55,7 +57,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [menu, currencies, explore] = await Promise.all([getMenuData(), getDisplayCurrencies(), getExplorePages()]);
+  const [menu, currencies, explore, contact] = await Promise.all([getMenuData(), getDisplayCurrencies(), getExplorePages(), getSiteContact()]);
   return (
     <html lang="en-NG" className={`${jost.variable} ${marcellus.variable}`}>
       <body className="flex min-h-dvh flex-col">
@@ -68,16 +70,17 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <CurrencyProvider currencies={currencies}>
         {/* .shop-chrome is hidden on admin pages (see .admin-shell in globals.css). */}
         <div className="shop-chrome contents">
-          <SiteHeader menu={menu} explore={explore} />
+          <SiteHeader menu={menu} explore={explore} contact={contact} />
         </div>
         <main id="main" className="flex-1">
           {children}
         </main>
         <div className="shop-chrome contents">
-          <SiteFooter explore={explore} />
+          <SiteFooter explore={explore} contact={contact} />
           {/* The tab bar highlights the current page, so it reads the address: keep it in its own boundary. */}
           <Suspense fallback={null}>
             <MobileTabBar />
+            <ChatWithUs href={contact.whatsappHref} />
           </Suspense>
         </div>
         <WishlistSync />

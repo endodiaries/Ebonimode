@@ -13,7 +13,7 @@ const priced = (p: ProductCardData) => !p.tags.includes("price-pending") && !p.t
  * The bag. Lines come from this device; names, photos, prices and stock always come from
  * the live catalogue, so a stale or edited bag can never show the wrong price.
  */
-export function BagView({ products }: { products: ProductCardData[] }) {
+export function BagView({ products, whatsappHref }: { products: ProductCardData[]; whatsappHref: string }) {
   const lines = useBag();
   const currency = useCurrency();
   const rows = lines.flatMap((l) => {
@@ -125,6 +125,12 @@ export function BagView({ products }: { products: ProductCardData[] }) {
           </Link>
         )}
         <p className="mt-3 text-sm text-ink-soft">Delivery across Nigeria. Pay by card, bank transfer or USSD.</p>
+        <p className="mt-3 text-sm text-ink-soft">
+          Questions about size or delivery?{" "}
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="text-link">
+            Chat with us on WhatsApp
+          </a>
+        </p>
         <p className="mt-6">
           <Link href="/shop" className="text-link label">
             Keep shopping

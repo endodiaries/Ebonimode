@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/content/ContentPage";
 import { FAQS } from "@/lib/content/brand";
 import { getShippingRates } from "@/lib/data/checkout";
-import { contact } from "@/lib/site";
+import { getSiteContact } from "@/lib/data/settings";
 
 export const metadata: Metadata = {
   title: "FAQs",
@@ -40,6 +40,7 @@ function ordersFaq(fees: string) {
 const naira = (n: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(n);
 
 export default async function FaqsPage() {
+  const contact = await getSiteContact();
   // Fees come from the delivery rates the owner sets, so this answer never goes stale.
   const rates = (await getShippingRates()).filter((r) => r.countries.includes("NG"));
   const fees = rates.length ? `${rates.map((r) => `${r.name} ${naira(r.priceNgn)}`).join(", ")}.` : "Delivery fees depend on your location.";

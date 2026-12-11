@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader, ProseSection } from "@/components/content/ContentPage";
 import { GiftCardBalance } from "@/components/checkout/GiftCardBalance";
-import { contact } from "@/lib/site";
+import { getSiteContact } from "@/lib/data/settings";
 
 export const metadata: Metadata = {
   title: "Gift cards",
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/gift-cards" },
 };
 
-export default function GiftCardsPage() {
+export default async function GiftCardsPage() {
+  const contact = await getSiteContact();
   return (
     <>
       <PageHeader title="Gift cards" intro="Every Ebonímode gift card has its own code. Enter it at checkout and it comes off your total." />

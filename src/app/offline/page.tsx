@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { contact } from "@/lib/site";
+import { getSiteContact } from "@/lib/data/settings";
 
 export const metadata: Metadata = { title: "You are offline", robots: { index: false, follow: false } };
 
 /** Shown by the service worker when a page cannot load because the connection is gone. */
-export default function OfflinePage() {
+export default async function OfflinePage() {
+  const contact = await getSiteContact();
   return (
     <section className="gutter mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center py-24 text-center">
       <p className="label text-ink-soft">No connection</p>

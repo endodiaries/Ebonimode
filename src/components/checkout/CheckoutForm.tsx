@@ -10,7 +10,7 @@ import { formatIn, useCurrency } from "@/lib/currency";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import type { ShippingRate } from "@/lib/data/checkout";
 import type { ProductCardData } from "@/lib/data/home";
-import { contact } from "@/lib/site";
+import type { SiteContact } from "@/lib/contact";
 
 const naira = (n: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(n);
@@ -40,12 +40,14 @@ export function CheckoutForm({
   states,
   defaultEmail,
   defaultName,
+  contact,
 }: {
   products: ProductCardData[];
   rates: ShippingRate[];
   states: string[];
   defaultEmail: string;
   defaultName: string;
+  contact: SiteContact;
 }) {
   const lines = useBag();
   const currency = useCurrency();

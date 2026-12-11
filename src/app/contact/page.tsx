@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/content/ContentPage";
-import { contact, socialLinks } from "@/lib/site";
+import { getSiteContact } from "@/lib/data/settings";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -9,7 +9,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getSiteContact();
+  const socialLinks = contact.social;
   const ways = [
     { label: "WhatsApp", value: contact.phone, href: contact.whatsappHref, note: "The quickest way to reach us, including for sizing and orders from abroad.", external: true },
     { label: "Email", value: contact.email, href: `mailto:${contact.email}`, note: "For orders, please include your order number." },

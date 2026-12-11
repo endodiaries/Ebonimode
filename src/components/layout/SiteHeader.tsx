@@ -8,7 +8,8 @@ import { AccountIcon, BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from
 import { colourFamilyToken } from "@/lib/colour";
 import type { ExplorePages, MenuData } from "@/lib/data/home";
 import { useBagCount } from "@/lib/bag";
-import { contact, primaryNav, socialLinks } from "@/lib/site";
+import type { SiteContact } from "@/lib/contact";
+import { primaryNav } from "@/lib/site";
 import { CurrencySwitcher } from "./CurrencySwitcher";
 
 const DRAWER_SHOP = [
@@ -47,7 +48,8 @@ const iconBtn =
  * scroll up. A menu button (every screen size) opens a drawer with the shop, our world (about,
  * impact, contact), help pages and shortcuts; on desktop each department also opens a mega-menu.
  */
-export function SiteHeader({ menu, explore }: { menu: MenuData; explore: ExplorePages }) {
+export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore: ExplorePages; contact: SiteContact }) {
+  const socialLinks = contact.social;
   const world = [...DRAWER_WORLD, ...DRAWER_OPTIONAL.filter((l) => explore[l.key])];
   const bagCount = useBagCount();
   const [hidden, setHidden] = useState(false);

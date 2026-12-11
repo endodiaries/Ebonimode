@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/LegalPage";
-import { LEGAL_UPDATED, TERMS } from "@/lib/content/legal";
+import { LEGAL_UPDATED, termsSections } from "@/lib/content/legal";
+import { getSiteContact } from "@/lib/data/settings";
 
 export const metadata: Metadata = {
   title: "Terms of sale",
@@ -8,6 +9,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
 };
 
-export default function TermsPage() {
-  return <LegalPage title="Terms of sale" updated={LEGAL_UPDATED} sections={TERMS} />;
+export default async function TermsPage() {
+  return <LegalPage title="Terms of sale" updated={LEGAL_UPDATED} sections={termsSections(await getSiteContact())} />;
 }
