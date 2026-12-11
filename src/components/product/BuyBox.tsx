@@ -42,6 +42,9 @@ export function BuyBox({ product, sizeGuide, whatsappHref }: { product: ProductC
     setMessage(ok ? { tone: "ok", text: `Added to your bag: size ${chosen.size}.` } : { tone: "warn", text: "That is all we have in this size." });
   };
 
+  // Sizes below 8 or above 18 (women's) are made to order and arranged on WhatsApp.
+  const madeToOrderLink = (s?: string) =>
+    `${whatsappHref}?text=${encodeURIComponent(`Hello Ebonímode, I would like to order the ${product.name} in ${s ? `size ${s}` : "a made-to-order size"}.`)}`;
   const waText = encodeURIComponent(`Hello Ebonímode, I would like to order the ${product.name}${size ? `, size ${size}` : ""}.`);
 
   return (
@@ -55,6 +58,7 @@ export function BuyBox({ product, sizeGuide, whatsappHref }: { product: ProductC
                 <FitFinder
                   guide={sizeGuide}
                   sizes={product.sizes}
+                  madeToOrderLink={madeToOrderLink}
                   onPick={(v) => {
                     setSize(v);
                     setMessage(null);
@@ -100,6 +104,13 @@ export function BuyBox({ product, sizeGuide, whatsappHref }: { product: ProductC
           </div>
           {chosen && chosen.stock > 0 && chosen.stock <= LOW_STOCK && <p className="mt-3 text-base text-vermilion">Only {chosen.stock} left</p>}
           {sizeGuide?.notes && <p className="mt-3 text-base text-ink-soft">{sizeGuide.notes}</p>}
+          {product.department === "women" && (
+            <p className="mt-2 text-base">
+              <a href={madeToOrderLink()} target="_blank" rel="noopener noreferrer" className="text-link">
+                Order a made-to-order size on WhatsApp
+              </a>
+            </p>
+          )}
         </fieldset>
       )}
 

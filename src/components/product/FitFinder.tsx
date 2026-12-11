@@ -28,7 +28,17 @@ function chartFor(guide: SizeGuide): { label: string; sizes: { size: string; max
  * Suggests a size from the customer's usual size or body measurement and how they like
  * clothes to fit, using the brand's own size chart. A guide, not a guarantee.
  */
-export function FitFinder({ guide, sizes, onPick }: { guide: SizeGuide; sizes: { size: string; stock: number }[]; onPick: (size: string) => void }) {
+export function FitFinder({
+  guide,
+  sizes,
+  onPick,
+  madeToOrderLink,
+}: {
+  guide: SizeGuide;
+  sizes: { size: string; stock: number }[];
+  onPick: (size: string) => void;
+  madeToOrderLink: (size: string) => string;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const chart = chartFor(guide);
   const [usual, setUsual] = useState("");
@@ -136,7 +146,14 @@ export function FitFinder({ guide, sizes, onPick }: { guide: SizeGuide; sizes: {
                     Choose size {result.size} →
                   </button>
                 )}
-                {result.size && !(stocked && stocked.stock > 0) && <p className="mt-3">This size is made to order: production takes 5 to 7 days.</p>}
+                {result.size && !(stocked && stocked.stock > 0) && (
+                  <>
+                    <p className="mt-3">This size is made to order: production takes 5 to 7 days.</p>
+                    <a href={madeToOrderLink(result.size)} target="_blank" rel="noopener noreferrer" className="btn mt-6 w-full">
+                      Order on WhatsApp
+                    </a>
+                  </>
+                )}
               </div>
             )}
           </div>
