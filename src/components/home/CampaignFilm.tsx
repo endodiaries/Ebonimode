@@ -20,7 +20,7 @@ export function CampaignFilm({
   linkLabel,
 }: {
   publicId: string;
-  kicker: string;
+  kicker?: string;
   title: string;
   lines: string[];
   href: string;
@@ -84,8 +84,8 @@ export function CampaignFilm({
         </div>
 
         <div className="gutter flex flex-col justify-center py-14 md:px-16 md:py-20 lg:px-24" data-reveal>
-          <p className="label text-ink-soft">{kicker}</p>
-          <h2 className="font-display mt-5 text-3xl leading-tight md:text-5xl">{title}</h2>
+          <h2 className="font-display text-3xl leading-tight md:text-5xl">{title}</h2>
+          {kicker && <p className="mt-3 text-ink-soft">{kicker}</p>}
           {lines.map((l, i) => (
             <p key={i} className={`max-w-xl text-pretty ${i === 0 ? "font-editorial mt-6 text-xl md:text-2xl" : "mt-4 text-ink-soft"}`}>
               {l}

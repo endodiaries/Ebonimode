@@ -73,8 +73,8 @@ export function CampaignBanner({
         }`}
       >
         <span data-reveal className="flex flex-col items-center">
-          {kicker && <span className="label opacity-85">{kicker}</span>}
-          <span className="campaign-title font-display mt-4 block">{title}</span>
+          <span className="campaign-title font-display block">{title}</span>
+          {kicker && <span className="mt-3 block opacity-85">{kicker}</span>}
           {note && <span className="font-editorial mt-4 block max-w-sm text-lg text-pretty opacity-90 max-md:hidden">{note}</span>}
           <span className="text-link label mt-6 inline-block md:mt-8">{linkLabel}</span>
         </span>
@@ -89,9 +89,8 @@ export function Statement() {
   return (
     <section className="gutter py-20 text-center md:py-28" aria-label="About Ebonímode">
       <div className="mx-auto max-w-4xl" data-reveal>
-        <p className="label text-ink-soft">Ebonímode</p>
         {/* Sentence case: the unlayered .font-display rule would otherwise set it in capitals. */}
-        <p className="font-display mt-6 text-3xl leading-snug text-balance md:text-5xl md:leading-[1.2]" style={{ textTransform: "none", letterSpacing: "0.01em" }}>
+        <p className="font-display text-3xl leading-snug text-balance md:text-5xl md:leading-[1.2]" style={{ textTransform: "none", letterSpacing: "0.01em" }}>
           {last}
         </p>
         <p className="mx-auto mt-8 max-w-2xl text-pretty text-ink-soft">
@@ -119,11 +118,10 @@ export function CategoryTiles({ items }: { items: { name: string; slug: string; 
                 <span className="card-studio relative block aspect-[4/5] overflow-hidden">
                   <ProductMedia product={c.cover} sizes="(min-width: 1024px) 24vw, 50vw" />
                 </span>
-                <span className="label mt-4 block text-ink-soft">
+                <span className="font-display mt-4 block text-lg underline-offset-4 group-hover:underline">{c.name}</span>
+                <span className="mt-1 block text-base text-ink-soft">
                   {c.count} {c.count === 1 ? "piece" : "pieces"}
                 </span>
-                <span className="font-display mt-2 block text-lg">{c.name}</span>
-                <span className="text-link label mt-3 inline-block">View the category</span>
               </Link>
             </li>
           ))}
@@ -142,7 +140,7 @@ export function TrustRow() {
     { Icon: LockIcon, title: "Secure payment", note: "Card, bank transfer or USSD." },
   ];
   return (
-    <section aria-label="Why shop with us" className="gutter border-y border-ink/10">
+    <section aria-label="Why shop with us" className="gutter">
       <ul className="mx-auto grid max-w-[90rem] grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-4 md:py-16">
         {points.map(({ Icon, title, note }, i) => (
           <li key={title} className="flex flex-col items-start" data-reveal style={stagger(i)}>
@@ -190,7 +188,7 @@ export function OurStory() {
         <div className={cloudinaryEnabled ? "max-w-xl" : "mx-auto max-w-3xl text-center md:col-span-2"} data-reveal>
           <h2 className="font-display text-xl md:text-2xl">Our story</h2>
           <p className="mt-6 font-editorial text-xl leading-relaxed md:text-2xl md:leading-relaxed">{BRAND_STORY}</p>
-          <dl className="mt-10 grid gap-6 border-t border-ink/15 pt-8 text-left sm:grid-cols-3">
+          <dl className="mt-12 grid gap-6 text-left sm:grid-cols-3">
             {CRAFT.map((c) => (
               <div key={c.term}>
                 <dt className="label">{c.term}</dt>
@@ -223,7 +221,7 @@ export function Reviews({ count, latest }: { count: number; latest: ReviewCard[]
           title={<>Let customers speak for us</>}
           action={
             <p className="text-ink-soft">
-              from {hasReal ? count : "[N]"} reviews ·{" "}
+              From {hasReal ? count : "[N]"} reviews.{" "}
               <Link href="/reviews" className="text-link">
                 Read all
               </Link>

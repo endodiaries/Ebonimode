@@ -102,8 +102,8 @@ export function MenswearShowcase({
       }}
     >
       <div className="menswear-copy">
-        <p className="label opacity-85">{kicker}</p>
-        <h2 className="campaign-title font-display mt-4">{title}</h2>
+        <h2 className="campaign-title font-display">{title}</h2>
+        <p className="mt-3 opacity-85">{kicker}</p>
         <p className="font-editorial mt-4 max-w-sm text-lg text-pretty opacity-90 max-md:hidden">{note}</p>
         <Link href={href} className="text-link label mt-6 inline-block md:mt-8">
           {linkLabel}

@@ -185,7 +185,7 @@ export default async function HomePage() {
         {c.filmPublicId ? (
           <CampaignFilm
             publicId={c.filmPublicId}
-            kicker={c.productCount > 0 ? `The film · ${pieces(c.productCount)}` : "The film"}
+            kicker={c.productCount > 0 ? pieces(c.productCount) : undefined}
             title={c.name}
             lines={[c.description, c.filmNote].filter((l): l is string => Boolean(l))}
             href={`/collections/${c.slug}`}
@@ -194,7 +194,7 @@ export default async function HomePage() {
         ) : (
           <CampaignBanner
             title={c.name}
-            kicker={c.productCount > 0 ? pieces(c.productCount) : "Collection"}
+            kicker={c.productCount > 0 ? pieces(c.productCount) : undefined}
             note={c.description}
             href={`/collections/${c.slug}`}
             linkLabel="Shop the collection"

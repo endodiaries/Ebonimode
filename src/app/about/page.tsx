@@ -71,9 +71,8 @@ export default function AboutPage() {
           </h2>
           <ol className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {CORE_VALUES.map((v, i) => (
-              <li key={v.title} className="border-t border-ink/15 pt-6" data-reveal style={{ "--i": i % 3 } as React.CSSProperties}>
-                <p className="label text-ink-soft">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="font-display mt-3 text-lg">{v.title}</h3>
+              <li key={v.title} data-reveal style={{ "--i": i % 3 } as React.CSSProperties}>
+                <h3 className="font-display text-lg">{v.title}</h3>
                 <p className="mt-3 text-pretty text-ink-soft">{v.body}</p>
               </li>
             ))}
