@@ -61,7 +61,9 @@ function valuesOf(p: ProductCardData, key: GroupKey): string[] {
  * ships every card and filters in the browser; the choices live in the address bar, so a
  * filtered view can be shared and survives the back button.
  */
-export function ProductListing({ products, hide = [] }: { products: ProductCardData[]; hide?: GroupKey[] }) {
+/** With `collapsed`, the filters sit behind one "Filters" button (Women and Men pages). */
+export function ProductListing({ products, hide = [], collapsed = false }: { products: ProductCardData[]; hide?: GroupKey[]; collapsed?: boolean }) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
   const urlSearch = useSyncExternalStore(subscribe, readSearch, serverSearch);
@@ -136,59 +138,131 @@ export function ProductListing({ products, hide = [] }: { products: ProductCardD
 
   return (
     <div>
-      <div className="z-20 -mx-[var(--gutter)] md:sticky md:top-0 border-y border-ink/10 bg-ivory px-[var(--gutter)]">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
-          {groups.map((g) => {
-            const count = selected(g.key).length;
-            return (
-              <details key={g.key} name="filters" className="group relative">
-                <summary className="label flex h-11 cursor-pointer list-none items-center gap-2 px-3 hover:bg-sand group-open:bg-sand">
-                  {g.label}
-                  {count > 0 && <span className="tabular-nums">({count})</span>}
-                  <span aria-hidden="true" className="text-base leading-none">
-                    +
-                  </span>
-                </summary>
-                <ul className="absolute top-full left-0 z-30 max-h-80 min-w-60 overflow-y-auto border border-ink/15 bg-ivory p-2">
-                  {g.options.map((o) => {
-                    const n = products.filter((p) => matches(p, g.key) && valuesOf(p, g.key).includes(o.value)).length;
-                    const on = selected(g.key).includes(o.value);
-                    return (
-                      <li key={o.value}>
-                        <label className={`flex min-h-11 cursor-pointer items-center gap-3 px-2 hover:bg-sand ${n === 0 && !on ? "text-ink-soft" : ""}`}>
-                          <input
-                            type="checkbox"
-                            checked={on}
-                            disabled={n === 0 && !on}
-                            onChange={() => toggle(g.key, o.value)}
-                            className="h-4 w-4 accent-[var(--color-emerald)]"
-                          />
-                          <span className="flex-1">{o.label}</span>
-                          <span className="text-sm tabular-nums text-ink-soft">{n}</span>
-                        </label>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </details>
-            );
-          })}
-          <label className="label ml-auto flex h-11 items-center gap-2">
-            <span className="max-sm:sr-only">Sort</span>
-            <select
-              value={sort}
-              onChange={(e) => update((next) => (e.target.value === "new" ? next.delete("sort") : next.set("sort", e.target.value)))}
-              className="label h-11 cursor-pointer border border-ink/20 bg-ivory px-2"
+      {collapsed ? (
+        <div className="z-20 -mx-[var(--gutter)] bg-ivory px-[var(--gutter)] md:sticky md:top-0">
+          <div className="flex items-center justify-between gap-4 border-t border-ink/10 py-4">
+            <button
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls="listing-filters"
+              onClick={() => setFiltersOpen((o) => !o)}
+              className="flex h-12 cursor-pointer items-center gap-3 border border-ink/20 px-5 text-[1.0625rem] hover:border-ink"
             >
-              {SORTS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              Filters{chips.length > 0 && <span className="tabular-nums">({chips.length})</span>}
+              <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform duration-[var(--dur-ui)] ${filtersOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <label className="label flex items-center gap-2">
+              <span className="sr-only">Sort</span>
+              <select
+                value={sort}
+                onChange={(e) => update((next) => (e.target.value === "new" ? next.delete("sort") : next.set("sort", e.target.value)))}
+                className="h-12 cursor-pointer border border-ink/20 bg-ivory px-4 text-[1.0625rem] hover:border-ink"
+              >
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {filtersOpen && (
+            <div id="listing-filters" className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-ink/10 py-2">
+              {groups.map((g) => {
+                const count = selected(g.key).length;
+                return (
+                  <details key={g.key} name="filters" className="group relative">
+                    <summary className="label flex h-11 cursor-pointer list-none items-center gap-2 px-3 hover:bg-sand group-open:bg-sand">
+                      {g.label}
+                      {count > 0 && <span className="tabular-nums">({count})</span>}
+                      <span aria-hidden="true" className="text-base leading-none">
+                        +
+                      </span>
+                    </summary>
+                    <ul className="absolute top-full left-0 z-30 max-h-80 min-w-60 overflow-y-auto border border-ink/15 bg-ivory p-2">
+                      {g.options.map((o) => {
+                        const n = products.filter((p) => matches(p, g.key) && valuesOf(p, g.key).includes(o.value)).length;
+                        const on = selected(g.key).includes(o.value);
+                        return (
+                          <li key={o.value}>
+                            <label className={`flex min-h-11 cursor-pointer items-center gap-3 px-2 hover:bg-sand ${n === 0 && !on ? "text-ink-soft" : ""}`}>
+                              <input
+                                type="checkbox"
+                                checked={on}
+                                disabled={n === 0 && !on}
+                                onChange={() => toggle(g.key, o.value)}
+                                className="h-4 w-4 accent-[var(--color-emerald)]"
+                              />
+                              <span className="flex-1">{o.label}</span>
+                              <span className="text-sm tabular-nums text-ink-soft">{n}</span>
+                            </label>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                );
+              })}
+            </div>
+          )}
         </div>
-      </div>
+      ) : (
+        <div className="z-20 -mx-[var(--gutter)] md:sticky md:top-0 border-y border-ink/10 bg-ivory px-[var(--gutter)]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
+            {groups.map((g) => {
+              const count = selected(g.key).length;
+              return (
+                <details key={g.key} name="filters" className="group relative">
+                  <summary className="label flex h-11 cursor-pointer list-none items-center gap-2 px-3 hover:bg-sand group-open:bg-sand">
+                    {g.label}
+                    {count > 0 && <span className="tabular-nums">({count})</span>}
+                    <span aria-hidden="true" className="text-base leading-none">
+                      +
+                    </span>
+                  </summary>
+                  <ul className="absolute top-full left-0 z-30 max-h-80 min-w-60 overflow-y-auto border border-ink/15 bg-ivory p-2">
+                    {g.options.map((o) => {
+                      const n = products.filter((p) => matches(p, g.key) && valuesOf(p, g.key).includes(o.value)).length;
+                      const on = selected(g.key).includes(o.value);
+                      return (
+                        <li key={o.value}>
+                          <label className={`flex min-h-11 cursor-pointer items-center gap-3 px-2 hover:bg-sand ${n === 0 && !on ? "text-ink-soft" : ""}`}>
+                            <input
+                              type="checkbox"
+                              checked={on}
+                              disabled={n === 0 && !on}
+                              onChange={() => toggle(g.key, o.value)}
+                              className="h-4 w-4 accent-[var(--color-emerald)]"
+                            />
+                            <span className="flex-1">{o.label}</span>
+                            <span className="text-sm tabular-nums text-ink-soft">{n}</span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              );
+            })}
+            <label className="label ml-auto flex h-11 items-center gap-2">
+              <span className="max-sm:sr-only">Sort</span>
+              <select
+                value={sort}
+                onChange={(e) => update((next) => (e.target.value === "new" ? next.delete("sort") : next.set("sort", e.target.value)))}
+                className="label h-11 cursor-pointer border border-ink/20 bg-ivory px-2"
+              >
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2 py-5">
         <p className="mr-2 text-base text-ink-soft" aria-live="polite">
