@@ -73,7 +73,7 @@ export function PhotoHero({ slides }: { slides: HeroSlide[] }) {
       })}
 
       {/* Shade at the top for the header and at the bottom for the words. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(to_bottom,rgb(20_14_11/0.45),transparent_22%,transparent_45%,rgb(20_14_11/0.7))]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(to_bottom,rgb(20_14_11/0.6),rgb(20_14_11/0.25)_14%,transparent_28%,transparent_45%,rgb(20_14_11/0.7))]" />
 
       <div className="gutter absolute inset-x-0 bottom-0 z-[2] flex flex-col gap-8 pb-8 md:flex-row md:items-end md:justify-between md:pb-12">
         <div key={active.id} className="photo-hero-copy photo-hero-text max-w-xl">
