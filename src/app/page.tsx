@@ -5,7 +5,7 @@ import { PhotoHero } from "@/components/home/PhotoHero";
 import { MenswearShowcase } from "@/components/home/MenswearShowcase";
 import { NewsletterForm } from "@/components/home/NewsletterForm";
 import { ProductRail } from "@/components/home/ProductRail";
-import { ShopTheLook } from "@/components/home/ShopTheLook";
+import { LookShowcase } from "@/components/home/LookShowcase";
 import {
   CampaignBanner,
   CategoryTiles,
@@ -24,7 +24,7 @@ import { HOME_MEDIA } from "@/lib/home-media";
 import {
   getCatalogueCards,
   getCollections,
-  getFeaturedLook,
+  getLooks,
   getHeroSlides,
   getJournal,
   getReviews,
@@ -141,11 +141,11 @@ function Rail({ title, href, linkLabel, cards }: { title: string; href: string; 
  * reads, so the whole page prerenders into the static shell.
  */
 export default async function HomePage() {
-  const [baseSlides, collections, catalogue, look, reviews, posts] = await Promise.all([
+  const [baseSlides, collections, catalogue, looks, reviews, posts] = await Promise.all([
     getHeroSlides(),
     getCollections(),
     getCatalogueCards(),
-    getFeaturedLook(),
+    getLooks(),
     getReviews(),
     getJournal(),
   ]);
@@ -255,9 +255,9 @@ export default async function HomePage() {
 
       <CategoryTiles items={categories} />
 
-      {look && look.hotspots.length > 0 && (
+      {looks.length > 0 && (
         <LookSection>
-          <ShopTheLook look={look} />
+          <LookShowcase looks={looks} />
         </LookSection>
       )}
       <OurStory />

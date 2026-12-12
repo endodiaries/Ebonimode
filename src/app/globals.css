@@ -1377,3 +1377,51 @@ p.photo-hero-text {
     transition: none;
   }
 }
+
+/* Homepage "Shop the look": small dots on the photo, arrows, and the picked piece. */
+.look-dot-mark {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 9999px;
+  background: var(--color-ivory);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ivory) 45%, transparent), 0 1px 4px rgb(0 0 0 / 0.25);
+  transition: transform var(--dur-ui) var(--ease-entrance);
+}
+.look-dot:hover .look-dot-mark,
+.look-dot[aria-pressed="true"] .look-dot-mark {
+  transform: scale(1.25);
+  background: var(--color-ink);
+}
+.look-arrow {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  translate: 0 -50%;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-ivory) 85%, transparent);
+  color: var(--color-ink);
+  transition: background-color var(--dur-ui);
+}
+.look-arrow:hover {
+  background: var(--color-ivory);
+}
+.look-piece img {
+  transition: opacity var(--dur-ui);
+}
+.look-piece:not([data-selected]) img {
+  opacity: 0.85;
+}
+.look-fade {
+  animation: look-fade var(--dur-page, 400ms) var(--ease-entrance) both;
+}
+@keyframes look-fade {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .look-fade { animation: none; }
+}

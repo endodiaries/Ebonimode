@@ -175,9 +175,8 @@ export function TrustRow() {
 /** 8. Wrapper for Shop the Look (the interactive part is a client component). */
 export function LookSection({ children }: { children: ReactNode }) {
   return (
-    <section className="gutter bg-sand py-16 md:py-24">
-      <div className="mx-auto max-w-[90rem]">
-        <SectionHeading title="Shop the look" />
+    <section className="gutter bg-sand py-16 md:py-24" aria-label="Shop the look">
+      <div className="mx-auto max-w-[80rem]">
         <div data-reveal>{children}</div>
       </div>
     </section>
