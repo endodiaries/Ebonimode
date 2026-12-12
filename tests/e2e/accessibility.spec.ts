@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
  * fade-in (the site honours that preference, so this is a real visitor setting too).
  */
 test.use({ contextOptions: { reducedMotion: "reduce" } });
-const PAGES = ["/", "/women", "/shop", "/collections", `/product/${process.env.E2E_PRODUCT ?? "damilola-boubou-brown"}`, "/about", "/size-guide", "/checkout"];
+const PAGES = ["/", "/women", "/shop", "/collections", `/product/${process.env.E2E_PRODUCT ?? "damilola-boubou-brown"}`, "/about", "/size-guide", "/checkout", "/search", "/search?q=boubou", "/search?q=bubuo"];
 
 for (const path of PAGES) {
   test(`no serious accessibility problems on ${path}`, async ({ page }) => {
