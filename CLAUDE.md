@@ -18,6 +18,11 @@ The owner wants Ibelick's UI skills (github.com/ibelick/skills, catalogue at ui-
 - **The owner's decisions in this file win over any skill rule.** Known differences, all deliberate: spaced capitals with letter-spacing on `.font-display`, `.btn` and `.label-caps`; the brand easing `cubic-bezier(0.22, 1, 0.36, 1)` and hero timings; dark shades (gradients) over photos so ivory text reads; no new libraries (no `motion/react`, `cn`/`tailwind-merge`, Base UI or Radix) unless the owner asks; the existing `z-*` values.
 - Rules from the skills that apply here: `h-dvh`/`svh` instead of `h-screen`; animate only `transform` and `opacity`; `text-balance` on headings and `text-pretty` on body; `tabular-nums` for numbers; 44px tap targets; sentence-case labels; one accent per view; errors next to their field; empty states with one clear next action; confirmation before anything destructive.
 
+## 0.2 GSAP for animation and transitions (owner, 13 Dec 2026)
+The owner chose **GSAP** (gsap.com; free for commercial use, every plugin included) for animation and transitions, with the official skills from github.com/greensock/gsap-skills in `.claude/skills/gsap-*`. This approves the `gsap` and `@gsap/react` packages as an exception to "no new libraries"; install them with the first piece of work that uses them. Read `gsap-react` before writing any, plus `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins` or `gsap-performance` as the task needs.
+- In React use `useGSAP()` with a scope ref so everything is cleaned up; register plugins once; only in client components, and load GSAP lazily so it stays out of the first page load.
+- The brand motion rules in 2.0 and 2.6 still apply: the brand easing `cubic-bezier(0.22, 1, 0.36, 1)` (a `CustomEase`), the motion tokens, animate only `transform` and `opacity`, honour reduced motion (`gsap.matchMedia()`), pause what is off screen, never hurt LCP, CLS or INP. CSS transitions remain fine for small hover and focus effects.
+
 ## 1. Brand
 **Ebonímode** (copy) / **ebonimode** (logo wordmark). Afrocentric modest fashion for **women and men**, plus unisex pieces and accessories. Menswear is a first-class department with its own landing page, categories, size guide, filters and photography.
 
