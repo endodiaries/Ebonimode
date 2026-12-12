@@ -1287,10 +1287,6 @@ body:has(.photo-hero) .site-header[data-top] {
 body:has(.photo-hero) .site-header[data-top] :is(a, button, select) {
   color: var(--color-ivory);
 }
-/* A soft shadow under the links, icons and wordmark keeps them readable over pale walls. */
-body:has(.photo-hero) .site-header[data-top] :is(a, button, select, img, svg) {
-  filter: drop-shadow(0 1px 2px rgb(20 14 11 / 0.45)) drop-shadow(0 0 8px rgb(20 14 11 / 0.25));
-}
 body:has(.photo-hero) .site-header[data-top] :is(a, button, select):hover {
   opacity: 0.75;
 }
