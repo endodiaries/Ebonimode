@@ -10,6 +10,14 @@ Act as a principal full-stack engineer and senior product designer in one. Build
 - Assets are in `assets/`: logo (`ebonimode-logo.svg`, `.png`), African print textures (`assets/prints/`), transparent model cut-outs (`assets/cutouts/`) and sample photos (`assets/sample/`, placeholders only).
 - Ready-made backend files: SQL migrations `0001` to `0004` and the payment Edge Functions in `supabase/` (see section 6 and 9). Use and extend them; do not rewrite them from scratch.
 
+## 0.1 UI skills (owner, 12 Dec 2026)
+The owner wants Ibelick's UI skills (github.com/ibelick/skills, catalogue at ui-skills.com) used throughout the project. They live in `.claude/skills/`. Pick the smallest set for the task (one skill, at most three):
+- `baseline-ui`: polish pass on spacing, hierarchy, type and layout. `fixing-accessibility`: controls, forms, dialogs, focus, WCAG. `fixing-metadata`: titles, descriptions, canonicals, Open Graph, JSON-LD. `fixing-motion-performance`: janky or expensive animation.
+- `improve-ui`: read-only audit of one surface; up to three proven findings, then plans in `design-plans/` only for the findings the owner picks.
+- `extract-taste` / `refine-taste`: turn a reference site or screenshot into a canvas in `taste/` (structure and mood only; never copy a source's name, logo, photos or words). `create-design-md`, `create-canvas`, `component-canvas`, `device-frames`, `photographing-software`, `filming-software` when asked.
+- **The owner's decisions in this file win over any skill rule.** Known differences, all deliberate: spaced capitals with letter-spacing on `.font-display`, `.btn` and `.label-caps`; the brand easing `cubic-bezier(0.22, 1, 0.36, 1)` and hero timings; dark shades (gradients) over photos so ivory text reads; no new libraries (no `motion/react`, `cn`/`tailwind-merge`, Base UI or Radix) unless the owner asks; the existing `z-*` values.
+- Rules from the skills that apply here: `h-dvh`/`svh` instead of `h-screen`; animate only `transform` and `opacity`; `text-balance` on headings and `text-pretty` on body; `tabular-nums` for numbers; 44px tap targets; sentence-case labels; one accent per view; errors next to their field; empty states with one clear next action; confirmation before anything destructive.
+
 ## 1. Brand
 **Ebonímode** (copy) / **ebonimode** (logo wordmark). Afrocentric modest fashion for **women and men**, plus unisex pieces and accessories. Menswear is a first-class department with its own landing page, categories, size guide, filters and photography.
 
