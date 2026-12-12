@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CampaignFilm } from "@/components/home/CampaignFilm";
 import { HeroSlideshow } from "@/components/home/HeroSlideshow";
+import { PhotoHero } from "@/components/home/PhotoHero";
 import { MenswearShowcase } from "@/components/home/MenswearShowcase";
 import { NewsletterForm } from "@/components/home/NewsletterForm";
 import { ProductRail } from "@/components/home/ProductRail";
@@ -149,8 +150,10 @@ export default async function HomePage() {
     getJournal(),
   ]);
 
-  const slides = withHeroGroups(baseSlides, catalogue);
-  // Pieces already worn in the hero are not repeated in "New arrivals".
+  // Slides with photos make the full-screen photo hero; the cut-out slideshow is used only when none have photos.
+  const photoSlides = baseSlides.filter((s) => s.photos.length > 0).slice(0, 7);
+  const slides = photoSlides.length > 0 ? [] : withHeroGroups(baseSlides.slice(0, 7), catalogue);
+  // Pieces already worn in the hero slideshow are not repeated in "New arrivals".
   const inHero = new Set(slides.map((s) => s.productId).filter((id): id is string => Boolean(id)));
   const newArrivals = railCards(catalogue, inHero);
   const men = catalogue.filter((p) => p.department === "men");
@@ -225,7 +228,7 @@ export default async function HomePage() {
         }}
       />
       <h1 className="sr-only">Ebonímode: Afrocentric modest fashion for women and men</h1>
-      <HeroSlideshow slides={slides} />
+      {photoSlides.length > 0 ? <PhotoHero slides={photoSlides} /> : <HeroSlideshow slides={slides} />}
 
       <Rail title="Shop new arrivals" href="/shop" linkLabel="Shop all" cards={newArrivals} />
 

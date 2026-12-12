@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import wordmark from "@/assets/brand/ebonimode-wordmark-bold.svg";
+import wordmarkReversed from "@/assets/brand/ebonimode-wordmark-bold-reversed.svg";
 import { AccountIcon, BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from "@/components/icons";
 import { colourFamilyToken } from "@/lib/colour";
 import type { ExplorePages, MenuData } from "@/lib/data/home";
@@ -53,6 +54,8 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
   const world = [...DRAWER_WORLD, ...DRAWER_OPTIONAL.filter((l) => explore[l.key])];
   const bagCount = useBagCount();
   const [hidden, setHidden] = useState(false);
+  // At the very top of the page (over the photo hero, if there is one) the header can sit see-through.
+  const [atTop, setAtTop] = useState(true);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   // The mega-menus and drawer are built the first time they could be needed (pointer or focus
@@ -69,6 +72,7 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
       ticking = true;
       requestAnimationFrame(() => {
         const y = window.scrollY;
+        setAtTop(y < 8);
         const delta = y - lastY.current;
         if (Math.abs(delta) > 6) {
           setHidden(delta > 0 && y > 120);
@@ -78,6 +82,8 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    // A page opened part-way down (back button, reload) starts with the solid header.
+    onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -90,7 +96,8 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-ink/10 bg-ivory transition-transform duration-[var(--dur-section)] ease-entrance will-change-transform"
+      className="site-header sticky top-0 z-40 border-b border-ink/10 bg-ivory will-change-transform"
+      data-top={atTop && !openMenu && !menuOpen ? "" : undefined}
       style={{
         transform: hidden && !menuOpen && !openMenu ? "translateY(-100%)" : "translateY(0)",
         viewTransitionName: "site-header",
@@ -148,7 +155,9 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
         {/* Centre: the handwritten wordmark from the logo */}
         <Link href="/" aria-label="Ebonímode home" className="block transition-opacity duration-[var(--dur-ui)] hover:opacity-70">
           {/* The brand-system wordmark (vector), drawn with a heavier line as the owner asked. */}
-          <Image src={wordmark} alt="" priority unoptimized className="h-8 w-auto sm:h-10 lg:h-11" />
+          <Image src={wordmark} alt="" priority unoptimized className="wordmark-ink h-8 w-auto sm:h-10 lg:h-11" />
+          {/* Over the photo hero: the same wordmark in the brand system's reversed ivory. */}
+          <Image src={wordmarkReversed} alt="" unoptimized className="wordmark-ivory h-8 w-auto sm:h-10 lg:h-11" />
         </Link>
 
         {/* Right: utilities */}

@@ -20,6 +20,13 @@ export type HeroSlide = {
   context: string;
   /** Pieces shown together on the slide: the piece's colourways, or companions from its collection or department. */
   group: HeroFigure[];
+  /** Full-screen hero: up to three portrait photos (the first fills phones), an optional wide photo for larger screens, and a short text. */
+  photos: string[];
+  widePhoto: string | null;
+  blurb: string;
+  /** Where "Discover…" leads: the slide's collection, or the department. */
+  discoverHref: string | null;
+  discoverLabel: string;
 };
 
 export type HeroFigure = {
@@ -174,7 +181,7 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
     const { data, error } = await createPublicClient()
       .from("hero_slides")
       .select(
-        "id,bg_hex,print_key,model_public_id,model_alt,tagline,story_name,collections(name,is_published),products(id,slug,status,department,product_collections(collections(name,is_published)))",
+        "id,bg_hex,print_key,model_public_id,model_alt,tagline,story_name,photos,wide_photo,blurb,department,collections(name,slug,is_published,film_note),products(id,slug,status,department,product_collections(collections(name,is_published)))",
       )
       .eq("is_active", true)
       .order("sort_order")
@@ -188,7 +195,11 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
       model_alt: string | null;
       tagline: string | null;
       story_name: string | null;
-      collections: { name: string; is_published: boolean } | null;
+      photos: string[] | null;
+      wide_photo: string | null;
+      blurb: string | null;
+      department: "women" | "men" | null;
+      collections: { name: string; slug: string; is_published: boolean; film_note: string | null } | null;
       products: {
         id: string;
         slug: string;
@@ -198,11 +209,17 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
       } | null;
     };
     const departmentName: Record<string, string> = { women: "Women", men: "Men", unisex: "Unisex" };
-    return ((data ?? []) as unknown as Row[]).slice(0, 7).map((r) => {
+    return ((data ?? []) as unknown as Row[]).map((r) => {
       // Only link to a piece shoppers can actually open.
       const product = r.products?.status === "published" ? r.products : null;
       const productCollection = product?.product_collections.find((l) => l.collections?.is_published)?.collections?.name;
       const slideCollection = r.collections?.is_published ? r.collections.name : undefined;
+      const dept = r.department ?? (product?.department === "women" || product?.department === "men" ? product.department : null);
+      const discover = r.collections?.is_published
+        ? { href: `/collections/${r.collections.slug}`, label: "Discover the collection" }
+        : dept
+          ? { href: `/${dept}`, label: dept === "women" ? "Discover women's pieces" : "Discover men's pieces" }
+          : null;
       return {
         id: r.id,
         bgHex: r.bg_hex,
@@ -213,8 +230,14 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
         storyName: r.story_name ?? slideCollection ?? "",
         productId: product?.id ?? null,
         productSlug: product?.slug ?? null,
-        context: slideCollection ?? productCollection ?? (product ? departmentName[product.department] ?? "" : ""),
+        context: slideCollection ?? productCollection ?? (dept ? departmentName[dept] : product ? departmentName[product.department] ?? "" : ""),
         group: [],
+        photos: (r.photos ?? []).filter(Boolean).slice(0, 3),
+        widePhoto: r.wide_photo,
+        // The owner's own words; the collection's film note fills in until she writes some.
+        blurb: r.blurb?.trim() || (r.collections?.is_published ? r.collections.film_note ?? "" : ""),
+        discoverHref: discover?.href ?? null,
+        discoverLabel: discover?.label ?? "",
       };
     });
   } catch (e) {

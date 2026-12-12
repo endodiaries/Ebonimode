@@ -155,6 +155,8 @@ export type AdminSlideRow = {
   collectionName: string | null;
   startsAt: string | null;
   endsAt: string | null;
+  /** Photos for the full-screen hero; a slide with none is a cut-out slide. */
+  photos: string[];
 };
 
 type SlideRow = {
@@ -167,6 +169,10 @@ type SlideRow = {
   ends_at: string | null;
   collection_id: string | null;
   product_id: string | null;
+  photos: string[] | null;
+  wide_photo: string | null;
+  blurb: string | null;
+  department: "women" | "men" | null;
   collections: { name: string } | null;
   products: { name: string; status: string } | null;
 };
@@ -176,7 +182,7 @@ export async function getAdminSlides(): Promise<AdminSlideRow[]> {
   const db = await createClient();
   const { data } = await db
     .from("hero_slides")
-    .select("id,is_active,bg_hex,tagline,model_public_id,starts_at,ends_at,collection_id,product_id,collections(name),products(name,status)")
+    .select("id,is_active,bg_hex,tagline,model_public_id,starts_at,ends_at,collection_id,product_id,photos,collections(name),products(name,status)")
     .order("sort_order")
     .order("created_at");
   const now = Date.now();
@@ -192,6 +198,7 @@ export async function getAdminSlides(): Promise<AdminSlideRow[]> {
     collectionName: s.collections?.name ?? null,
     startsAt: s.starts_at,
     endsAt: s.ends_at,
+    photos: s.photos ?? [],
   }));
 }
 
@@ -205,6 +212,10 @@ export type EditableSlide = {
   collectionId: string | null;
   startsAt: string | null;
   endsAt: string | null;
+  photos: string[];
+  widePhoto: string | null;
+  blurb: string;
+  department: "women" | "men" | null;
 };
 
 export type SlideFormOptions = {
@@ -218,7 +229,7 @@ export async function getSlideForEdit(id: string): Promise<{ slide: EditableSlid
   await requireAdmin();
   const db = await createClient();
   const [{ data: s }, pieces, { data: cols }] = await Promise.all([
-    db.from("hero_slides").select("id,is_active,bg_hex,tagline,model_public_id,starts_at,ends_at,collection_id,product_id").eq("id", id).maybeSingle(),
+    db.from("hero_slides").select("id,is_active,bg_hex,tagline,model_public_id,starts_at,ends_at,collection_id,product_id,photos,wide_photo,blurb,department").eq("id", id).maybeSingle(),
     allPieces(db),
     db.from("collections").select("id,name,is_published").order("sort_order"),
   ]);
@@ -240,6 +251,10 @@ export async function getSlideForEdit(id: string): Promise<{ slide: EditableSlid
       collectionId: r.collection_id,
       startsAt: r.starts_at,
       endsAt: r.ends_at,
+      photos: r.photos ?? [],
+      widePhoto: r.wide_photo,
+      blurb: r.blurb ?? "",
+      department: r.department,
     },
     options: {
       pieces,
