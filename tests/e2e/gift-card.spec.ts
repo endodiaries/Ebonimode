@@ -20,6 +20,7 @@ test("gift card: balance page and checkout", async ({ page }) => {
   await page.locator('label:has(input[name="size"]:not([disabled]))').first().click();
   await page.getByRole("button", { name: /add to bag/i }).filter({ visible: true }).first().click();
   await page.goto("/checkout");
+  await page.getByText("Promo code or gift card").click();
   await page.getByLabel("Gift card (optional)").fill(CODE);
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByText("Gift card", { exact: true })).toBeVisible();
