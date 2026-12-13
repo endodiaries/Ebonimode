@@ -90,6 +90,13 @@ export function setBagQty(productId: string, size: string, qty: number): void {
   write(read().flatMap((l) => (l.productId === productId && l.size === size ? (qty > 0 ? [{ ...l, qty }] : []) : [l])));
 }
 
+/** Puts a removed line back where it was (the bag's "Undo"); not counted as a new add. */
+export function restoreBagLine(line: BagLine, index: number): void {
+  const lines = read().filter((l) => !(l.productId === line.productId && l.size === line.size));
+  lines.splice(Math.min(Math.max(index, 0), lines.length), 0, line);
+  write(lines);
+}
+
 /** Empties the bag (after a confirmed payment). */
 export function clearBag(): void {
   write([]);
