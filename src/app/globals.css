@@ -637,6 +637,12 @@ body {
   grid-auto-columns: 72%;
   gap: 0.75rem;
   overflow-x: auto;
+  /* Sideways only: the cards rise 24px into place (scroll reveal), which used to leave the row
+     24px taller than itself, so a trackpad could scroll it up and cut off the photo tops.
+     The bottom padding keeps that room inside the row. */
+  overflow-y: hidden;
+  padding-bottom: 1.5rem;
+  margin-bottom: -1.5rem;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--gutter);
