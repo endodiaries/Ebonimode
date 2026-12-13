@@ -122,11 +122,11 @@ export function ProductCard({
         <Link
           href={href}
           prefetch={false}
-          className={`card-studio relative block aspect-[2/3] overflow-hidden ${soldOut ? "[&_img]:opacity-60" : ""}`}
+          className={`card-studio relative block aspect-[3/4] overflow-hidden ${soldOut ? "[&_img]:opacity-60" : ""}`}
           tabIndex={-1}
           aria-hidden="true"
         >
-          <ProductMedia product={product} sizes={layout === "grid" ? "(min-width: 1024px) 23vw, 46vw" : "(min-width: 1280px) 28vw, (min-width: 768px) 38vw, 72vw"} hoverSwap priority={priority} />
+          <ProductMedia product={product} sizes={layout === "grid" ? "(min-width: 1024px) 23vw, 46vw" : "(min-width: 1024px) 23vw, (min-width: 768px) 31vw, 72vw"} hoverSwap priority={priority} />
         </Link>
         {soldOut ? (
           <span className="label pointer-events-none absolute top-3 left-3 bg-ivory px-2.5 py-1.5 text-ink">Sold out</span>
@@ -136,14 +136,14 @@ export function ProductCard({
       </div>
       <WishlistButton productId={product.id} productName={product.name} />
 
-      <h3 className="mt-4 text-base leading-snug tracking-[0.02em]">
+      <h3 className="mt-4 text-base leading-snug font-medium tracking-[0.02em]">
         <Link href={href} prefetch={false} className="hover:underline">
           {product.name}
           {soldOut && <span className="sr-only"> (sold out)</span>}
         </Link>
       </h3>
       {showPrice && (
-        <p className="mt-1 text-base text-ink-soft">
+        <p className="mt-1.5 text-base tabular-nums">
           <Price ngn={product.priceNgn} tags={product.tags} />
         </p>
       )}
