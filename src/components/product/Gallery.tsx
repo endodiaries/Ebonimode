@@ -1,18 +1,60 @@
 "use client";
 
-import { useState, type CSSProperties, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { CldImage } from "@/components/brand/CldImage";
 
 type Photo = { publicId: string; alt: string };
 const isCutout = (id: string) => id.startsWith("site/product-cutouts/");
 
-/** Product photos: one large image with thumbnails. Click or tap the large image to zoom. */
+/**
+ * Product photos, laid out like an editorial shop page: larger screens show every photo tall
+ * (2:3), two side by side, so the first pair fills the screen (scroll down for more); phones swipe through them one at a time with a
+ * counter. Click or tap a photo to zoom.
+ */
 export function Gallery({ images }: { images: Photo[] }) {
-  const [index, setIndex] = useState(0);
+  const [shown, setShown] = useState(0);
+  const rail = useRef<HTMLUListElement>(null);
+  if (images.length === 0) return <div className="aspect-[4/5] bg-sand" />;
+  const single = images.length === 1;
+
+  // Phones: work out which photo is in view from the scroll position.
+  const onScroll = () => {
+    const first = rail.current?.firstElementChild as HTMLElement | null;
+    if (!rail.current || !first) return;
+    setShown(Math.min(images.length - 1, Math.round(rail.current.scrollLeft / (first.offsetWidth + 8))));
+  };
+
+  return (
+    <div>
+      <ul
+        ref={rail}
+        onScroll={onScroll}
+        aria-label="Photos"
+        className={`-mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-2 overflow-x-auto px-[var(--gutter)] [scrollbar-width:none] md:mx-0 md:grid md:snap-none md:gap-2 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden ${
+          single ? "md:grid-cols-1" : "md:grid-cols-2"
+        }`}
+      >
+        {images.map((img, i) => (
+          <li key={img.publicId} className={`shrink-0 snap-start ${single ? "w-full md:mx-auto md:max-w-[40rem]" : "w-[86%] md:w-auto"}`}>
+            <ZoomPhoto photo={img} priority={i === 0} label={`Photo ${i + 1} of ${images.length}`} />
+          </li>
+        ))}
+      </ul>
+
+      {!single && (
+        <p className="label mt-3 text-center text-ink-soft tabular-nums md:hidden" aria-hidden="true">
+          {shown + 1} / {images.length}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** One photo that zooms in place and follows the pointer. */
+function ZoomPhoto({ photo, priority, label }: { photo: Photo; priority: boolean; label: string }) {
   const [zoom, setZoom] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
-  const current = images[index];
-  if (!current) return <div className="aspect-[4/5] bg-sand" />;
+  const cutout = isCutout(photo.publicId);
 
   const follow = (e: PointerEvent<HTMLButtonElement>) => {
     if (!zoom) return;
@@ -21,57 +63,29 @@ export function Gallery({ images }: { images: Photo[] }) {
   };
 
   return (
-    <div className="grid gap-3 md:grid-cols-[5rem_minmax(0,1fr)] md:gap-4">
-      <button
-        type="button"
-        onClick={() => setZoom((z) => !z)}
-        onPointerMove={follow}
-        aria-label={zoom ? "Zoom out" : "Zoom in"}
-        aria-pressed={zoom}
-        className={`relative aspect-[4/5] w-full overflow-hidden bg-sand md:order-2 ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+    <button
+      type="button"
+      onClick={() => setZoom((z) => !z)}
+      onPointerMove={follow}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setZoom(false)}
+      aria-label={`${label}: ${zoom ? "zoom out" : "zoom in"}`}
+      aria-pressed={zoom}
+      className={`relative block aspect-[4/5] w-full overflow-hidden bg-sand md:aspect-[2/3] ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+    >
+      <span
+        className="absolute inset-0 transition-transform duration-[var(--dur-section)] ease-entrance"
+        style={{ transform: zoom ? "scale(2.2)" : "none", transformOrigin: origin } as CSSProperties}
       >
-        <span
-          className="absolute inset-0 transition-transform duration-[var(--dur-section)] ease-entrance"
-          style={{ transform: zoom ? "scale(2.2)" : "none", transformOrigin: origin } as CSSProperties}
-        >
-          <span className={`absolute ${isCutout(current.publicId) ? "inset-x-[6%] top-[4%] bottom-0" : "inset-0"}`}>
-            <CldImage
-              key={current.publicId}
-              publicId={current.publicId}
-              alt={current.alt}
-              sizes="(min-width: 768px) 50vw, 100vw"
-              priority={index === 0}
-              className={isCutout(current.publicId) ? "object-contain object-bottom" : "object-cover object-top"}
-            />
-          </span>
+        <span className={`absolute ${cutout ? "inset-x-[6%] top-[4%] bottom-0" : "inset-0"}`}>
+          <CldImage
+            publicId={photo.publicId}
+            alt={photo.alt}
+            sizes="(min-width: 768px) 30vw, 86vw"
+            priority={priority}
+            className={cutout ? "object-contain object-bottom" : "object-cover object-top"}
+          />
         </span>
-      </button>
-
-      {images.length > 1 && (
-        <ul className="flex gap-2 overflow-x-auto md:order-1 md:max-h-[44rem] md:flex-col md:overflow-y-auto" aria-label="More photos">
-          {images.map((img, i) => (
-            <li key={img.publicId} className="shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setIndex(i);
-                  setZoom(false);
-                }}
-                aria-label={`Photo ${i + 1} of ${images.length}`}
-                aria-current={i === index ? "true" : undefined}
-                className="relative block h-24 w-[4.75rem] overflow-hidden border border-transparent bg-sand aria-[current=true]:border-ink md:h-[6.25rem] md:w-20"
-              >
-                <CldImage
-                  publicId={img.publicId}
-                  alt=""
-                  sizes="5rem"
-                  className={isCutout(img.publicId) ? "object-contain object-bottom" : "object-cover object-top"}
-                />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      </span>
+    </button>
   );
 }

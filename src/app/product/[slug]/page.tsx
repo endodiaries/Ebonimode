@@ -9,8 +9,10 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { ProductTabs } from "@/components/product/ProductTabs";
 import { TrackOnView } from "@/components/analytics/TrackOnView";
 import { ReviewForm } from "@/components/product/ReviewForm";
+import { CldImage } from "@/components/brand/CldImage";
 import { cldImage, cloudinaryEnabled } from "@/lib/cloudinary";
 import { Price } from "@/lib/currency";
+import { getCatalogueCards } from "@/lib/data/home";
 import { getProduct, getProductSlugs } from "@/lib/data/product";
 import { getSiteContact } from "@/lib/data/settings";
 import { formatPrice, PRICE_PLACEHOLDER } from "@/lib/price";
@@ -49,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const [product, contact] = await Promise.all([getProduct(slug), getSiteContact()]);
+  const [product, contact, catalogue] = await Promise.all([getProduct(slug), getSiteContact(), getCatalogueCards()]);
   if (!product) notFound();
   const { card, description, fabricCare, images, sizeGuide, related, pairsWith, rating, reviews, artisan } = product;
   const { details, occasions, fabric, fabricWeight, lining, care } = product;
@@ -57,6 +59,38 @@ export default async function ProductPage({ params }: Props) {
   const price = formatPrice(card.priceNgn, card.tags);
   const priced = price !== PRICE_PLACEHOLDER;
   const paragraphs = description?.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) ?? [];
+  const current = card.colourways.find((c) => c.slug === card.slug);
+  // Each colour is shown as a small photo of the piece in that colour (flat colour if there is no photo).
+  const photoOf = new Map(catalogue.map((p) => [p.slug, p.image]));
+  const colourPicker =
+    card.colourways.length > 1 ? (
+      <div>
+        <p className="label">Colour: {current?.colour}</p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {card.colourways.map((c) => {
+            const photo = photoOf.get(c.slug);
+            return (
+              <li key={c.slug}>
+                <Link
+                  href={`/product/${c.slug}`}
+                  aria-label={c.colour}
+                  aria-current={c.slug === card.slug ? "true" : undefined}
+                  className="block border border-transparent p-1 transition-colors duration-[var(--dur-micro)] hover:border-ink/40 aria-[current=true]:border-ink"
+                >
+                  {photo && cloudinaryEnabled ? (
+                    <span className="relative block h-20 w-16 bg-studio [&_img]:object-contain [&_img]:object-bottom">
+                      <CldImage publicId={photo.publicId} alt="" sizes="64px" />
+                    </span>
+                  ) : (
+                    <span className="block h-20 w-16" style={{ backgroundColor: c.hex ?? "transparent" }} />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ) : null;
   const inStock = card.sizes.some((s) => s.stock > 0);
 
   const jsonLd = [
@@ -116,12 +150,16 @@ export default async function ProductPage({ params }: Props) {
             </ol>
           </nav>
 
-          <div className="mt-6 grid gap-10 md:mt-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-14 lg:gap-20">
-            <Gallery images={images} />
+          {/* Larger screens: photos on the left with the details under them; the buying column on
+              the right stays in view while the photos scroll past. Phones: photos, buying, details. */}
+          <div className="mt-6 grid gap-10 md:mt-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-10 md:gap-y-16 lg:gap-x-16">
+            <div className="md:col-start-1 md:row-start-1">
+              <Gallery images={images} />
+            </div>
 
-            <div className="md:sticky md:top-28 md:self-start">
-              <h1 className="font-display text-2xl leading-[1.15] text-balance md:text-4xl">{card.name}</h1>
-              <p className="mt-4 text-2xl font-semibold">
+            <div className="md:sticky md:top-28 md:col-start-2 md:row-span-2 md:row-start-1 md:self-start">
+              <h1 className="font-display text-2xl leading-[1.15] text-balance md:text-3xl">{card.name}</h1>
+              <p className="mt-4 text-xl font-semibold tabular-nums">
                 <Price ngn={card.priceNgn} tags={card.tags} />
               </p>
               {rating.count > 0 && (
@@ -135,42 +173,25 @@ export default async function ProductPage({ params }: Props) {
                 </p>
               )}
 
-              {card.colourways.length > 1 && (
-                <div className="mt-8">
-                  <p className="label">Colour: {card.colourways.find((c) => c.slug === card.slug)?.colour}</p>
-                  <ul className="mt-3 flex gap-2">
-                    {card.colourways.map((c) => (
-                      <li key={c.slug}>
-                        <Link
-                          href={`/product/${c.slug}`}
-                          aria-label={c.colour}
-                          aria-current={c.slug === card.slug ? "true" : undefined}
-                          className="block h-10 w-10 border border-ink/20 p-1 aria-[current=true]:border-ink"
-                        >
-                          <span className="block h-full w-full" style={{ backgroundColor: c.hex ?? "transparent" }} />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
               <div className="mt-8">
                 <Suspense fallback={<div className="h-40" />}>
-                  <BuyBox product={card} sizeGuide={sizeGuide} whatsappHref={contact.whatsappHref} />
+                  <BuyBox product={card} sizeGuide={sizeGuide} whatsappHref={contact.whatsappHref} colourPicker={colourPicker} />
                   <TrackOnView event="view_item" id={card.id} name={card.name} priceNgn={card.priceNgn} />
                 </Suspense>
               </div>
 
-              {paragraphs.length > 0 && (
-                <div className="mt-10 space-y-4 border-t border-ink/15 pt-8 text-center font-editorial text-xl leading-relaxed italic">
-                  {paragraphs.map((p, i) => (
+              {paragraphs[0] && <p className="mt-6 leading-relaxed text-pretty">{paragraphs[0]}</p>}
+            </div>
+
+            <div className="md:col-start-1 md:row-start-2">
+              {paragraphs.length > 1 && (
+                <div className="max-w-2xl space-y-4 leading-relaxed text-pretty">
+                  {paragraphs.slice(1).map((p, i) => (
                     <p key={i}>{p}</p>
                   ))}
                 </div>
               )}
-
-              <div className="mt-10">
+              <div className={`max-w-2xl ${paragraphs.length > 1 ? "mt-10" : ""}`}>
                 <ProductTabs
                   details={details}
                   occasions={occasions}

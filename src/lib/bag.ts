@@ -52,16 +52,15 @@ function subscribe(onChange: () => void) {
  * Adds one of a size, up to `max` (the stock for that size). Returns false if the limit is reached.
  * `priceNgn` (when the price is real) is sent with the analytics event.
  */
-export function addToBag(line: Omit<BagLine, "qty">, max: number, priceNgn?: number): boolean {
+/** Adds `qty` (default 1) of a piece in a size, never more than `max` in stock. False if none could be added. */
+export function addToBag(line: Omit<BagLine, "qty">, max: number, priceNgn?: number, qty = 1): boolean {
   const lines = [...read()];
   const i = lines.findIndex((l) => l.productId === line.productId && l.size === line.size);
-  if (i >= 0) {
-    if (lines[i].qty >= max) return false;
-    lines[i] = { ...lines[i], qty: lines[i].qty + 1 };
-  } else {
-    if (max < 1) return false;
-    lines.push({ ...line, qty: 1 });
-  }
+  const had = i >= 0 ? lines[i].qty : 0;
+  const added = Math.min(Math.max(1, Math.floor(qty)), max - had);
+  if (added < 1) return false;
+  if (i >= 0) lines[i] = { ...lines[i], qty: had + added };
+  else lines.push({ ...line, qty: added });
   try {
     window.localStorage.setItem(KEY, JSON.stringify(lines));
   } catch {
@@ -70,8 +69,8 @@ export function addToBag(line: Omit<BagLine, "qty">, max: number, priceNgn?: num
   window.dispatchEvent(new Event(EVENT));
   track("add_to_cart", {
     currency: "NGN",
-    ...(priceNgn !== undefined ? { value: priceNgn } : {}),
-    items: [{ item_id: line.productId, item_name: line.name, item_variant: line.size, quantity: 1, ...(priceNgn !== undefined ? { price: priceNgn } : {}) }],
+    ...(priceNgn !== undefined ? { value: priceNgn * added } : {}),
+    items: [{ item_id: line.productId, item_name: line.name, item_variant: line.size, quantity: added, ...(priceNgn !== undefined ? { price: priceNgn } : {}) }],
   });
   return true;
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { HeartIcon } from "@/components/icons";
 import { saveWishlistChange } from "@/app/actions";
 import { addToBag } from "@/lib/bag";
@@ -17,15 +17,34 @@ import { FitFinder } from "./FitFinder";
 const LOW_STOCK = 3;
 
 /** Size choice, Add to Bag (the one primary button), wishlist, WhatsApp order and the size guide. */
-export function BuyBox({ product, sizeGuide, whatsappHref }: { product: ProductCardData; sizeGuide: SizeGuide | null; whatsappHref: string }) {
+export function BuyBox({
+  product,
+  sizeGuide,
+  whatsappHref,
+  colourPicker,
+}: {
+  product: ProductCardData;
+  sizeGuide: SizeGuide | null;
+  whatsappHref: string;
+  /** The colourways, shown under the sizes as on the reference shop page. */
+  colourPicker?: ReactNode;
+}) {
   const wanted = useSearchParams().get("size");
   const startSize = product.sizes.find((s) => s.size === wanted && s.stock > 0)?.size ?? null;
   const [size, setSize] = useState<string | null>(startSize);
+  const [qty, setQty] = useState(1);
   const [message, setMessage] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
   const saved = useWishlist().includes(product.id);
   const dialog = useRef<HTMLDialogElement>(null);
 
   const chosen = product.sizes.find((s) => s.size === size);
+  // Never offer more than the chosen size has in stock (10 at most before a size is chosen).
+  const maxQty = Math.max(1, Math.min(10, chosen?.stock ?? 10));
+  const pick = (v: string) => {
+    setSize(v);
+    setQty(1);
+    setMessage(null);
+  };
   const hasSizes = product.sizes.length > 0;
   const allSoldOut = hasSizes && product.sizes.every((s) => s.stock < 1);
 
@@ -38,8 +57,13 @@ export function BuyBox({ product, sizeGuide, whatsappHref }: { product: ProductC
       { productId: product.id, slug: product.slug, name: product.name, size: chosen.size, image: product.image?.publicId ?? null },
       chosen.stock,
       knownPrice(product.priceNgn, product.tags),
+      Math.min(qty, maxQty),
     );
-    setMessage(ok ? { tone: "ok", text: `Added to your bag: size ${chosen.size}.` } : { tone: "warn", text: "That is all we have in this size." });
+    setMessage(
+      ok
+        ? { tone: "ok", text: `Added to your bag: ${Math.min(qty, maxQty) > 1 ? `${Math.min(qty, maxQty)} × ` : ""}size ${chosen.size}.` }
+        : { tone: "warn", text: "That is all we have in this size." },
+    );
   };
 
   // Sizes below 8 or above 18 (women's) are made to order and arranged on WhatsApp.
@@ -59,10 +83,7 @@ export function BuyBox({ product, sizeGuide, whatsappHref }: { product: ProductC
                   guide={sizeGuide}
                   sizes={product.sizes}
                   madeToOrderLink={madeToOrderLink}
-                  onPick={(v) => {
-                    setSize(v);
-                    setMessage(null);
-                  }}
+                  onPick={pick}
                 />
                 <button type="button" className="text-link label cursor-pointer" onClick={() => dialog.current?.showModal()}>
                   Size guide
@@ -90,10 +111,7 @@ export function BuyBox({ product, sizeGuide, whatsappHref }: { product: ProductC
                     value={s.size}
                     checked={s.size === size}
                     disabled={out}
-                    onChange={() => {
-                      setSize(s.size);
-                      setMessage(null);
-                    }}
+                    onChange={() => pick(s.size)}
                     className="sr-only"
                   />
                   {s.size}
@@ -114,8 +132,35 @@ export function BuyBox({ product, sizeGuide, whatsappHref }: { product: ProductC
         </fieldset>
       )}
 
+      {colourPicker && <div className={hasSizes ? "mt-8" : ""}>{colourPicker}</div>}
+
       <div className="mt-8 flex gap-3">
-        <button type="button" className="btn flex-1" onClick={add} disabled={!hasSizes || allSoldOut}>
+        {hasSizes && !allSoldOut && (
+          <div role="group" aria-label="Quantity" className="flex h-12 shrink-0 items-center border border-ink/30">
+            <button
+              type="button"
+              aria-label="One fewer"
+              disabled={qty <= 1}
+              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              className="grid h-full w-11 cursor-pointer place-items-center text-xl transition-colors hover:bg-sand disabled:cursor-default disabled:text-ink/25 disabled:hover:bg-transparent"
+            >
+              −
+            </button>
+            <output aria-live="polite" aria-label={`Quantity ${qty}`} className="w-8 text-center text-base font-semibold tabular-nums">
+              {qty}
+            </output>
+            <button
+              type="button"
+              aria-label="One more"
+              disabled={qty >= maxQty}
+              onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+              className="grid h-full w-11 cursor-pointer place-items-center text-xl transition-colors hover:bg-sand disabled:cursor-default disabled:text-ink/25 disabled:hover:bg-transparent"
+            >
+              +
+            </button>
+          </div>
+        )}
+        <button type="button" className="btn min-w-0 flex-1 max-sm:px-4" onClick={add} disabled={!hasSizes || allSoldOut}>
           {!hasSizes ? "Sizes to come" : allSoldOut ? "Sold out" : "Add to bag"}
         </button>
         <button
