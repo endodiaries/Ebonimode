@@ -56,3 +56,19 @@ test("bag: choose a size, add to bag, see it in the bag and at checkout", async 
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByRole("button", { name: /^pay /i })).toBeVisible();
 });
+
+test("bag drawer: opens after Add to bag, closes with Escape, reopens from the header", async ({ page }) => {
+  await page.goto(`/product/${process.env.E2E_PRODUCT ?? "damilola-boubou-brown"}`);
+  await page.locator('label:has(input[name="size"]:not([disabled]))').first().click();
+  await page.getByRole("button", { name: /add to bag/i }).filter({ visible: true }).first().click();
+  const drawer = page.getByRole("dialog", { name: /your bag/i });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Checkout" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  const headerBag = page.getByRole("link", { name: /^bag, 1 item/i }).filter({ visible: true }).first();
+  if (await headerBag.isVisible()) {
+    await headerBag.click();
+    await expect(drawer).toBeVisible();
+  }
+});

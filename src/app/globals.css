@@ -711,6 +711,45 @@ body {
   cursor: default;
 }
 
+/* The bag drawer (owner, 13 Dec 2026, after neimil.com): slides in from the right over a soft shade. */
+.bag-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(100vw, 30rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+.bag-drawer::backdrop {
+  background: rgb(26 19 16 / 0.45);
+}
+html:has(.bag-drawer[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bag-drawer[open] {
+    animation: bag-drawer-in 450ms var(--ease-entrance);
+  }
+  .bag-drawer[open]::backdrop {
+    animation: bag-drawer-shade 300ms ease-out;
+  }
+}
+@keyframes bag-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes bag-drawer-shade {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Campaign banners: the model rises gently into place, the title follows. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   [data-reveal="rise"] {

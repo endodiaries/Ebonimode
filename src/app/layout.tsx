@@ -13,6 +13,7 @@ import { CurrencyProvider } from "@/lib/currency";
 import { getDisplayCurrencies, getExplorePages, getMenuData } from "@/lib/data/home";
 import { BRAND_NAME, BRAND_STORY, siteUrl } from "@/lib/site";
 import "./globals.css";
+import { BagDrawer } from "@/components/shop/BagDrawer";
 
 /** Text and UI: Jost, a clean geometric sans. */
 // Only the basic Latin files are preloaded; letters like ọ and ẹ (latin-ext) still load on
@@ -90,6 +91,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {/* The tab bar highlights the current page, so it reads the address: keep it in its own boundary. */}
           <Suspense fallback={null}>
             <MobileTabBar />
+            <BagDrawer />
             <ChatWithUs href={contact.whatsappHref} />
           </Suspense>
         </div>

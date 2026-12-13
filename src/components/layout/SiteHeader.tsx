@@ -8,7 +8,7 @@ import wordmarkReversed from "@/assets/brand/ebonimode-wordmark-bold-reversed.sv
 import { AccountIcon, BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from "@/components/icons";
 import { colourFamilyToken } from "@/lib/colour";
 import type { ExplorePages, MenuData } from "@/lib/data/home";
-import { useBagCount } from "@/lib/bag";
+import { openBag, useBagCount } from "@/lib/bag";
 import type { SiteContact } from "@/lib/contact";
 import { primaryNav } from "@/lib/site";
 import { CurrencySwitcher } from "./CurrencySwitcher";
@@ -171,7 +171,16 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
           <Link href="/wishlist" className={`${iconBtn} hidden md:flex`} aria-label="Wishlist">
             <HeartIcon />
           </Link>
-          <Link href="/cart" className={`${iconBtn} -mr-2.5 flex sm:mr-0`} aria-label={`Bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`}>
+          <Link
+            href="/cart"
+            className={`${iconBtn} -mr-2.5 flex sm:mr-0`}
+            aria-label={`Bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`}
+            onClick={(e) => {
+              // Opens the bag drawer; a new-tab click or no drawer (bag page) follows the link.
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              if (openBag()) e.preventDefault();
+            }}
+          >
             <BagIcon />
             <span className="label-caps tabular-nums" aria-hidden="true">
               {bagCount}

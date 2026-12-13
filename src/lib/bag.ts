@@ -12,6 +12,16 @@ export type BagLine = { productId: string; slug: string; name: string; size: str
 
 const KEY = "ebonimode:bag";
 const EVENT = "ebonimode:bag-change";
+/** Fired after a shopper adds to the bag (not on quantity changes or Undo): the bag drawer opens. */
+export const BAG_ADDED = "ebonimode:bag-added";
+/** Asks the bag drawer to open (the header's bag icon). */
+export const BAG_OPEN = "ebonimode:bag-open";
+
+/** Opens the bag drawer; returns false if no drawer is listening (then follow the link to /cart). */
+export function openBag(): boolean {
+  // dispatchEvent returns false when a listener called preventDefault, which the drawer does to say "handled".
+  return !window.dispatchEvent(new Event(BAG_OPEN, { cancelable: true }));
+}
 const EMPTY: readonly BagLine[] = [];
 let cache: { raw: string | null; lines: readonly BagLine[] } = { raw: null, lines: EMPTY };
 
@@ -67,6 +77,7 @@ export function addToBag(line: Omit<BagLine, "qty">, max: number, priceNgn?: num
     return false;
   }
   window.dispatchEvent(new Event(EVENT));
+  window.dispatchEvent(new CustomEvent(BAG_ADDED, { detail: { productId: line.productId, size: line.size, name: line.name, qty: added } }));
   track("add_to_cart", {
     currency: "NGN",
     ...(priceNgn !== undefined ? { value: priceNgn * added } : {}),
