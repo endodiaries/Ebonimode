@@ -8,6 +8,7 @@ import { HOME_MEDIA } from "@/lib/home-media";
 import { ProductMedia } from "@/components/product/ProductCard";
 import { BRAND_STORY } from "@/lib/site";
 import { ABOUT_STORY } from "@/lib/content/brand";
+import { Parallax } from "@/components/motion/Parallax";
 
 /** What the pieces are made of and how, taken from the brand's own product descriptions. */
 const CRAFT = [
@@ -100,27 +101,6 @@ export function CampaignBanner({
         </span>
       </span>
     </Link>
-  );
-}
-
-/** A few words from the brand, in its own voice (the owner's brand story). */
-export function Statement() {
-  const [first, , third, , last] = ABOUT_STORY.paragraphs;
-  return (
-    <section className="gutter section-y text-center" aria-label="About Ebonímode">
-      <div className="mx-auto max-w-4xl" data-reveal>
-        {/* Sentence case: the unlayered .font-display rule would otherwise set it in capitals. */}
-        <p className="font-display text-3xl leading-snug text-balance md:text-5xl md:leading-[1.2]" style={{ textTransform: "none", letterSpacing: "0.01em" }}>
-          {circled(last, "African stories")}
-        </p>
-        <p className="mx-auto mt-8 max-w-2xl text-pretty text-ink-soft">
-          {first} {third}
-        </p>
-        <Link href="/collections" className="text-link label mt-9 inline-block">
-          Explore the collections
-        </Link>
-      </div>
-    </section>
   );
 }
 
@@ -305,6 +285,128 @@ export function NewsletterSection({ children }: { children: ReactNode }) {
         <h2 className="font-display text-xl md:text-2xl">Letters from the studio</h2>
         <p className="mt-4 mb-10 text-ink-soft">Be first to see new collections and stories from the studio.</p>
         {children}
+      </div>
+    </section>
+  );
+}
+
+/** A collection's name in the italic accent beside the plain word, as neimil sets it (owner, 13 Dec 2026). */
+export function CollectionName({ name }: { name: string }) {
+  return (
+    <>
+      <span className="font-accent text-[1.45em] leading-none">{name}</span> Collection
+    </>
+  );
+}
+
+type MosaicPhoto = { publicId: string; alt: string; href: string };
+
+function MosaicPhotoTile({ photo, sizes }: { photo: MosaicPhoto; sizes: string }) {
+  return (
+    <Link href={photo.href} className="group relative block aspect-[3/4] overflow-hidden rounded-card bg-sand" data-reveal>
+      {cloudinaryEnabled && (
+        <span className="absolute inset-0 transition-transform duration-[900ms] ease-entrance group-hover:scale-[1.03]">
+          <CldImage publicId={photo.publicId} alt={photo.alt} sizes={sizes} className="object-cover object-top" crop={{ ratio: 4 / 3, gravity: "auto" }} />
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/**
+ * Collection mosaic (after neimil.com): a dark title tile and a photo on the left; a photo
+ * and a dark story tile on the right, so both columns end level. Phones stack them in
+ * reading order: title, photo, photo, story.
+ */
+export function CollectionMosaic({
+  name,
+  slug,
+  description,
+  photos,
+}: {
+  name: string;
+  slug: string;
+  description: string | null;
+  photos: MosaicPhoto[];
+}) {
+  if (photos.length < 2) return null;
+  const [a, b] = photos;
+  const sizes = "(min-width: 768px) 48vw, 100vw";
+  return (
+    <section className="gutter pb-[clamp(4rem,2.75rem+4vw,7rem)]" aria-label={`${name}: the campaign`}>
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid content-start gap-3">
+          <Link
+            href={`/collections/${slug}`}
+            className="flex aspect-[16/9] items-center justify-center rounded-card bg-night px-8 text-center text-ivory md:aspect-[4/3]"
+            data-reveal
+          >
+            <span className="font-display text-xl text-balance md:text-3xl">
+              <CollectionName name={name} />
+            </span>
+          </Link>
+          <MosaicPhotoTile photo={a} sizes={sizes} />
+        </div>
+        <div className="grid content-start gap-3">
+          <MosaicPhotoTile photo={b} sizes={sizes} />
+          <div className="flex min-h-[18rem] flex-col items-center justify-center rounded-card bg-night px-8 py-12 text-center text-ivory md:aspect-[4/3] md:min-h-0" data-reveal>
+            <p className="font-accent text-4xl leading-tight text-balance md:text-5xl">{name}</p>
+            {description && <p className="mt-5 max-w-md text-pretty text-ivory/85">{description}</p>}
+            <Link href={`/collections/${slug}`} className="text-link label mt-8 inline-block hover:text-ivory hover:opacity-80">
+              Shop the collection
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Two photographs edge to edge, half the width each (after neimil.com): Women and Men. */
+export function PhotoPair() {
+  return (
+    <section aria-label="Shop by department" className="grid md:grid-cols-2">
+      {HOME_MEDIA.pair.map((p) => (
+        <Link key={p.href} href={p.href} className="group relative block aspect-[4/5] overflow-hidden bg-sand md:aspect-[5/7]">
+          {cloudinaryEnabled && (
+            <Parallax amount={8}>
+              <CldImage publicId={p.publicId} alt={p.alt} sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
+            </Parallax>
+          )}
+          {/* A soft shade at the foot so the ivory words read on any photo. */}
+          <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night/60 to-transparent" aria-hidden="true" />
+          <span className="absolute inset-x-0 bottom-0 flex flex-col items-center px-6 pb-12 text-center text-ivory md:pb-16" data-reveal>
+            <span className="font-display text-3xl md:text-5xl">{p.title}</span>
+            <span className="text-link label mt-5 inline-block">{p.linkLabel}</span>
+          </span>
+        </Link>
+      ))}
+    </section>
+  );
+}
+
+/** The brand's own words over a wide photograph, edge to edge (after neimil.com's closing band). */
+export function StatementBand() {
+  const [first, , , , last] = ABOUT_STORY.paragraphs;
+  return (
+    <section aria-label="About Ebonímode" className="relative isolate overflow-hidden bg-night text-ivory">
+      {cloudinaryEnabled && (
+        <span className="absolute inset-0 -z-10" aria-hidden="true">
+          <Parallax amount={10}>
+            <CldImage publicId={HOME_MEDIA.statement.publicId} alt="" sizes="100vw" className="object-cover object-[50%_30%]" />
+          </Parallax>
+          <span className="absolute inset-0 bg-night/55" />
+        </span>
+      )}
+      <div className="gutter flex min-h-[34rem] flex-col items-center justify-center py-24 text-center md:min-h-[42rem]" data-reveal>
+        {/* Sentence case: the unlayered .font-display rule would otherwise set it in capitals. */}
+        <p className="font-display max-w-4xl text-3xl leading-snug text-balance md:text-5xl md:leading-[1.2]" style={{ textTransform: "none", letterSpacing: "0.01em" }}>
+          {circled(last, "African stories")}
+        </p>
+        <p className="mt-8 max-w-2xl text-pretty text-ivory/85">{first}</p>
+        <Link href="/about" className="text-link label mt-9 inline-block hover:text-ivory hover:opacity-80">
+          Our story
+        </Link>
       </div>
     </section>
   );

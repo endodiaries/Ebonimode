@@ -60,6 +60,13 @@ After rejecting a magazine-style redesign, the owner chose **ofuure.com** as the
 - **Responsive:** checked on 24 pages at 360, 390, 768 and 1024 px with no sideways scrolling; keep it that way.
 - **Copy:** short brand lines may be written as placeholders; never invent facts. No free delivery.
 
+### 2.0.1 neimil.com as the site-wide reference (owner, 13 Dec 2026: overrides anything above or below that conflicts)
+The owner chose **neimil.com** as the reference for the whole site (structure and mood only; never its name, logo, photos or words), and decided:
+- **Shapes:** rounded like neimil. Cards, inset photos and panels 8px (`--radius-card`); buttons are pills (`.btn`, `.btn-outline`); fields 8px. Photos that run edge to edge stay square. This replaces "square corners, no pill buttons".
+- **Colour, a mix:** mostly white and near-black. Dark bands, title tiles and the footer use night (`--color-night`, a deep espresso); emerald is kept for focus, hover and small accents only. Colour comes from the photos and the studio fields behind cut-outs.
+- **Type:** Marcellus and Jost stay. Collection names get an italic serif accent, **Cormorant Garamond italic** (`.font-accent`), set beside a plain word, for example *Eid Luxe* Collection. Nowhere else.
+- **Pages, in this order:** homepage (collection rows with the accent heading, collection photo mosaics with a dark title tile and a dark story tile, edge-to-edge photo pairs, a category row with tabs, a full-width statement band over a photo), a bag drawer that slides in from the right after Add to bag, product page extras (Delivery and Help folding sections, the collection mosaic, category tiles), About (centred short text, full-width photo, two-column mission) and the footer (newsletter left, link columns right, on night).
+
 ### 2.1 The brand name (updated by the owner, November 2026)
 - The brand name is **not** set in batik print anywhere, and there is **no giant name in the hero**. No batik print is used as decoration.
 - Logo files come from the owner's **Ebonímode Brand System** (Figma plugin, 30 Nov 2026), exported as vectors in `assets/brand/`: Primary, Primary Reversed, Mono Ink, Mono Ivory, Mark, Wordmark, Wordmark Reversed. Use these; never redraw or recolour them.
@@ -76,7 +83,7 @@ After rejecting a magazine-style redesign, the owner chose **ofuure.com** as the
 ### 2.3 Typography (changed by the owner, November 2026: bigger and bolder)
 - Display: **Bricolage Grotesque**, weight 800, tight tracking (big headlines). Editorial: **Instrument Serif Italic** (decks, quotes, captions). UI and body: **Instrument Sans** (labels are 13px uppercase, weight 700, 0.14em tracking; body is 17px, weight 450).
 - Nothing smaller than 14px. Product names and prices are 16 to 17px and semibold.
-- Square corners, 1px rules, no pill buttons, no card shadows. Generous white space.
+- ~~Square corners, no pill buttons~~ (replaced by 2.0.1: 8px corners and pill buttons). 1px rules, no card shadows. Generous white space.
 
 ### 2.4 Hero: modern, chic slideshow (the centrepiece)
 A full-width, landscape hero (about 1440 x 760 on desktop) with 4 to 5 slides. Each slide is composed like this:
@@ -185,7 +192,7 @@ Delivery rates by location (shown in the active currency); emails with Resend (o
 9. Polish and launch: analytics, WhatsApp, SEO, PWA, performance and accessibility audit, Playwright suite, security review, error tracking. Give me a before/after scorecard and a list of anything still imperfect.
 
 ## 12. Never
-No batik-print brand name, no giant name in the hero, no print behind the hero model, no invented colour-story names. No more than two marketing buttons on the homepage. No pill buttons, no card shadows, no generic template feel. No invented statistics or product claims. No free-delivery offers (the owner does not offer free delivery). Never expose service-role or payment secrets to the client. Never disable RLS to make something work. Never mark an order paid from the browser.
+No batik-print brand name, no giant name in the hero, no print behind the hero model, no invented colour-story names. No more than two marketing buttons on the homepage. No card shadows (pill buttons are allowed since 2.0.1), no generic template feel. No invented statistics or product claims. No free-delivery offers (the owner does not offer free delivery). Never expose service-role or payment secrets to the client. Never disable RLS to make something work. Never mark an order paid from the browser.
 
 
 ## Next.js version note

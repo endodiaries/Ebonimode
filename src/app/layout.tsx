@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Jost, Marcellus } from "next/font/google";
+import { Cormorant_Garamond, Jost, Marcellus } from "next/font/google";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -32,6 +32,16 @@ const marcellus = Marcellus({
   display: "swap",
 });
 
+/** Collection names only: an italic serif accent beside a plain word (owner, 13 Dec 2026). Below the fold, so not preloaded. */
+const cormorant = Cormorant_Garamond({
+  weight: "400",
+  style: "italic",
+  subsets: ["latin"],
+  variable: "--font-cormorant",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -59,7 +69,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [menu, currencies, explore, contact] = await Promise.all([getMenuData(), getDisplayCurrencies(), getExplorePages(), getSiteContact()]);
   return (
-    <html lang="en-NG" className={`${jost.variable} ${marcellus.variable}`}>
+    <html lang="en-NG" className={`${jost.variable} ${marcellus.variable} ${cormorant.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

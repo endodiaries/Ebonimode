@@ -70,7 +70,7 @@ function ZoomPhoto({ photo, priority, label }: { photo: Photo; priority: boolean
       onPointerLeave={(e) => e.pointerType === "mouse" && setZoom(false)}
       aria-label={`${label}: ${zoom ? "zoom out" : "zoom in"}`}
       aria-pressed={zoom}
-      className={`relative block aspect-[4/5] w-full overflow-hidden bg-sand md:aspect-[2/3] ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+      className={`relative block aspect-[4/5] w-full overflow-hidden rounded-card bg-sand md:aspect-[2/3] ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
     >
       <span
         className="absolute inset-0 transition-transform duration-[var(--dur-section)] ease-entrance"

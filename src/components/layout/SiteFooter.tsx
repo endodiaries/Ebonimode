@@ -16,14 +16,14 @@ const OPTIONAL: { key: keyof ExplorePages; label: string; href: string }[] = [
 ];
 import logo from "@/assets/brand/ebonimode-logo-mono-ivory.svg";
 
-/** Strata divider, then the footer. The full logo sits here in Mono Ivory, as the brand system asks for emerald backgrounds. */
+/** Strata divider, then the footer. The full logo sits here in Mono Ivory, on the night band (owner, 13 Dec 2026). */
 export function SiteFooter({ explore, contact }: { explore: ExplorePages; contact: SiteContact }) {
   const socialLinks = [{ label: "WhatsApp", href: contact.whatsappHref }, ...contact.social];
   const nav = footerNav.map((g) => (g.title === "Explore" ? { ...g, links: [...g.links, ...OPTIONAL.filter((l) => explore[l.key])] } : g));
   return (
     <footer className="mt-auto">
       <StrataDivider />
-      <div className="gutter bg-emerald-deep pt-16 pb-[calc(var(--tabbar-h)+2.5rem)] text-ivory md:pb-12">
+      <div className="gutter bg-night pt-16 pb-[calc(var(--tabbar-h)+2.5rem)] text-ivory md:pb-12">
         <div className="mx-auto grid max-w-[90rem] gap-12 lg:grid-cols-[minmax(0,22rem)_1fr]">
           <div>
             <Link href="/" aria-label="Ebonímode home" className="inline-block">
@@ -50,7 +50,7 @@ export function SiteFooter({ explore, contact }: { explore: ExplorePages; contac
           </div>
         </div>
 
-        <div className="mx-auto mt-14 flex max-w-[90rem] flex-col gap-6 border-t border-gold/40 pt-6 text-base text-ivory/75 md:flex-row md:items-center md:justify-between">
+        <div className="mx-auto mt-14 flex max-w-[90rem] flex-col gap-6 border-t border-ivory/15 pt-6 text-base text-ivory/75 md:flex-row md:items-center md:justify-between">
           <p>
             © <CopyrightYear /> Ebonímode
           </p>

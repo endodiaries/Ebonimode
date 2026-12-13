@@ -14,6 +14,7 @@
   --color-sand: #ebe3d9;
   --color-studio: #d9cab8; /* the deeper photo-studio beige behind product cut-outs */
   --color-ink: #2b1f19;
+  --color-night: #1a1310; /* deep espresso for dark bands, title tiles and the footer (owner, 13 Dec 2026) */
   --color-white: #ffffff;
 
   /* Brand */
@@ -42,12 +43,17 @@
   --font-display: var(--font-marcellus), Georgia, "Times New Roman", serif;
   --font-editorial: var(--font-jost), "Helvetica Neue", Arial, sans-serif;
   --font-sans: var(--font-jost), "Helvetica Neue", Arial, sans-serif;
+  /* Collection names only: an italic serif beside a plain word (owner, 13 Dec 2026). */
+  --font-accent: var(--font-cormorant), Georgia, "Times New Roman", serif;
+
+  /* Corners (owner, 13 Dec 2026, after neimil.com): cards, inset photos, panels and fields. */
+  --radius-card: 8px;
 
   /* Motion easing */
   --ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-exit: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Square corners everywhere */
+  /* Corners: 8px on cards, inset photos, panels and fields (rounded-card); pills on buttons */
   --radius-none: 0;
 }
 
@@ -176,14 +182,15 @@ body {
     padding-block: clamp(3rem, 2.25rem + 2.5vw, 4.5rem);
   }
 
-  /* Functional buttons (forms, Add to Bag). Square, flat, no shadow.
+  /* Buttons: pills, flat, no shadow (owner, 13 Dec 2026, after neimil.com).
      Marketing calls to action on the homepage live only in the hero. */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 3rem;
-    padding: 0.5rem 1.75rem;
+    padding: 0.5rem 2rem;
+    border-radius: 9999px;
     border: 1px solid var(--color-ink);
     background: var(--color-ink);
     color: var(--color-ivory);
@@ -218,7 +225,7 @@ body {
     color: var(--color-ivory);
   }
 
-  /* Text inputs: square, 1px rule, 16px text so iOS does not zoom */
+  /* Text inputs: 8px corners, 1px rule, 16px text so iOS does not zoom */
   .field {
     display: block;
     width: 100%;
@@ -228,7 +235,7 @@ body {
     background: var(--color-white);
     color: var(--color-ink);
     font-size: 1rem;
-    border-radius: 0;
+    border-radius: var(--radius-card);
     transition: border-color var(--dur-ui) var(--ease-entrance);
   }
   .field:hover,
@@ -581,6 +588,14 @@ body {
   font-weight: 300;
   letter-spacing: 0.01em;
 }
+/* The collection-name accent: Cormorant Garamond italic, never in capitals. */
+.font-accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
 
 /* ──────────────────────────────────────────────────────────────
    HOMEPAGE RHYTHM: campaign banner, then a sliding row of its pieces.
@@ -680,6 +695,7 @@ body {
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
+  border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--color-ink) 25%, transparent);
   cursor: pointer;
   transition: border-color var(--dur-micro) var(--ease-entrance), background-color var(--dur-micro) var(--ease-entrance),
@@ -706,6 +722,7 @@ body {
 /* Product photos: the cut-out stands on a warm studio backdrop, lit from the front,
    with a floor and a soft shadow at her feet, so every piece reads bold and full-frame. */
 .card-studio {
+  border-radius: var(--radius-card);
   background-color: var(--color-studio);
   background-image:
     radial-gradient(ellipse 75% 55% at 50% 36%, rgb(255 255 255 / 0.32), transparent 72%),

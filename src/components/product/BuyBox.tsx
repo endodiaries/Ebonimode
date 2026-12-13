@@ -136,7 +136,7 @@ export function BuyBox({
 
       <div className="mt-8 flex gap-3">
         {hasSizes && !allSoldOut && (
-          <div role="group" aria-label="Quantity" className="flex h-12 shrink-0 items-center border border-ink/30">
+          <div role="group" aria-label="Quantity" className="flex h-12 shrink-0 items-center overflow-hidden rounded-full border border-ink/30">
             <button
               type="button"
               aria-label="One fewer"

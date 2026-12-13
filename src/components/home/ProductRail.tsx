@@ -9,13 +9,19 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  */
 export function ProductRail({
   title,
+  heading,
   href,
   linkLabel,
+  toolbar,
   children,
 }: {
+  /** Plain name, used for labels; `heading` (if given) is what shows. */
   title: string;
+  heading?: ReactNode;
   href?: string;
   linkLabel?: string;
+  /** Shown between the heading row and the cards (category tabs). */
+  toolbar?: ReactNode;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLUListElement>(null);
@@ -37,6 +43,11 @@ export function ProductRail({
     };
   }, []);
 
+  // New cards (another tab): start from the first one again.
+  useEffect(() => {
+    ref.current?.scrollTo({ left: 0 });
+  }, [title]);
+
   const step = (dir: 1 | -1) => {
     const el = ref.current;
     if (!el) return;
@@ -46,7 +57,7 @@ export function ProductRail({
   return (
     <section className="section-y-tight" aria-label={title}>
       <div className="gutter mb-6 flex items-end justify-between gap-6 md:mb-10">
-        <h2 className="font-display text-xl md:text-2xl">{title}</h2>
+        <h2 className="font-display text-xl text-balance md:text-2xl">{heading ?? title}</h2>
         <div className="flex items-center gap-6">
           {href && linkLabel && (
             <Link href={href} className="text-link label whitespace-nowrap">
@@ -67,6 +78,7 @@ export function ProductRail({
           </div>
         </div>
       </div>
+      {toolbar}
       <ul ref={ref} className="rail gutter" aria-label={title} tabIndex={0}>
         {children}
       </ul>

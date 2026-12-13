@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { CampaignFilm } from "@/components/home/CampaignFilm";
 import { HeroSlideshow } from "@/components/home/HeroSlideshow";
 import { PhotoHero } from "@/components/home/PhotoHero";
@@ -8,15 +9,18 @@ import { ProductRail } from "@/components/home/ProductRail";
 import { LookShowcase } from "@/components/home/LookShowcase";
 import {
   CampaignBanner,
-  CategoryTiles,
+  CollectionMosaic,
+  CollectionName,
   Journal,
   LookSection,
   NewsletterSection,
   OurStory,
+  PhotoPair,
   Reviews,
-  Statement,
+  StatementBand,
   TrustRow,
 } from "@/components/home/sections";
+import { CategoryRail } from "@/components/home/CategoryRail";
 import { RevealObserver } from "@/components/motion/RevealObserver";
 import { ProductCard } from "@/components/product/ProductCard";
 import { BRAND_NAME, BRAND_STORY, siteUrl } from "@/lib/site";
@@ -120,15 +124,18 @@ function withHeroGroups(slides: HeroSlide[], catalogue: ProductCardData[]): Hero
 
 const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
 
-function Rail({ title, href, linkLabel, cards }: { title: string; href: string; linkLabel: string; cards: ProductCardData[] }) {
+const railItems = (cards: ProductCardData[]) =>
+  cards.slice(0, RAIL_LENGTH).map((p, i) => (
+    <li key={p.id}>
+      <ProductCard product={p} index={i} />
+    </li>
+  ));
+
+function Rail({ title, heading, href, linkLabel, cards }: { title: string; heading?: ReactNode; href: string; linkLabel: string; cards: ProductCardData[] }) {
   if (cards.length === 0) return null;
   return (
-    <ProductRail title={title} href={href} linkLabel={linkLabel}>
-      {cards.slice(0, RAIL_LENGTH).map((p, i) => (
-        <li key={p.id}>
-          <ProductCard product={p} index={i} />
-        </li>
-      ))}
+    <ProductRail title={title} heading={heading} href={href} linkLabel={linkLabel}>
+      {railItems(cards)}
     </ProductRail>
   );
 }
@@ -171,7 +178,7 @@ export default async function HomePage() {
     }
   }
   const departmentWord = { women: "Women's", men: "Men's", unisex: "Unisex" } as const;
-  const top = [...byCategory.values()].sort((a, b) => b.count - a.count).slice(0, 4);
+  const top = [...byCategory.values()].sort((a, b) => b.count - a.count).slice(0, 5);
   // Two categories can share a name (men's and women's trousers): say which is which.
   const categories = top.map((c) =>
     [...byCategory.values()].filter((o) => o.name === c.name).length > 1
@@ -179,10 +186,20 @@ export default async function HomePage() {
       : c,
   );
 
+  const categoryGroups = categories.map((c) => ({
+    slug: c.slug,
+    name: c.name,
+    count: c.count,
+    cards: railItems(railCards(catalogue.filter((p) => p.category?.slug === c.slug))),
+  }));
+
   const [firstCollection, ...otherCollections] = collections;
   const collectionBlock = (c: (typeof collections)[number], side: "left" | "right") => {
     // Every colourway gets its own card in a collection row (Eko III in blue and in green).
     const cards = catalogue.filter((p) => p.collections.includes(c.slug));
+    // neimil-style: the row of pieces first, then the campaign photographs as a mosaic.
+    // A collection without chosen photographs keeps its cut-out banner; a film always plays first.
+    const photos = HOME_MEDIA.mosaics[c.slug] ?? [];
     return (
       <div key={c.id}>
         {c.filmPublicId ? (
@@ -195,19 +212,22 @@ export default async function HomePage() {
             linkLabel="Shop the collection"
           />
         ) : (
-          <CampaignBanner
-            title={c.name}
-            kicker={c.productCount > 0 ? pieces(c.productCount) : undefined}
-            note={c.description}
-            href={`/collections/${c.slug}`}
-            linkLabel="Shop the collection"
-            publicId={c.bannerPublicId}
-            alt=""
-            field={c.themeHex}
-            side={side}
-          />
+          photos.length < 2 && (
+            <CampaignBanner
+              title={c.name}
+              kicker={c.productCount > 0 ? pieces(c.productCount) : undefined}
+              note={c.description}
+              href={`/collections/${c.slug}`}
+              linkLabel="Shop the collection"
+              publicId={c.bannerPublicId}
+              alt=""
+              field={c.themeHex}
+              side={side}
+            />
+          )
         )}
-        <Rail title={c.name} href={`/collections/${c.slug}`} linkLabel="View all" cards={cards} />
+        <Rail title={c.name} heading={<CollectionName name={c.name} />} href={`/collections/${c.slug}`} linkLabel="Shop the collection" cards={cards} />
+        <CollectionMosaic name={c.name} slug={c.slug} description={c.description} photos={photos} />
       </div>
     );
   };
@@ -232,9 +252,9 @@ export default async function HomePage() {
 
       <Rail title="Shop new arrivals" href="/shop" linkLabel="Shop all" cards={newArrivals} />
 
-      <Statement />
-
       {firstCollection && collectionBlock(firstCollection, "left")}
+
+      <PhotoPair />
 
       {men.length > 0 && (
         <div>
@@ -253,7 +273,7 @@ export default async function HomePage() {
 
       {otherCollections.map((c, i) => collectionBlock(c, i % 2 === 0 ? "left" : "right"))}
 
-      <CategoryTiles items={categories} />
+      <CategoryRail groups={categoryGroups} />
 
       {looks.length > 0 && (
         <LookSection>
@@ -262,6 +282,7 @@ export default async function HomePage() {
       )}
       <OurStory />
       <TrustRow />
+      <StatementBand />
       <Reviews count={reviews.count} latest={reviews.latest} />
       <Journal posts={posts} />
       <NewsletterSection>

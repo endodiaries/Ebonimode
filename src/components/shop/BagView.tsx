@@ -199,7 +199,7 @@ export function BagView({ products, whatsappHref }: { products: ProductCardData[
                       <p className="mt-2 text-ink-soft">Only {stock} left in this size.</p>
                     ) : null}
                     <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-5">
-                      <div className="flex h-11 items-center border border-ink/30" role="group" aria-label={`Quantity of ${product.name}, size ${line.size}`}>
+                      <div className="flex h-11 items-center overflow-hidden rounded-full border border-ink/30" role="group" aria-label={`Quantity of ${product.name}, size ${line.size}`}>
                         <button
                           type="button"
                           className="grid h-full w-11 cursor-pointer place-items-center text-xl transition-colors hover:bg-sand disabled:cursor-default disabled:text-ink/25 disabled:hover:bg-transparent"
@@ -242,7 +242,7 @@ export function BagView({ products, whatsappHref }: { products: ProductCardData[
           </p>
         </div>
 
-        <aside aria-labelledby="summary-h" className="h-fit bg-sand p-6 md:p-8 lg:sticky lg:top-28">
+        <aside aria-labelledby="summary-h" className="h-fit rounded-card bg-sand p-6 md:p-8 lg:sticky lg:top-28">
           <h2 id="summary-h" className="font-display text-2xl md:text-3xl">
             Summary
           </h2>

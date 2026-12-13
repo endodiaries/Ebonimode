@@ -349,12 +349,12 @@ export function CheckoutForm({
             <fieldset aria-describedby={errors.has("shipping_rate_id") ? "rate-error" : undefined}>
               {legend("03", "Delivery")}
               {options.length === 0 ? (
-                <p className="border border-dashed border-ink/25 px-4 py-5 text-ink-soft">Choose your state above to see delivery options and prices.</p>
+                <p className="rounded-card border border-dashed border-ink/25 px-4 py-5 text-ink-soft">Choose your state above to see delivery options and prices.</p>
               ) : (
                 <ul className="space-y-3">
                   {options.map((r, i) => (
                     <li key={r.id}>
-                      <label className="flex min-h-16 cursor-pointer items-center gap-4 border border-ink/20 px-4 py-3 transition-colors duration-150 hover:border-ink/50 has-[:checked]:border-ink has-[:checked]:bg-sand/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-emerald">
+                      <label className="flex min-h-16 cursor-pointer items-center gap-4 rounded-card border border-ink/20 px-4 py-3 transition-colors duration-150 hover:border-ink/50 has-[:checked]:border-ink has-[:checked]:bg-sand/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-emerald">
                         <input
                           id={`rate-${i}`}
                           type="radio"
@@ -400,7 +400,7 @@ export function CheckoutForm({
         </div>
       </div>
 
-      <aside className="h-fit bg-sand p-6 md:p-8 lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain">
+      <aside className="h-fit rounded-card bg-sand p-6 md:p-8 lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="font-display text-xl">
             <span className="lg:hidden">Payment</span>
