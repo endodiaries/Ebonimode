@@ -173,7 +173,7 @@ export function LookShowcase({ looks }: { looks: LookData[] }) {
                                 setSizes((prev) => ({ ...prev, [p.id]: s.size }));
                                 setNote("");
                               }}
-                              className="flex h-9 min-w-9 cursor-pointer items-center justify-center border border-ink/25 px-2 text-sm transition-colors duration-[var(--dur-micro)] hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ivory disabled:cursor-not-allowed disabled:text-ink-soft disabled:line-through disabled:hover:border-ink/25"
+                              className="flex h-9 min-w-9 cursor-pointer items-center pointer-coarse:h-11 pointer-coarse:min-w-11 justify-center border border-ink/25 px-2 text-sm transition-colors duration-[var(--dur-micro)] hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ivory disabled:cursor-not-allowed disabled:text-ink-soft disabled:line-through disabled:hover:border-ink/25"
                             >
                               {s.size}
                             </button>

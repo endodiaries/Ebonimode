@@ -99,13 +99,13 @@ export default async function ProductPage({ params }: Props) {
           <nav aria-label="Breadcrumb">
             <ol className="label flex flex-wrap gap-x-2 gap-y-1 text-ink-soft">
               <li>
-                <Link href="/" className="hover:text-ink">
+                <Link href="/" className="tap hover:text-ink">
                   Home
                 </Link>
                 <span aria-hidden="true"> /</span>
               </li>
               <li>
-                <Link href={dept.href} className="hover:text-ink">
+                <Link href={dept.href} className="tap hover:text-ink">
                   {dept.label}
                 </Link>
                 <span aria-hidden="true"> /</span>

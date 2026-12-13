@@ -52,7 +52,7 @@ export function QuickAdd({ product }: { product: ProductCardData }) {
                 disabled={s.stock < 1}
                 onClick={() => add(s.size, s.stock)}
                 aria-label={`Add size ${s.size}${s.stock < 1 ? " (sold out)" : ""}`}
-                className="flex h-9 min-w-9 cursor-pointer items-center justify-center border border-ink/25 px-2 text-sm transition-colors duration-[var(--dur-micro)] hover:border-ink hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:text-ink-soft disabled:line-through disabled:hover:border-ink/25 disabled:hover:bg-transparent"
+                className="flex h-9 min-w-9 cursor-pointer pointer-coarse:h-11 pointer-coarse:min-w-11 items-center justify-center border border-ink/25 px-2 text-sm transition-colors duration-[var(--dur-micro)] hover:border-ink hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:text-ink-soft disabled:line-through disabled:hover:border-ink/25 disabled:hover:bg-transparent"
               >
                 {s.size}
               </button>

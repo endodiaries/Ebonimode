@@ -48,7 +48,7 @@ export function ListingShell({
                 <li key={c.label} aria-current={i === trail.length - 1 ? "page" : undefined} className={i === trail.length - 1 ? "text-ink" : ""}>
                   {c.href && i < trail.length - 1 ? (
                     <>
-                      <Link href={c.href} className="hover:text-ink">
+                      <Link href={c.href} className="tap hover:text-ink">
                         {c.label}
                       </Link>
                       <span aria-hidden="true"> /</span>

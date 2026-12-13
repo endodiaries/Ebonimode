@@ -107,7 +107,7 @@ export function CampaignBanner({
 export function Statement() {
   const [first, , third, , last] = ABOUT_STORY.paragraphs;
   return (
-    <section className="gutter py-20 text-center md:py-28" aria-label="About Ebonímode">
+    <section className="gutter section-y text-center" aria-label="About Ebonímode">
       <div className="mx-auto max-w-4xl" data-reveal>
         {/* Sentence case: the unlayered .font-display rule would otherwise set it in capitals. */}
         <p className="font-display text-3xl leading-snug text-balance md:text-5xl md:leading-[1.2]" style={{ textTransform: "none", letterSpacing: "0.01em" }}>
@@ -128,7 +128,7 @@ export function Statement() {
 export function CategoryTiles({ items }: { items: { name: string; slug: string; count: number; cover: ProductCardData }[] }) {
   if (items.length === 0) return null;
   return (
-    <section className="gutter py-12 md:py-20">
+    <section className="gutter section-y">
       <div className="mx-auto max-w-[96rem]">
         <SectionHeading title="Shop by category" />
         <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5 lg:grid-cols-4">
@@ -157,7 +157,7 @@ export function CategoryTiles({ items }: { items: { name: string; slug: string; 
  */
 export function TrustRow() {
   return (
-    <section aria-label="Before you order" className="gutter py-14 md:py-20">
+    <section aria-label="Before you order" className="gutter section-y">
       <div className="mx-auto max-w-3xl text-center" data-reveal>
         <p className="text-lg text-pretty text-ink-soft md:text-xl md:leading-relaxed">
           Sizes 8 to 18 are in stock, and other sizes are made to order in 5 to 7 days. We deliver across Lagos in 1 to 3
@@ -175,7 +175,7 @@ export function TrustRow() {
 /** 8. Wrapper for Shop the Look (the interactive part is a client component). */
 export function LookSection({ children }: { children: ReactNode }) {
   return (
-    <section className="gutter bg-sand py-16 md:py-24" aria-label="Shop the look">
+    <section className="gutter section-y bg-sand" aria-label="Shop the look">
       <div className="mx-auto max-w-[80rem]">
         <div data-reveal>{children}</div>
       </div>
@@ -187,7 +187,7 @@ export function LookSection({ children }: { children: ReactNode }) {
 export function OurStory() {
   const { story } = HOME_MEDIA;
   return (
-    <section className="gutter py-16 md:py-28">
+    <section className="gutter section-y">
       <div className="mx-auto grid max-w-[90rem] items-center gap-10 md:grid-cols-2 md:gap-16">
         {cloudinaryEnabled && (
           <div className="relative aspect-[4/5] w-full overflow-hidden bg-sand md:max-w-[36rem]" data-reveal>
@@ -232,7 +232,7 @@ export function Reviews({ count, latest }: { count: number; latest: ReviewCard[]
   const hasReal = latest.length > 0;
   if (!hasReal) return null; // no placeholder reviews on the live page
   return (
-    <section className="gutter bg-sand py-16 md:py-24">
+    <section className="gutter section-y bg-sand">
       <div className="mx-auto max-w-[90rem]">
         <SectionHeading
           title={<>Let customers speak for us</>}
@@ -268,7 +268,7 @@ export function Journal({ posts }: { posts: JournalCard[] }) {
   const cards: (JournalCard | null)[] = posts.length > 0 ? posts : [null, null, null];
   const fields = ["bg-sage", "bg-tangerine", "bg-aubergine"];
   return (
-    <section className="gutter py-16 md:py-24">
+    <section className="gutter section-y">
       <div className="mx-auto max-w-[90rem]">
         <SectionHeading
           title="Stories from the studio"
@@ -300,7 +300,7 @@ export function Journal({ posts }: { posts: JournalCard[] }) {
 /** 12. Newsletter frame (the form itself is a client component). */
 export function NewsletterSection({ children }: { children: ReactNode }) {
   return (
-    <section className="gutter bg-sand py-16 text-center md:py-24">
+    <section className="gutter section-y bg-sand text-center">
       <div data-reveal>
         <h2 className="font-display text-xl md:text-2xl">Letters from the studio</h2>
         <p className="mt-4 mb-10 text-ink-soft">Be first to see new collections and stories from the studio.</p>

@@ -36,10 +36,10 @@ export function SiteFooter({ explore, contact }: { explore: ExplorePages; contac
             {nav.map((group) => (
               <nav key={group.title} aria-label={group.title}>
                 <h2 className="label mb-4 text-marigold">{group.title}</h2>
-                <ul className="space-y-1">
+                <ul className="md:space-y-1">
                   {group.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="inline-block py-1.5 text-base text-ivory/85 hover:text-ivory hover:underline">
+                      <Link href={l.href} className="inline-block py-2.5 text-base text-ivory/85 md:py-1.5 hover:text-ivory hover:underline">
                         {l.label}
                       </Link>
                     </li>
@@ -58,7 +58,7 @@ export function SiteFooter({ explore, contact }: { explore: ExplorePages; contac
             <ul aria-label="Social" className="flex gap-6">
               {socialLinks.map((s) => (
                 <li key={s.label}>
-                  <a href={s.href} rel="noopener" target="_blank" className="label hover:text-ivory">
+                  <a href={s.href} rel="noopener" target="_blank" className="tap label hover:text-ivory">
                     {s.label}
                   </a>
                 </li>

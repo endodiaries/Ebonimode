@@ -76,7 +76,7 @@ export function SizeChips({ product }: { product: ProductCardData }) {
             <Link
               href={`/product/${product.slug}?size=${encodeURIComponent(s.size)}`}
               aria-label={`${product.name}, size ${s.size}`}
-              className="flex h-9 min-w-9 items-center justify-center border border-ink/25 px-2 text-sm transition-colors duration-[var(--dur-micro)] hover:border-ink hover:bg-ink hover:text-ivory"
+              className="flex h-9 min-w-9 items-center justify-center pointer-coarse:h-11 pointer-coarse:min-w-11 border border-ink/25 px-2 text-sm transition-colors duration-[var(--dur-micro)] hover:border-ink hover:bg-ink hover:text-ivory"
             >
               {s.size}
             </Link>

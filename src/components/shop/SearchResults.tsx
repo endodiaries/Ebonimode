@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CldImage } from "@/components/brand/CldImage";
 import { CloseIcon, SearchIcon } from "@/components/icons";
+import { Parallax } from "@/components/motion/Parallax";
 import { ProductCard } from "@/components/product/ProductCard";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import { colourFamilyToken, readableOn } from "@/lib/colour";
@@ -109,6 +110,15 @@ function writeRecent(list: string[]) {
   } catch {}
   window.dispatchEvent(new Event(RECENT_EVENT));
 }
+// The query is read from the address bar in the browser only (as ProductListing does), so the
+// page is rendered whole on the server instead of waiting for JavaScript, and nothing jumps.
+const subscribeUrl = (onChange: () => void) => {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+};
+const readUrlQuery = () => new URLSearchParams(window.location.search).get("q") ?? "";
+const serverQuery = () => "";
+
 function subscribeRecent(onChange: () => void) {
   window.addEventListener(RECENT_EVENT, onChange);
   return () => window.removeEventListener(RECENT_EVENT, onChange);
@@ -124,8 +134,10 @@ const chip = "inline-flex h-11 cursor-pointer items-center border border-ink/25 
 export function SearchResults({ products, collections }: { products: ProductCardData[]; collections: SearchCollection[] }) {
   const router = useRouter();
   const pathname = usePathname();
-  const initial = useSearchParams().get("q") ?? "";
-  const [q, setQ] = useState(initial);
+  const urlQuery = useSyncExternalStore(subscribeUrl, readUrlQuery, serverQuery);
+  // What has been typed here; until then, the query in the address bar.
+  const [typed, setQ] = useState<string | null>(null);
+  const q = typed ?? urlQuery;
   const [dept, setDept] = useState<Dept>("all");
   const [sort, setSort] = useState<Sort>("best");
   const input = useRef<HTMLInputElement>(null);
@@ -385,7 +397,9 @@ export function SearchResults({ products, collections }: { products: ProductCard
                   <Link href={d.href} className="group relative flex h-64 items-end overflow-hidden bg-ink text-ivory md:h-80">
                     {cloudinaryEnabled && (
                       <span className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.03] [&_img]:object-cover">
-                        <CldImage publicId={d.publicId} alt={d.alt} sizes="(min-width: 640px) 50vw, 100vw" />
+                        <Parallax>
+                          <CldImage publicId={d.publicId} alt={d.alt} sizes="(min-width: 640px) 50vw, 100vw" />
+                        </Parallax>
                       </span>
                     )}
                     <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgb(20_14_11/0.6),transparent_55%)]" />
@@ -407,7 +421,7 @@ export function SearchResults({ products, collections }: { products: ProductCard
                 <h2 id="new-h" className="font-display text-xl text-balance md:text-2xl">
                   New in
                 </h2>
-                <Link href="/shop" className="label underline underline-offset-4 hover:text-emerald">
+                <Link href="/shop" className="tap label underline underline-offset-4 hover:text-emerald">
                   Shop all
                 </Link>
               </div>
@@ -463,7 +477,7 @@ export function SearchResults({ products, collections }: { products: ProductCard
                     <h2 id="new-h" className="font-display text-xl md:text-2xl">
                       New in
                     </h2>
-                    <Link href="/shop" className="label underline underline-offset-4 hover:text-emerald">
+                    <Link href="/shop" className="tap label underline underline-offset-4 hover:text-emerald">
                       Shop all
                     </Link>
                   </div>

@@ -1,4 +1,5 @@
 import { CldImage } from "@/components/brand/CldImage";
+import { Parallax } from "@/components/motion/Parallax";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 
 /**
@@ -11,7 +12,9 @@ export function DepartmentBanner({ title, intro, publicId, alt, focus = "50% 35%
     <header className="photo-hero relative flex h-[clamp(22rem,52vh,34rem)] items-center justify-center overflow-hidden bg-ink text-ivory">
       {cloudinaryEnabled && (
         <span className="absolute inset-0 [&_img]:object-cover" style={{ "--focus": focus } as React.CSSProperties}>
-          <CldImage publicId={publicId} alt={alt} sizes="100vw" priority className="[object-position:var(--focus)]" />
+          <Parallax>
+            <CldImage publicId={publicId} alt={alt} sizes="100vw" priority className="[object-position:var(--focus)]" />
+          </Parallax>
         </span>
       )}
       <span className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.38),rgb(0_0_0/0.18)_45%,rgb(0_0_0/0.32))]" aria-hidden="true" />

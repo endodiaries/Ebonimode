@@ -169,11 +169,11 @@ export function ProductListing({ products, hide = [], collapsed = false }: { pro
             </label>
           </div>
           {filtersOpen && (
-            <div id="listing-filters" className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-ink/10 py-2">
+            <div id="listing-filters" className="relative flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-ink/10 py-2">
               {groups.map((g) => {
                 const count = selected(g.key).length;
                 return (
-                  <details key={g.key} name="filters" className="group relative">
+                  <details key={g.key} name="filters" className="group relative max-sm:static">
                     <summary className="label flex h-11 cursor-pointer list-none items-center gap-2 px-3 hover:bg-sand group-open:bg-sand">
                       {g.label}
                       {count > 0 && <span className="tabular-nums">({count})</span>}
@@ -181,7 +181,7 @@ export function ProductListing({ products, hide = [], collapsed = false }: { pro
                         +
                       </span>
                     </summary>
-                    <ul className="absolute top-full left-0 z-30 max-h-80 min-w-60 overflow-y-auto border border-ink/15 bg-ivory p-2">
+                    <ul className="absolute top-full left-0 z-30 max-h-80 min-w-60 overflow-y-auto border border-ink/15 bg-ivory p-2 max-sm:right-0 max-sm:min-w-0">
                       {g.options.map((o) => {
                         const n = products.filter((p) => matches(p, g.key) && valuesOf(p, g.key).includes(o.value)).length;
                         const on = selected(g.key).includes(o.value);
@@ -210,11 +210,11 @@ export function ProductListing({ products, hide = [], collapsed = false }: { pro
         </div>
       ) : (
         <div className="z-20 -mx-[var(--gutter)] md:sticky md:top-0 border-y border-ink/10 bg-ivory px-[var(--gutter)]">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
+          <div className="relative flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
             {groups.map((g) => {
               const count = selected(g.key).length;
               return (
-                <details key={g.key} name="filters" className="group relative">
+                <details key={g.key} name="filters" className="group relative max-sm:static">
                   <summary className="label flex h-11 cursor-pointer list-none items-center gap-2 px-3 hover:bg-sand group-open:bg-sand">
                     {g.label}
                     {count > 0 && <span className="tabular-nums">({count})</span>}
@@ -222,7 +222,7 @@ export function ProductListing({ products, hide = [], collapsed = false }: { pro
                       +
                     </span>
                   </summary>
-                  <ul className="absolute top-full left-0 z-30 max-h-80 min-w-60 overflow-y-auto border border-ink/15 bg-ivory p-2">
+                  <ul className="absolute top-full left-0 z-30 max-h-80 min-w-60 overflow-y-auto border border-ink/15 bg-ivory p-2 max-sm:right-0 max-sm:min-w-0">
                     {g.options.map((o) => {
                       const n = products.filter((p) => matches(p, g.key) && valuesOf(p, g.key).includes(o.value)).length;
                       const on = selected(g.key).includes(o.value);
@@ -274,7 +274,7 @@ export function ProductListing({ products, hide = [], collapsed = false }: { pro
             type="button"
             onClick={() => toggle(c.key, c.value)}
             aria-label={`Remove filter: ${c.label}`}
-            className="flex h-9 cursor-pointer items-center gap-2 border border-ink/30 px-3 text-sm font-semibold hover:border-ink"
+            className="flex h-9 cursor-pointer items-center gap-2 pointer-coarse:h-11 border border-ink/30 px-3 text-sm font-semibold hover:border-ink"
           >
             {c.label}
             <span aria-hidden="true">×</span>

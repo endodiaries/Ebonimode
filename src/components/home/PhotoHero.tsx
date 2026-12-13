@@ -79,7 +79,7 @@ export function PhotoHero({ slides }: { slides: HeroSlide[] }) {
         <div key={active.id} className="photo-hero-copy photo-hero-text max-w-xl">
           {active.context && <p className="font-display text-3xl leading-tight text-balance md:text-5xl">{active.context}</p>}
           {active.discoverHref && (
-            <Link href={active.discoverHref} className="mt-3 inline-block text-base underline decoration-1 underline-offset-[6px] hover:decoration-2">
+            <Link href={active.discoverHref} className="tap mt-3 inline-block text-base underline decoration-1 underline-offset-[6px] hover:decoration-2">
               {active.discoverLabel}
             </Link>
           )}

@@ -153,7 +153,7 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
         </div>
 
         {/* Centre: the handwritten wordmark from the logo */}
-        <Link href="/" aria-label="Ebonímode home" className="block transition-opacity duration-[var(--dur-ui)] hover:opacity-70">
+        <Link href="/" aria-label="Ebonímode home" className="tap block transition-opacity duration-[var(--dur-ui)] hover:opacity-70">
           {/* The brand-system wordmark (vector), drawn with a heavier line as the owner asked. */}
           <Image src={wordmark} alt="" priority unoptimized className="wordmark-ink h-8 w-auto sm:h-10 lg:h-11" />
           {/* Over the photo hero: the same wordmark in the brand system's reversed ivory. */}

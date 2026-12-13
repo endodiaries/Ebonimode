@@ -152,6 +152,29 @@ body {
   .text-link:hover {
     color: var(--color-emerald);
   }
+  /* On touch screens, small text links and buttons get an invisible 44px-tall tap area
+     (WCAG 2.5.8) without changing how they look. Add .tap to any other small link. */
+  @media (pointer: coarse) {
+    .text-link,
+    .tap {
+      position: relative;
+    }
+    .text-link::after,
+    .tap::after {
+      content: "";
+      position: absolute;
+      inset: -12px -6px;
+    }
+  }
+
+  /* One vertical rhythm for page sections: 64px on phones up to 112px on wide screens.
+     Product rows sit a step tighter so a banner and its row read as one block. */
+  .section-y {
+    padding-block: clamp(4rem, 2.75rem + 4vw, 7rem);
+  }
+  .section-y-tight {
+    padding-block: clamp(3rem, 2.25rem + 2.5vw, 4.5rem);
+  }
 
   /* Functional buttons (forms, Add to Bag). Square, flat, no shadow.
      Marketing calls to action on the homepage live only in the hero. */

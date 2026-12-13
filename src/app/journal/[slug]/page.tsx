@@ -49,7 +49,7 @@ export default async function JournalPostPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <header className="gutter pt-12 pb-10 text-center md:pt-20">
         <nav aria-label="Breadcrumb" className="label text-ink-soft">
-          <Link href="/journal" className="hover:text-ink">
+          <Link href="/journal" className="tap hover:text-ink">
             Journal
           </Link>
         </nav>

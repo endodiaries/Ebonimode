@@ -44,7 +44,7 @@ export function ProductRail({
   };
 
   return (
-    <section className="py-12 md:py-16" aria-label={title}>
+    <section className="section-y-tight" aria-label={title}>
       <div className="gutter mb-6 flex items-end justify-between gap-6 md:mb-8">
         <h2 className="font-display text-xl md:text-2xl">{title}</h2>
         <div className="flex items-center gap-6">
