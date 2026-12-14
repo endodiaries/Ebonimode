@@ -138,10 +138,10 @@ body {
     letter-spacing: 0.02em;
     line-height: 1.3;
   }
-  /* neimil's top links are 10px; kept at 12px here so they stay readable. */
+  /* The header's top links, exactly as neimil.com sets them: 10px capitals spaced 1.4px (owner, 14 Dec 2026). */
   .label-caps {
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: 0.625rem;
     font-weight: 400;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -1421,6 +1421,28 @@ body:has(.photo-hero) .site-header[data-top] .wordmark-ink {
 body:has(.photo-hero) .site-header[data-top] .wordmark-ivory {
   display: block;
 }
+/* Over a photo the ivory header must read on pale walls and skies too (owner, 14 Dec 2026):
+   a soft dark shade fades down behind it, and letters and icons carry a faint shadow. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--header-h) + 4rem);
+  background: linear-gradient(to bottom, rgb(20 14 11 / 0.55), rgb(20 14 11 / 0.25) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity var(--dur-ui) ease;
+}
+body:has(.photo-hero) .site-header[data-top]::before {
+  opacity: 1;
+}
+body:has(.photo-hero) .site-header[data-top] :is(a, button, select) {
+  text-shadow: 0 1px 6px rgb(20 14 11 / 0.45);
+}
+body:has(.photo-hero) .site-header[data-top] :is(svg, .wordmark-ivory) {
+  filter: drop-shadow(0 1px 4px rgb(20 14 11 / 0.4));
+}
 .site-header {
   transition:
     transform var(--dur-section) var(--ease-entrance),
@@ -1550,13 +1572,6 @@ p.photo-hero-text {
 /* Top-row links: a fine underline grows under the open (or hovered) item; the arrow turns. */
 .nav-link {
   position: relative;
-  letter-spacing: 0.1em;
-}
-/* Laptops (1280–1439px): slightly tighter so the row keeps clear of the centred wordmark. */
-@media (max-width: 1439px) {
-  .nav-link {
-    letter-spacing: 0.06em;
-  }
 }
 .nav-link::after {
   content: "";

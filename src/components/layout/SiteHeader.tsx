@@ -177,7 +177,7 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
             <MenuIcon />
           </button>
           <nav aria-label="Main" className="hidden xl:block">
-            <ul className="flex gap-3 min-[1440px]:gap-5 2xl:gap-7">
+            <ul className="flex gap-6 2xl:gap-8">
               {NAV.map((l) => (
                 <li key={l.label} onMouseEnter={() => !searchOpen && setOpenMenu(l.panel ?? null)}>
                   <Link
@@ -207,9 +207,9 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
         {/* Centre: the handwritten wordmark from the logo */}
         <Link href="/" aria-label="Ebonímode home" className="tap block transition-opacity duration-[var(--dur-ui)] hover:opacity-70">
           {/* The brand-system wordmark (vector), drawn with a heavier line as the owner asked. */}
-          <Image src={wordmark} alt="" priority unoptimized className="wordmark-ink h-8 w-auto sm:h-10 lg:h-11 xl:h-10 min-[1440px]:h-11" />
+          <Image src={wordmark} alt="" priority unoptimized className="wordmark-ink h-8 w-auto sm:h-10 lg:h-11" />
           {/* Over the photo hero: the same wordmark in the brand system's reversed ivory. */}
-          <Image src={wordmarkReversed} alt="" unoptimized className="wordmark-ivory h-8 w-auto sm:h-10 lg:h-11 xl:h-10 min-[1440px]:h-11" />
+          <Image src={wordmarkReversed} alt="" unoptimized loading="eager" className="wordmark-ivory h-8 w-auto sm:h-10 lg:h-11" />
         </Link>
 
         {/* Right, as on neimil.com: the currency first, then search, account and bag. */}
