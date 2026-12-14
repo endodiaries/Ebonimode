@@ -14,7 +14,6 @@ export function ListingShell({
   products,
   hide,
   banner,
-  collapsedFilters = false,
 }: {
   crumbs: Crumb[];
   title: string;
@@ -22,8 +21,6 @@ export function ListingShell({
   products: ProductCardData[];
   hide?: Parameters<typeof ProductListing>[0]["hide"];
   banner?: ReactNode;
-  /** Filters behind one "Filters" button, as on the Women and Men pages. */
-  collapsedFilters?: boolean;
 }) {
   const trail = [{ label: "Home", href: "/" }, ...crumbs];
   const jsonLd = {
@@ -68,7 +65,7 @@ export function ListingShell({
           )}
           {banner && <div className="h-6" />}
           {/* Rendered in full on the server: the grid and its photos are in the first HTML. */}
-          <ProductListing products={products} hide={hide} collapsed={collapsedFilters} />
+          <ProductListing products={products} hide={hide} />
         </div>
       </div>
     </>

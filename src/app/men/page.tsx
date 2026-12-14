@@ -18,7 +18,6 @@ export default async function MenPage() {
       intro="Linen shirts and sets, hand-dyed Adire and handwoven Asooke."
       products={products}
       hide={["department"]}
-      collapsedFilters
       banner={<DepartmentBanner title="Men" intro="Linen shirts and sets, hand-dyed Adire and handwoven Asooke." publicId="site/hero/wide-IMG_9837" alt="A man in Ebonímode menswear by a wooden lattice" />}
     />
   );

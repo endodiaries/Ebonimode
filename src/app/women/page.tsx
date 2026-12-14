@@ -18,7 +18,6 @@ export default async function WomenPage() {
       intro="Dresses, boubous and pant sets in hand-dyed Adire, silk and Asooke."
       products={products}
       hide={["department"]}
-      collapsedFilters
       banner={<DepartmentBanner title="Women" intro="Dresses, boubous and pant sets in hand-dyed Adire, silk and Asooke." publicId="site/hero/wide-IMG_9808" alt="A woman in a hand-dyed Ebonímode piece against a brick wall" />}
     />
   );
