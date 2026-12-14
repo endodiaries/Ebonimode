@@ -1,51 +1,96 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { CldImage } from "@/components/brand/CldImage";
 
 type Photo = { publicId: string; alt: string };
 const isCutout = (id: string) => id.startsWith("site/product-cutouts/");
 
 /**
- * Product photos, after neimil.com (owner, 14 Dec 2026): larger screens show every photo
- * (5:7), two side by side, 8px apart; phones swipe through them one at a time, edge to edge,
- * with a thin progress line beneath. Click or tap a photo to zoom.
+ * Product photos, after neimil.com (owner, 14 Dec 2026). Larger screens: the photos stay in
+ * place while the details beside them scroll (owner's request); two 5:7 photos show side by
+ * side, sized to fit the screen, and the arrows (or a sideways swipe) bring the next ones.
+ * Phones: one photo at a time, edge to edge. A thin line beneath shows where you are.
+ * Click or tap a photo to zoom.
  */
 export function Gallery({ images }: { images: Photo[] }) {
-  const [shown, setShown] = useState(0);
+  const [view, setView] = useState({ first: 0, perView: 1 });
   const rail = useRef<HTMLUListElement>(null);
-  if (images.length === 0) return <div className="aspect-[4/5] bg-sand" />;
-  const single = images.length === 1;
+  const count = images.length;
 
-  // Phones: work out which photo is in view from the scroll position.
-  const onScroll = () => {
-    const first = rail.current?.firstElementChild as HTMLElement | null;
-    if (!rail.current || !first) return;
-    setShown(Math.min(images.length - 1, Math.round(rail.current.scrollLeft / first.offsetWidth)));
+  // Which photos are in view, from the scroll position.
+  const measure = () => {
+    const el = rail.current;
+    const first = el?.firstElementChild as HTMLElement | null;
+    if (!el || !first) return;
+    const step = first.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0");
+    const perView = Math.max(1, Math.min(count, Math.round((el.clientWidth + 1) / step)));
+    const at = Math.max(0, Math.min(count - perView, Math.round(el.scrollLeft / step)));
+    setView((v) => (v.first === at && v.perView === perView ? v : { first: at, perView }));
   };
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count]);
+
+  if (count === 0) return <div className="aspect-[4/5] bg-sand" />;
+  const single = count === 1;
+  const go = (dir: 1 | -1) => {
+    const el = rail.current;
+    const first = el?.firstElementChild as HTMLElement | null;
+    if (!el || !first) return;
+    const step = first.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0");
+    el.scrollBy({ left: dir * step * view.perView, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const atStart = view.first <= 0;
+  const atEnd = view.first + view.perView >= images.length;
+  const arrow = "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-ink transition-opacity hover:bg-white disabled:pointer-events-none disabled:opacity-0 md:grid";
 
   return (
-    <div>
-      <ul
-        ref={rail}
-        onScroll={onScroll}
-        aria-label="Photos"
-        className={`-mx-[var(--gutter)] flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] md:mx-0 md:grid md:snap-none md:gap-2 md:overflow-visible [&::-webkit-scrollbar]:hidden ${
-          single ? "md:grid-cols-1" : "md:grid-cols-2"
-        }`}
-      >
-        {images.map((img, i) => (
-          <li key={img.publicId} className={`shrink-0 snap-start ${single ? "w-full md:mx-auto md:max-w-[40rem]" : "w-full md:w-auto"}`}>
-            <ZoomPhoto photo={img} priority={i === 0} label={`Photo ${i + 1} of ${images.length}`} />
-          </li>
-        ))}
-      </ul>
+    <div className="md:sticky md:top-[calc(var(--header-h)+1rem)] md:self-start">
+      <div className="relative">
+        <ul
+          ref={rail}
+          onScroll={measure}
+          aria-label="Photos"
+          className="-mx-[var(--gutter)] flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] md:mx-0 md:gap-2 [&::-webkit-scrollbar]:hidden"
+        >
+          {images.map((img, i) => (
+            <li
+              key={img.publicId}
+              className={`w-full shrink-0 snap-start ${
+                single
+                  ? "md:mx-auto md:w-[min(100%,calc((100dvh-var(--header-h)-4rem)*5/7))]"
+                  : "md:w-[min(calc(50%-0.25rem),calc((100dvh-var(--header-h)-4rem)*5/7))]"
+              }`}
+            >
+              <ZoomPhoto photo={img} priority={i === 0} label={`Photo ${i + 1} of ${images.length}`} />
+            </li>
+          ))}
+        </ul>
+        {!single && (
+          <>
+            <button type="button" className={`${arrow} left-3`} onClick={() => go(-1)} disabled={atStart} aria-label="Previous photos">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="m15 6-6 6 6 6" />
+              </svg>
+            </button>
+            <button type="button" className={`${arrow} right-3`} onClick={() => go(1)} disabled={atEnd} aria-label="Next photos">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </button>
+          </>
+        )}
+      </div>
 
-      {!single && (
-        <div className="-mx-[var(--gutter)] h-[3px] bg-ink/10 md:hidden" aria-hidden="true">
+      {!single && images.length > view.perView && (
+        <div className="-mx-[var(--gutter)] mt-0 h-[3px] bg-ink/10 md:mx-0 md:mt-3" aria-hidden="true">
           <div
             className="h-full bg-ink transition-transform duration-[var(--dur-ui)] ease-entrance"
-            style={{ width: `${100 / images.length}%`, transform: `translateX(${shown * 100}%)` }}
+            style={{ width: `${(100 * view.perView) / images.length}%`, transform: `translateX(${(view.first / view.perView) * 100}%)` }}
           />
         </div>
       )}
