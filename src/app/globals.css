@@ -1519,3 +1519,76 @@ p.photo-hero-text {
 @media (prefers-reduced-motion: reduce) {
   .look-fade { animation: none; }
 }
+
+/* ──────────────────────────────────────────────────────────────
+   NAVIGATION, after neimil.com (owner, 13 Dec 2026)
+   ────────────────────────────────────────────────────────────── */
+/* Top-row links: a fine underline grows under the open (or hovered) item; the arrow turns. */
+.nav-link {
+  position: relative;
+  letter-spacing: 0.1em;
+}
+/* Laptops (1280–1439px): slightly tighter so the row keeps clear of the centred wordmark. */
+@media (max-width: 1439px) {
+  .nav-link {
+    letter-spacing: 0.06em;
+  }
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.55rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-ui) var(--ease-entrance);
+}
+.nav-link:hover::after,
+.nav-link[aria-expanded="true"]::after {
+  transform: scaleX(1);
+}
+.nav-chevron {
+  transition: transform var(--dur-ui) var(--ease-entrance);
+}
+.nav-link[aria-expanded="true"] .nav-chevron {
+  transform: rotate(180deg);
+}
+/* Over the photo hero the header keeps a fine light hairline, as on neimil.com. */
+body:has(.photo-hero) .site-header[data-top] {
+  border-color: rgb(255 255 255 / 0.28);
+}
+body:has(.photo-hero) .site-header[data-top] :is(a, button, select):hover {
+  opacity: 1;
+}
+
+/* The bag's count: a small bubble on the icon, only when there is something in it. */
+.bag-count {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+}
+body:has(.photo-hero) .site-header[data-top] .bag-count {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+
+/* Panel photo cards: tall and rounded, sized to the panel. */
+.panel-card {
+  aspect-ratio: 4 / 5;
+  max-height: min(30rem, 62vh);
+}

@@ -10,7 +10,9 @@ import { colourFamilyToken } from "@/lib/colour";
 import type { ExplorePages, MenuData } from "@/lib/data/home";
 import { openBag, useBagCount } from "@/lib/bag";
 import type { SiteContact } from "@/lib/contact";
-import { primaryNav } from "@/lib/site";
+import { CldImage } from "@/components/brand/CldImage";
+import { cloudinaryEnabled } from "@/lib/cloudinary";
+import { HOME_MEDIA } from "@/lib/home-media";
 import { CurrencySwitcher } from "./CurrencySwitcher";
 
 const DRAWER_SHOP = [
@@ -38,6 +40,19 @@ const DRAWER_HELP = [
   { label: "FAQs", href: "/faqs" },
   { label: "Privacy policy", href: "/privacy" },
   { label: "Terms of sale", href: "/terms" },
+];
+
+/**
+ * The top row, after neimil.com: plain links, and a small arrow beside those that open a panel.
+ * "Explore" carries the brand's own pages (about, impact, contact), as neimil's Explore does.
+ */
+type PanelKey = "women" | "men" | "collections" | "explore";
+const NAV: { label: string; href: string; panel?: PanelKey }[] = [
+  { label: "New in", href: "/shop?sort=new" },
+  { label: "Women", href: "/women", panel: "women" },
+  { label: "Men", href: "/men", panel: "men" },
+  { label: "Collections", href: "/collections", panel: "collections" },
+  { label: "Explore", href: "/about", panel: "explore" },
 ];
 
 /** Base icon button. Display is set per use so `hidden md:flex` isn't overridden. */
@@ -121,7 +136,7 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
         <div className="flex items-center">
           <button
             type="button"
-            className={`${iconBtn} -ml-2.5 flex xl:mr-6`}
+            className={`${iconBtn} -ml-2.5 flex xl:hidden`}
             aria-label="Open menu"
             aria-haspopup="dialog"
             aria-expanded={menuOpen}
@@ -132,19 +147,24 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
           >
             <MenuIcon />
           </button>
-          <nav aria-label="Departments" className="hidden xl:block">
-            <ul className="flex gap-8">
-              {primaryNav.map((l) => (
-                <li key={l.href} onMouseEnter={() => setOpenMenu(l.label)}>
+          <nav aria-label="Main" className="hidden xl:block">
+            <ul className="flex gap-3 min-[1440px]:gap-5 2xl:gap-7">
+              {NAV.map((l) => (
+                <li key={l.label} onMouseEnter={() => setOpenMenu(l.panel ?? null)}>
                   <Link
                     href={l.href}
-                    className="label-caps inline-flex h-11 items-center hover:text-emerald aria-expanded:text-emerald"
-                    aria-haspopup="true"
-                    aria-expanded={openMenu === l.label}
-                    onFocus={() => setOpenMenu(l.label)}
+                    className="nav-link label-caps inline-flex h-11 items-center gap-1.5 whitespace-nowrap"
+                    aria-haspopup={l.panel ? "true" : undefined}
+                    aria-expanded={l.panel ? openMenu === l.panel : undefined}
+                    onFocus={() => setOpenMenu(l.panel ?? null)}
                     onClick={() => setOpenMenu(null)}
                   >
                     {l.label}
+                    {l.panel && (
+                      <svg viewBox="0 0 12 12" className="nav-chevron h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                        <path d="m2.5 4.5 3.5 3.5 3.5-3.5" />
+                      </svg>
+                    )}
                   </Link>
                 </li>
               ))}
@@ -155,25 +175,25 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
         {/* Centre: the handwritten wordmark from the logo */}
         <Link href="/" aria-label="Ebonímode home" className="tap block transition-opacity duration-[var(--dur-ui)] hover:opacity-70">
           {/* The brand-system wordmark (vector), drawn with a heavier line as the owner asked. */}
-          <Image src={wordmark} alt="" priority unoptimized className="wordmark-ink h-8 w-auto sm:h-10 lg:h-11" />
+          <Image src={wordmark} alt="" priority unoptimized className="wordmark-ink h-8 w-auto sm:h-10 lg:h-11 xl:h-10 min-[1440px]:h-11" />
           {/* Over the photo hero: the same wordmark in the brand system's reversed ivory. */}
-          <Image src={wordmarkReversed} alt="" unoptimized className="wordmark-ivory h-8 w-auto sm:h-10 lg:h-11" />
+          <Image src={wordmarkReversed} alt="" unoptimized className="wordmark-ivory h-8 w-auto sm:h-10 lg:h-11 xl:h-10 min-[1440px]:h-11" />
         </Link>
 
-        {/* Right: utilities */}
-        <div className="flex items-center justify-end gap-0.5 sm:gap-2">
+        {/* Right, as on neimil.com: the currency first, then search, account and bag. */}
+        <div className="flex items-center justify-end gap-0.5 sm:gap-1.5">
+          <div className="mr-2 hidden lg:block">
+            <CurrencySwitcher id="currency-header" />
+          </div>
           <Link href="/search" className={`${iconBtn} hidden sm:flex`} aria-label="Search">
             <SearchIcon />
           </Link>
           <Link href="/account" className={`${iconBtn} hidden md:flex`} aria-label="Account">
             <AccountIcon />
           </Link>
-          <Link href="/wishlist" className={`${iconBtn} hidden md:flex`} aria-label="Wishlist">
-            <HeartIcon />
-          </Link>
           <Link
             href="/cart"
-            className={`${iconBtn} -mr-2.5 flex sm:mr-0`}
+            className={`${iconBtn} relative -mr-2.5 flex`}
             aria-label={`Bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`}
             onClick={(e) => {
               // Opens the bag drawer; a new-tab click or no drawer (bag page) follows the link.
@@ -182,20 +202,19 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
             }}
           >
             <BagIcon />
-            <span className="label-caps tabular-nums" aria-hidden="true">
-              {bagCount}
-            </span>
+            {bagCount > 0 && (
+              <span className="bag-count tabular-nums" aria-hidden="true">
+                {bagCount}
+              </span>
+            )}
           </Link>
-          <div className="hidden lg:block">
-            <CurrencySwitcher id="currency-header" />
-          </div>
         </div>
       </div>
 
       {/* Desktop mega-menu: one panel per department, shown on hover or keyboard focus */}
       {armed &&
-        primaryNav.map((l) => (
-          <MegaPanel key={l.label} label={l.label} href={l.href} menu={menu} open={openMenu === l.label} onNavigate={() => setOpenMenu(null)} />
+        (["women", "men", "collections", "explore"] as PanelKey[]).map((k) => (
+          <MegaPanel key={k} panel={k} menu={menu} world={world} open={openMenu === k} onNavigate={() => setOpenMenu(null)} />
         ))}
 
       {/* Menu drawer for every screen size (native dialog: focus trap and Esc for free) */}
@@ -302,24 +321,65 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
   );
 }
 
+/** A photo card in a panel: rounded, with "Collection" and the name in the italic accent. */
+function PanelCard({ href, publicId, alt, kicker, name, suffix }: { href: string; publicId?: string; alt: string; kicker: string; name: string; suffix?: string }) {
+  return (
+    <Link href={href} className="panel-card group relative block overflow-hidden rounded-[var(--radius-card)] bg-sand">
+      {publicId && cloudinaryEnabled && (
+        <CldImage publicId={publicId} alt={alt} sizes="22rem" crop={{ ratio: 4 / 5, gravity: "auto" }} className="object-cover transition-transform duration-700 ease-entrance group-hover:scale-[1.03]" />
+      )}
+      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/75 via-night/25 to-transparent px-5 pt-16 pb-5 text-ivory">
+        <span className="label block opacity-90">{kicker}</span>
+        <span className="mt-1 block text-2xl leading-tight">
+          <span className="font-accent text-[1.15em]">{name}</span>
+          {suffix && <span className="font-display ml-2 text-[0.8em]">{suffix}</span>}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * One drop-down panel, after neimil.com: link columns on the left, two large photo cards of
+ * the collections (or the department) on the right.
+ */
 function MegaPanel({
-  label,
-  href,
+  panel,
   menu,
+  world,
   open,
   onNavigate,
 }: {
-  label: string;
-  href: string;
+  panel: PanelKey;
   menu: MenuData;
+  world: { label: string; href: string; note: string }[];
   open: boolean;
   onNavigate: () => void;
 }) {
-  const dept = label === "Women" ? "women" : label === "Men" ? "men" : null;
+  const dept = panel === "women" || panel === "men" ? panel : null;
   const categories = dept ? menu.categories.filter((c) => c.department === dept || c.department === null) : [];
   const families = dept ? (menu.colours.find((c) => c.department === dept)?.families ?? []) : [];
-  const featured = menu.collections[dept === "men" ? 1 : 0] ?? menu.collections[0];
-  const item = "block py-1.5 hover:text-emerald hover:underline";
+  const head = "label-caps mb-5 text-ink";
+  const item = "block py-1.5 text-[0.9375rem] tracking-[0.04em] uppercase hover:text-emerald";
+  const photo = (slug: string) => HOME_MEDIA.mosaics[slug]?.[0];
+  const collectionCards = menu.collections.slice(0, 2).map((c) => ({
+    href: `/collections/${c.slug}`,
+    publicId: photo(c.slug)?.publicId,
+    alt: photo(c.slug)?.alt ?? "",
+    kicker: "Collection",
+    name: c.name,
+    suffix: "Collection",
+  }));
+  const [women, men] = HOME_MEDIA.pair;
+  const cards =
+    panel === "men"
+      ? [{ href: "/men", publicId: men.publicId, alt: men.alt, kicker: "Menswear", name: "Shop", suffix: "men" }, ...collectionCards.slice(0, 1)]
+      : panel === "explore"
+        ? [
+            { href: "/about", publicId: women.publicId, alt: women.alt, kicker: "Our story", name: "About", suffix: "Ebonímode" },
+            ...collectionCards.slice(1, 2),
+          ]
+        : collectionCards;
 
   return (
     <div
@@ -330,72 +390,103 @@ function MegaPanel({
         if ((e.target as HTMLElement).closest("a")) onNavigate();
       }}
     >
-      <div className="gutter mx-auto grid max-w-[90rem] grid-cols-[1fr_1fr_minmax(0,20rem)] gap-12 py-10">
-        {dept ? (
-          <>
-            <div>
-              <p className="label mb-4 text-ink-soft">Shop {label.toLowerCase()}</p>
+      <div className="gutter mx-auto grid max-w-[96rem] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-10 py-8">
+        <div className="grid grid-cols-2 gap-10 pt-2">
+          {dept && (
+            <>
+              <div>
+                <p className={head}>Ready to wear</p>
+                <ul>
+                  <li>
+                    <Link href={`/${dept}`} className={item}>
+                      All {dept}
+                    </Link>
+                  </li>
+                  {categories.map((c) => (
+                    <li key={c.slug}>
+                      <Link href={`/category/${c.slug}`} className={item}>
+                        {c.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className={head}>Shop by colour</p>
+                <ul>
+                  {families.map((f) => (
+                    <li key={f}>
+                      <Link href={`/shop?department=${dept}&colour=${f}`} className={`${item} flex items-center gap-3`}>
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-ink/15"
+                          style={{ backgroundColor: colourFamilyToken[f] ?? "transparent" }}
+                          aria-hidden="true"
+                        />
+                        {f}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
+          {panel === "collections" && (
+            <div className="col-span-2">
               <ul>
-                <li>
-                  <Link href={href} className={item}>
-                    All {label.toLowerCase()}
-                  </Link>
-                </li>
-                {categories.map((c) => (
+                {menu.collections.map((c) => (
                   <li key={c.slug}>
-                    <Link href={`/category/${c.slug}`} className={item}>
+                    <Link href={`/collections/${c.slug}`} className="block py-2 text-xl tracking-[0.04em] uppercase hover:text-emerald">
                       {c.name}
                     </Link>
                   </li>
                 ))}
-              </ul>
-            </div>
-            <div>
-              <p className="label mb-4 text-ink-soft">Shop by colour</p>
-              <ul className="grid grid-cols-2 gap-x-6">
-                {families.map((f) => (
-                  <li key={f}>
-                    <Link href={`/shop?department=${dept}&colour=${f}`} className={`${item} flex items-center gap-3 capitalize`}>
-                      <span
-                        className="h-4 w-4 border border-ink/20"
-                        style={{ backgroundColor: colourFamilyToken[f] ?? "transparent" }}
-                        aria-hidden="true"
-                      />
-                      {f}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </>
-        ) : (
-          <div className="col-span-2">
-            <p className="label mb-4 text-ink-soft">Colour stories</p>
-            <ul className="grid grid-cols-2 gap-x-12">
-              {menu.collections.map((c) => (
-                <li key={c.slug}>
-                  <Link href={`/collections/${c.slug}`} className={`${item} flex items-center gap-3 font-display text-2xl`}>
-                    <span className="h-5 w-5 border border-ink/20" style={{ backgroundColor: c.themeHex }} aria-hidden="true" />
-                    {c.name}
+                <li className="mt-4">
+                  <Link href="/collections" className="text-link label">
+                    All collections
                   </Link>
                 </li>
-              ))}
-              <li>
-                <Link href={href} className={`${item} mt-3`}>
-                  All collections
-                </Link>
-              </li>
-            </ul>
-          </div>
-        )}
-        {featured && (
-          /* Featured colour story. A colour field until its banner photo is uploaded. */
-          <Link href={`/collections/${featured.slug}`} className="group block">
-            <span className="block aspect-[4/3]" style={{ backgroundColor: featured.themeHex }} aria-hidden="true" />
-            <span className="label mt-3 block text-ink-soft">Featured story</span>
-            <span className="mt-1 block font-display text-2xl group-hover:underline">{featured.name}</span>
-          </Link>
-        )}
+              </ul>
+            </div>
+          )}
+          {panel === "explore" && (
+            <>
+              <div>
+                <p className={head}>Our world</p>
+                <ul>
+                  {world.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className={item}>
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className={head}>Help</p>
+                <ul>
+                  {DRAWER_HELP.slice(0, 3).map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className={item}>
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link href="/wishlist" className={item}>
+                      Wishlist
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          {cards.map((c) => (
+            <PanelCard key={c.href} {...c} />
+          ))}
+        </div>
       </div>
     </div>
   );
