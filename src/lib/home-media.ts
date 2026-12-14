@@ -32,4 +32,13 @@ export const HOME_MEDIA = {
     { publicId: "IMG_9852", alt: "Man in the NUR Linen Shirt and Josh Asooke Pants", title: "Men", href: "/men", linkLabel: "Shop men" },
   ],
   statement: { publicId: "site/hero/wide-IMG_9808", alt: "" },
+  /**
+   * Menswear feature (owner, 14 Dec 2026, replacing the cut-out turntable): location photos of
+   * real pieces, none used elsewhere on the homepage. The first is the tall portrait.
+   */
+  menswear: [
+    { publicId: "IMG_9865", alt: "Man on a colonnaded balcony in the peach Dele Linen Set with red woven stripes", name: "Dele Linen Set", href: "/product/dele-linen-set" },
+    { publicId: "IMG_9862", alt: "Man in the navy hand-dyed Mani Linen Pant Set before old wooden doors", name: "Mani Linen Pant Set", href: "/product/mani-linen-pant-set" },
+    { publicId: "IMG_9869", alt: "Man in the brown Zuri Linen Set on a balcony", name: "Zuri Linen Set", href: "/product/zuri-linen-set" },
+  ],
 } as const;

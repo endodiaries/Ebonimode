@@ -362,6 +362,56 @@ export function CollectionMosaic({
   );
 }
 
+/** A location photo of one piece, its name at the foot, linking to that piece. */
+function MenswearPhoto({ photo, sizes, className }: { photo: (typeof HOME_MEDIA.menswear)[number]; sizes: string; className: string }) {
+  return (
+    <Link href={photo.href} className={`group relative block overflow-hidden rounded-card bg-sand ${className}`} data-reveal>
+      {cloudinaryEnabled && (
+        <span className="absolute inset-0 transition-transform duration-[900ms] ease-entrance group-hover:scale-[1.03]">
+          <CldImage publicId={photo.publicId} alt={photo.alt} sizes={sizes} className="object-cover object-top" />
+        </span>
+      )}
+      <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night/55 to-transparent" aria-hidden="true" />
+      <span className="absolute bottom-4 left-4 text-xs tracking-[0.04em] text-ivory uppercase md:bottom-5 md:left-5">{photo.name}</span>
+    </Link>
+  );
+}
+
+/**
+ * Menswear (owner, 14 Dec 2026, after neimil.com; replaces the cut-out turntable): a tall
+ * location portrait on the left; on the right a dark title tile above two more photos. Phones
+ * read title, portrait, then the two photos side by side.
+ */
+export function MenswearFeature({ count, note }: { count: number; note: string }) {
+  const [main, ...rest] = HOME_MEDIA.menswear;
+  return (
+    <section aria-labelledby="menswear-h" className="gutter pt-[clamp(4rem,2.75rem+4vw,7rem)]">
+      <div className="grid gap-3 md:grid-cols-[5fr_7fr]">
+        <MenswearPhoto photo={main} sizes="(min-width: 768px) 42vw, 100vw" className="order-2 aspect-[4/5] md:order-1 md:aspect-auto md:min-h-full" />
+        <div className="contents md:order-2 md:grid md:content-start md:gap-3">
+          <div className="order-1 flex min-h-[18rem] flex-col justify-end rounded-card bg-night p-8 text-ivory md:min-h-[20rem] md:p-12" data-reveal>
+            <p className="label text-ivory/75 tabular-nums">
+              {count} {count === 1 ? "piece" : "pieces"}
+            </p>
+            <h2 id="menswear-h" className="mt-3 font-display text-4xl text-balance md:text-5xl">
+              Menswear
+            </h2>
+            <p className="mt-4 max-w-sm text-pretty text-ivory/85">{note}</p>
+            <Link href="/men" className="text-link label mt-8 self-start hover:text-ivory hover:opacity-80">
+              Shop men
+            </Link>
+          </div>
+          <div className="order-3 grid grid-cols-2 gap-3">
+            {rest.map((p) => (
+              <MenswearPhoto key={p.publicId} photo={p} sizes="(min-width: 768px) 29vw, 50vw" className="aspect-[3/4]" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Two photographs edge to edge, half the width each (after neimil.com): Women and Men. */
 export function PhotoPair() {
   return (

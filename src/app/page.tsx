@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 import { CampaignFilm } from "@/components/home/CampaignFilm";
 import { HeroSlideshow } from "@/components/home/HeroSlideshow";
 import { PhotoHero } from "@/components/home/PhotoHero";
-import { MenswearShowcase } from "@/components/home/MenswearShowcase";
 import { NewsletterForm } from "@/components/home/NewsletterForm";
 import { ProductRail } from "@/components/home/ProductRail";
 import {
   CampaignBanner,
   CollectionMosaic,
+  MenswearFeature,
   CollectionName,
   Journal,
   NewsletterSection,
@@ -254,16 +254,8 @@ export default async function HomePage() {
 
       {men.length > 0 && (
         <div>
-          <MenswearShowcase
-            figures={onePerStyle(men).filter(isCutout).slice(0, 7).map(figure)}
-            title="Menswear"
-            kicker={pieces(men.length)}
-            note="Linen, Adire and Asọ́ọ̀kẹ, cut for the modern man."
-            href="/men"
-            linkLabel="Shop men"
-            field={HOME_MEDIA.departments.men.field}
-          />
-          <Rail title="Menswear" href="/men" linkLabel="View all" cards={railCards(men)} />
+          <MenswearFeature count={men.length} note="Linen, Adire and Asọ́ọ̀kẹ, cut for the modern man." />
+          <Rail title="Shop menswear" href="/men" linkLabel="View all" cards={railCards(men)} />
         </div>
       )}
 
