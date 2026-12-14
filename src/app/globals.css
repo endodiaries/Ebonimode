@@ -1592,3 +1592,14 @@ body:has(.photo-hero) .site-header[data-top] .bag-count {
   aspect-ratio: 4 / 5;
   max-height: min(30rem, 62vh);
 }
+
+/* Search band under the header (after balmoralrunning.com, owner 14 Dec 2026): the page dims behind it. */
+.search-scrim {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-ui) var(--ease-entrance);
+}
+.search-scrim[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -13,7 +14,11 @@ import type { SiteContact } from "@/lib/contact";
 import { CldImage } from "@/components/brand/CldImage";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import { HOME_MEDIA } from "@/lib/home-media";
+import { SEARCH_OPEN } from "@/lib/search";
 import { CurrencySwitcher } from "./CurrencySwitcher";
+
+/** The search band (after balmoralrunning.com) loads the first time it is opened. */
+const SearchPanel = dynamic(() => import("./SearchPanel").then((m) => m.SearchPanel), { ssr: false });
 
 const DRAWER_SHOP = [
   { label: "Women", href: "/women" },
@@ -77,8 +82,29 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
   // in the header, or the menu button), so the page has less to load and wake up.
   const [armed, setArmed] = useState(false);
   const [drawerReady, setDrawerReady] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchReady, setSearchReady] = useState(false);
   const lastY = useRef(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const searchBtn = useRef<HTMLButtonElement>(null);
+
+  const showSearch = () => {
+    setSearchReady(true);
+    setOpenMenu(null);
+    setMenuOpen(false);
+    setSearchOpen(true);
+  };
+  const closeSearch = (returnFocus = false) => {
+    setSearchOpen(false);
+    if (returnFocus) searchBtn.current?.focus();
+  };
+
+  // The phone tab bar and the menu drawer open the search band through this event.
+  useEffect(() => {
+    const onOpen = () => showSearch();
+    window.addEventListener(SEARCH_OPEN, onOpen);
+    return () => window.removeEventListener(SEARCH_OPEN, onOpen);
+  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -112,9 +138,9 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
   return (
     <header
       className="site-header sticky top-0 z-40 border-b border-ink/10 bg-ivory will-change-transform"
-      data-top={atTop && !openMenu && !menuOpen ? "" : undefined}
+      data-top={atTop && !openMenu && !menuOpen && !searchOpen ? "" : undefined}
       style={{
-        transform: hidden && !menuOpen && !openMenu ? "translateY(-100%)" : "translateY(0)",
+        transform: hidden && !menuOpen && !openMenu && !searchOpen ? "translateY(-100%)" : "translateY(0)",
         viewTransitionName: "site-header",
       }}
       onFocusCapture={() => {
@@ -128,7 +154,10 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
         if (!e.currentTarget.contains(e.relatedTarget)) setOpenMenu(null);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") setOpenMenu(null);
+        if (e.key === "Escape") {
+          setOpenMenu(null);
+          if (searchOpen) closeSearch(true);
+        }
       }}
     >
       <div className="gutter grid h-[var(--header-h)] grid-cols-[1fr_auto_1fr] items-center gap-4">
@@ -150,13 +179,16 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
           <nav aria-label="Main" className="hidden xl:block">
             <ul className="flex gap-3 min-[1440px]:gap-5 2xl:gap-7">
               {NAV.map((l) => (
-                <li key={l.label} onMouseEnter={() => setOpenMenu(l.panel ?? null)}>
+                <li key={l.label} onMouseEnter={() => !searchOpen && setOpenMenu(l.panel ?? null)}>
                   <Link
                     href={l.href}
                     className="nav-link label-caps inline-flex h-11 items-center gap-1.5 whitespace-nowrap"
                     aria-haspopup={l.panel ? "true" : undefined}
                     aria-expanded={l.panel ? openMenu === l.panel : undefined}
-                    onFocus={() => setOpenMenu(l.panel ?? null)}
+                    onFocus={() => {
+                      setSearchOpen(false);
+                      setOpenMenu(l.panel ?? null);
+                    }}
                     onClick={() => setOpenMenu(null)}
                   >
                     {l.label}
@@ -185,9 +217,18 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
           <div className="mr-2 hidden lg:block">
             <CurrencySwitcher id="currency-header" />
           </div>
-          <Link href="/search" className={`${iconBtn} hidden sm:flex`} aria-label="Search">
-            <SearchIcon />
-          </Link>
+          <button
+            ref={searchBtn}
+            type="button"
+            className={`${iconBtn} hidden cursor-pointer sm:flex`}
+            aria-label={searchOpen ? "Close search" : "Search"}
+            aria-expanded={searchOpen}
+            aria-controls={searchReady ? "search-panel" : undefined}
+            onPointerEnter={() => setSearchReady(true)}
+            onClick={() => (searchOpen ? closeSearch() : showSearch())}
+          >
+            {searchOpen ? <CloseIcon /> : <SearchIcon />}
+          </button>
           <Link href="/account" className={`${iconBtn} hidden md:flex`} aria-label="Account">
             <AccountIcon />
           </Link>
@@ -216,6 +257,8 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
         (["women", "men", "collections", "explore"] as PanelKey[]).map((k) => (
           <MegaPanel key={k} panel={k} menu={menu} world={world} open={openMenu === k} onNavigate={() => setOpenMenu(null)} />
         ))}
+
+      {searchReady && <SearchPanel open={searchOpen} onClose={() => closeSearch()} />}
 
       {/* Menu drawer for every screen size (native dialog: focus trap and Esc for free) */}
       <dialog
@@ -279,9 +322,9 @@ export function SiteHeader({ menu, explore, contact }: { menu: MenuData; explore
           </section>
 
           <section className="menu-item mt-10 flex flex-wrap gap-2" style={{ "--i": 7 } as React.CSSProperties} aria-label="Your shortcuts">
-            <Link href="/search" className="label flex h-11 items-center gap-2 border border-ink/20 px-4 hover:border-ink">
+            <button type="button" onClick={showSearch} className="label flex h-11 cursor-pointer items-center gap-2 border border-ink/20 px-4 hover:border-ink">
               <SearchIcon size={18} /> Search
-            </Link>
+            </button>
             <Link href="/account" className="label flex h-11 items-center gap-2 border border-ink/20 px-4 hover:border-ink">
               <AccountIcon size={18} /> Account
             </Link>

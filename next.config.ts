@@ -41,6 +41,10 @@ const nextConfig: NextConfig = {
   // Security headers (Next.js PWA guide): no MIME sniffing, no framing (clickjacking), a careful
   // referrer, HTTPS remembered, and powerful browser features off except the camera on this site
   // (stocktake barcode scanning).
+  // Search is a band under the header now (owner, 14 Dec 2026); old links to the page go to the shop.
+  async redirects() {
+    return [{ source: "/search", destination: "/shop", permanent: false }];
+  },
   async headers() {
     return [
       {
