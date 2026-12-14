@@ -832,61 +832,81 @@ html:has(.filter-drawer[open]) {
     linear-gradient(to bottom, transparent 70%, rgb(60 38 22 / 0.1) 100%);
 }
 
-/* Quick add: sizes slide up over the photo on hover or focus; "+" opens them on touch. */
-.quick-add-panel {
+/* Quick add on a product card (owner, 14 Dec 2026, after neimil.com): opens "Choose options".
+   Hover screens: a white "Quick add" pill rises over the photo. Touch: a small round "+". */
+.quick-add-btn {
   position: absolute;
-  inset-inline: 0.5rem;
+  right: 0.5rem;
   bottom: 0.5rem;
-  z-index: 2;
-  padding: 0.75rem;
-  background: color-mix(in srgb, var(--color-ivory) 94%, transparent);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate3d(0, 8px, 0);
-  transition: opacity var(--dur-ui) var(--ease-entrance), transform var(--dur-ui) var(--ease-entrance),
-    visibility 0s linear var(--dur-ui);
-}
-.quick-add[data-open] .quick-add-panel,
-.quick-add:focus-within .quick-add-panel {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition-delay: 0s;
-}
-@media (hover: hover) {
-  .group:hover .quick-add-panel {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition-delay: 0s;
-  }
-}
-.quick-add-toggle {
-  position: absolute;
-  right: 0.25rem;
-  bottom: 0.25rem;
   z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 2.75rem;
   height: 2.75rem;
+  border-radius: 9999px;
+  background: var(--color-white);
+  color: var(--color-ink);
   cursor: pointer;
 }
-.quick-add-toggle::before {
-  content: "";
-  position: absolute;
-  inset: 0.375rem;
-  background: var(--color-ivory);
-  z-index: -1;
-}
-/* Touch: leave room in the open panel for the close button in its corner. */
-.quick-add[data-open] .quick-add-panel {
-  padding-right: 3rem;
+.quick-add-text {
+  display: none;
 }
 @media (hover: hover) {
-  .quick-add-toggle {
+  .quick-add-btn {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    width: auto;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    transition: opacity var(--dur-ui) var(--ease-entrance), transform var(--dur-ui) var(--ease-entrance), background-color var(--dur-micro) ease;
+  }
+  .quick-add-btn:hover {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+  }
+  .group:hover .quick-add-btn,
+  .quick-add-btn:focus-visible {
+    opacity: 1;
+    transform: none;
+  }
+  .quick-add-text {
+    display: inline;
+  }
+  .quick-add-icon {
     display: none;
+  }
+}
+
+/* The "Choose options" panel slides in from the right, like the bag. */
+.quick-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(100vw, 37.5rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+.quick-drawer::backdrop {
+  background: rgb(26 19 16 / 0.45);
+}
+html:has(.quick-drawer[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quick-drawer[open] {
+    animation: bag-drawer-in 450ms var(--ease-entrance);
+  }
+  .quick-drawer[open]::backdrop {
+    animation: bag-drawer-shade 300ms ease-out;
   }
 }
 
