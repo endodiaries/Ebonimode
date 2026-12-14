@@ -774,6 +774,11 @@ html:has(.bag-drawer[open]) {
   }
 }
 
+/* A sold-out size: crossed through corner to corner, as on neimil.com. */
+.size-out {
+  background: linear-gradient(to top right, transparent calc(50% - 0.5px), rgb(43 31 25 / 0.22) 50%, transparent calc(50% + 0.5px));
+}
+
 /* The filter panel (owner, 14 Dec 2026, after neimil.com): "Filter by" slides in from the left. */
 .filter-drawer {
   position: fixed;

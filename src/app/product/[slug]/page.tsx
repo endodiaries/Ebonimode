@@ -5,14 +5,17 @@ import { Suspense } from "react";
 import { BuyBox } from "@/components/product/BuyBox";
 import { Gallery } from "@/components/product/Gallery";
 import { RevealObserver } from "@/components/motion/RevealObserver";
-import { ProductCard } from "@/components/product/ProductCard";
-import { ProductTabs } from "@/components/product/ProductTabs";
+import { ProductCard, ProductMedia } from "@/components/product/ProductCard";
+import { Fold, ProductSections } from "@/components/product/ProductSections";
+import { ProductRail } from "@/components/home/ProductRail";
+import { CollectionMosaic } from "@/components/home/sections";
 import { TrackOnView } from "@/components/analytics/TrackOnView";
 import { ReviewForm } from "@/components/product/ReviewForm";
 import { CldImage } from "@/components/brand/CldImage";
 import { cldImage, cloudinaryEnabled } from "@/lib/cloudinary";
 import { Price } from "@/lib/currency";
-import { getCatalogueCards } from "@/lib/data/home";
+import { getCatalogueCards, getCollections, type ProductCardData } from "@/lib/data/home";
+import { HOME_MEDIA } from "@/lib/home-media";
 import { getProduct, getProductSlugs } from "@/lib/data/product";
 import { getSiteContact } from "@/lib/data/settings";
 import { formatPrice, PRICE_PLACEHOLDER } from "@/lib/price";
@@ -51,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const [product, contact, catalogue] = await Promise.all([getProduct(slug), getSiteContact(), getCatalogueCards()]);
+  const [product, contact, catalogue, collections] = await Promise.all([getProduct(slug), getSiteContact(), getCatalogueCards(), getCollections()]);
   if (!product) notFound();
   const { card, description, fabricCare, images, sizeGuide, related, pairsWith, rating, reviews, artisan } = product;
   const { details, occasions, fabric, fabricWeight, lining, care } = product;
@@ -65,7 +68,9 @@ export default async function ProductPage({ params }: Props) {
   const colourPicker =
     card.colourways.length > 1 ? (
       <div>
-        <p className="label">Colour: {current?.colour}</p>
+        <p className="label">
+          Colour: <span className="font-semibold">{current?.colour}</span>
+        </p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {card.colourways.map((c) => {
             const photo = photoOf.get(c.slug);
@@ -75,14 +80,14 @@ export default async function ProductPage({ params }: Props) {
                   href={`/product/${c.slug}`}
                   aria-label={c.colour}
                   aria-current={c.slug === card.slug ? "true" : undefined}
-                  className="block border border-transparent p-1 transition-colors duration-[var(--dur-micro)] hover:border-ink/40 aria-[current=true]:border-ink"
+                  className="block border border-ink/20 p-1 transition-colors duration-[var(--dur-micro)] hover:border-ink aria-[current=true]:border-ink aria-[current=true]:shadow-[inset_0_0_0_1px_var(--color-ink)]"
                 >
                   {photo && cloudinaryEnabled ? (
-                    <span className="relative block h-20 w-16 bg-studio [&_img]:object-contain [&_img]:object-bottom">
-                      <CldImage publicId={photo.publicId} alt="" sizes="64px" />
+                    <span className="relative block h-14 w-14 bg-studio [&_img]:object-contain [&_img]:object-bottom">
+                      <CldImage publicId={photo.publicId} alt="" sizes="56px" />
                     </span>
                   ) : (
-                    <span className="block h-20 w-16" style={{ backgroundColor: c.hex ?? "transparent" }} />
+                    <span className="block h-14 w-14" style={{ backgroundColor: c.hex ?? "transparent" }} />
                   )}
                 </Link>
               </li>
@@ -92,6 +97,18 @@ export default async function ProductPage({ params }: Props) {
       </div>
     ) : null;
   const inStock = card.sizes.some((s) => s.stock > 0);
+
+  // After the piece (after neimil.com): its collection's photo mosaic, then category tiles.
+  const collection = collections.find((c) => card.collections.includes(c.slug) && (HOME_MEDIA.mosaics[c.slug]?.length ?? 0) >= 2);
+  const sameDept = (p: ProductCardData) => card.department === "unisex" || p.department === card.department || p.department === "unisex";
+  const tiles = new Map<string, { name: string; slug: string; count: number; cover: ProductCardData }>();
+  for (const p of catalogue) {
+    if (!p.category || !sameDept(p)) continue;
+    const t = tiles.get(p.category.slug);
+    if (t) t.count++;
+    else tiles.set(p.category.slug, { ...p.category, count: 1, cover: p });
+  }
+  const categoryTiles = [...tiles.values()].sort((a, b) => b.count - a.count).slice(0, 4);
 
   const jsonLd = [
     {
@@ -128,7 +145,7 @@ export default async function ProductPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-      <div className="gutter pt-6 pb-24 md:pt-10 md:pb-28">
+      <div className="gutter pt-6 pb-8 md:pt-10 md:pb-12">
         <div className="mx-auto max-w-[90rem]">
           <nav aria-label="Breadcrumb">
             <ol className="label flex flex-wrap gap-x-2 gap-y-1 text-ink-soft">
@@ -150,16 +167,14 @@ export default async function ProductPage({ params }: Props) {
             </ol>
           </nav>
 
-          {/* Larger screens: photos on the left with the details under them; the buying column on
-              the right stays in view while the photos scroll past. Phones: photos, buying, details. */}
-          <div className="mt-6 grid gap-10 md:mt-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-10 md:gap-y-16 lg:gap-x-16">
-            <div className="md:col-start-1 md:row-start-1">
-              <Gallery images={images} />
-            </div>
+          {/* After neimil.com (owner, 14 Dec 2026): the photos on the left, two across; the name,
+              buying, description and folding sections on the right. Phones: photos, then the rest. */}
+          <div className="mt-6 grid gap-8 md:mt-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 lg:gap-12">
+            <Gallery images={images} />
 
-            <div className="md:sticky md:top-28 md:col-start-2 md:row-span-2 md:row-start-1 md:self-start">
-              <h1 className="font-display text-2xl leading-[1.15] text-balance md:text-3xl">{card.name}</h1>
-              <p className="mt-4 text-xl font-semibold tabular-nums">
+            <div className="md:pt-2">
+              <h1 className="font-display text-xl leading-[1.2] text-balance md:text-2xl">{card.name}</h1>
+              <p className="mt-3 text-base tabular-nums">
                 <Price ngn={card.priceNgn} tags={card.tags} />
               </p>
               {rating.count > 0 && (
@@ -173,96 +188,104 @@ export default async function ProductPage({ params }: Props) {
                 </p>
               )}
 
-              <div className="mt-8">
+              <div className="mt-7">
                 <Suspense fallback={<div className="h-40" />}>
                   <BuyBox product={card} sizeGuide={sizeGuide} whatsappHref={contact.whatsappHref} colourPicker={colourPicker} />
                   <TrackOnView event="view_item" id={card.id} name={card.name} priceNgn={card.priceNgn} />
                 </Suspense>
               </div>
 
-              {paragraphs[0] && <p className="mt-6 leading-relaxed text-pretty">{paragraphs[0]}</p>}
-            </div>
-
-            <div className="md:col-start-1 md:row-start-2">
-              {paragraphs.length > 1 && (
-                <div className="max-w-2xl space-y-4 leading-relaxed text-pretty">
-                  {paragraphs.slice(1).map((p, i) => (
+              {paragraphs.length > 0 && (
+                <div className="mt-6 space-y-4 leading-relaxed text-pretty">
+                  {paragraphs.map((p, i) => (
                     <p key={i}>{p}</p>
                   ))}
                 </div>
               )}
-              <div className={`max-w-2xl ${paragraphs.length > 1 ? "mt-10" : ""}`}>
-                <ProductTabs
+
+              <div className="mt-10">
+                <ProductSections
                   details={details}
                   occasions={occasions}
-                  sizeGuide={sizeGuide}
                   fabric={fabric}
                   weight={fabricWeight}
                   lining={lining}
                   care={care}
                   careNote={fabricCare}
                   artisan={artisan}
+                  sizeGuide={sizeGuide}
+                  whatsappHref={contact.whatsappHref}
+                  productName={card.name}
                 />
+                <Fold id="reviews" title={`Reviews (${rating.count})`}>
+                  {reviews.length === 0 ? (
+                    <p>No reviews yet. Be the first to share how it wears.</p>
+                  ) : (
+                    <ul className="space-y-6">
+                      {reviews.map((r) => (
+                        <li key={r.id} className="border-b border-ink/10 pb-6 last:border-b-0">
+                          <p className="text-ink" aria-label={`${r.rating} out of 5`}>
+                            {"★".repeat(r.rating)}
+                            <span className="text-ink/20">{"★".repeat(5 - r.rating)}</span>
+                          </p>
+                          {r.title && <h3 className="mt-2 font-semibold">{r.title}</h3>}
+                          {r.body && <p className="mt-2">{r.body}</p>}
+                          {r.reply && <p className="mt-3 border-l-2 border-emerald pl-4 text-ink-soft">Ebonímode: {r.reply}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <h3 className="label mt-8 mb-5">Write a review</h3>
+                  <ReviewForm productId={card.id} productName={card.name} />
+                </Fold>
               </div>
             </div>
           </div>
-
-          {pairsWith.length > 0 && (
-            <section className="mt-20 md:mt-28">
-              <h2 className="font-display text-3xl md:text-4xl">Complete the look</h2>
-              <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-4">
-                {pairsWith.map((p, i) => (
-                  <li key={p.id}>
-                    <ProductCard product={p} index={i} layout="grid" />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section id="reviews" className="mt-20 scroll-mt-28 border-t border-ink/15 pt-12 md:mt-28">
-            <h2 className="font-display text-3xl md:text-4xl">Reviews</h2>
-            <div className="mt-8 grid gap-12 md:grid-cols-2">
-              <div>
-                {reviews.length === 0 ? (
-                  <p className="font-editorial text-xl italic">No reviews yet. Be the first to share how it wears.</p>
-                ) : (
-                  <ul className="space-y-8">
-                    {reviews.map((r) => (
-                      <li key={r.id} className="border-b border-ink/10 pb-8">
-                        <p className="text-ink" aria-label={`${r.rating} out of 5`}>
-                          {"★".repeat(r.rating)}
-                          <span className="text-ink/20">{"★".repeat(5 - r.rating)}</span>
-                        </p>
-                        {r.title && <h3 className="mt-2 font-semibold">{r.title}</h3>}
-                        {r.body && <p className="mt-2">{r.body}</p>}
-                        {r.reply && <p className="mt-3 border-l-2 border-emerald pl-4 text-ink-soft">Ebonímode: {r.reply}</p>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div>
-                <h3 className="label mb-5">Write a review</h3>
-                <ReviewForm productId={card.id} productName={card.name} />
-              </div>
-            </div>
-          </section>
-
-          {related.length > 0 && (
-            <section className="mt-20 md:mt-28">
-              <h2 className="font-display text-3xl md:text-4xl">You may also like</h2>
-              <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-4">
-                {related.map((p, i) => (
-                  <li key={p.id}>
-                    <ProductCard product={p} index={i} layout="grid" />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
       </div>
+
+      {pairsWith.length > 0 && (
+        <ProductRail title="Complete the look">
+          {pairsWith.map((p, i) => (
+            <li key={p.id}>
+              <ProductCard product={p} index={i} />
+            </li>
+          ))}
+        </ProductRail>
+      )}
+
+      {related.length > 0 && (
+        <ProductRail title="Similar pieces">
+          {related.map((p, i) => (
+            <li key={p.id}>
+              <ProductCard product={p} index={i} />
+            </li>
+          ))}
+        </ProductRail>
+      )}
+
+      {collection && (
+        <div className="pt-[clamp(3rem,2rem+3vw,5rem)]">
+          <CollectionMosaic name={collection.name} slug={collection.slug} description={collection.description} photos={HOME_MEDIA.mosaics[collection.slug]} />
+        </div>
+      )}
+
+      {categoryTiles.length > 1 && (
+        <section aria-label="Shop by category" className="gutter pb-[clamp(4rem,2.75rem+4vw,7rem)]">
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {categoryTiles.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/category/${c.slug}`} className="group block">
+                  <span className="card-studio relative block aspect-[3/4] overflow-hidden rounded-card">
+                    <ProductMedia product={c.cover} sizes="(min-width: 1024px) 24vw, 50vw" />
+                  </span>
+                  <span className="font-display mt-3 block text-2xl underline-offset-4 group-hover:underline md:text-4xl">{c.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <RevealObserver />
     </>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { HeartIcon } from "@/components/icons";
 import { saveWishlistChange } from "@/app/actions";
@@ -29,6 +29,7 @@ export function BuyBox({
   /** The colourways, shown under the sizes as on the reference shop page. */
   colourPicker?: ReactNode;
 }) {
+  const router = useRouter();
   const wanted = useSearchParams().get("size");
   const startSize = product.sizes.find((s) => s.size === wanted && s.stock > 0)?.size ?? null;
   const [size, setSize] = useState<string | null>(startSize);
@@ -69,7 +70,6 @@ export function BuyBox({
   // Sizes below 8 or above 18 (women's) are made to order and arranged on WhatsApp.
   const madeToOrderLink = (s?: string) =>
     `${whatsappHref}?text=${encodeURIComponent(`Hello Ebonímode, I would like to order the ${product.name} in ${s ? `size ${s}` : "a made-to-order size"}.`)}`;
-  const waText = encodeURIComponent(`Hello Ebonímode, I would like to order the ${product.name}${size ? `, size ${size}` : ""}.`);
 
   return (
     <div>
@@ -97,12 +97,12 @@ export function BuyBox({
               return (
                 <label
                   key={s.size}
-                  className={`flex h-12 min-w-12 items-center justify-center border px-3 text-base font-semibold transition-colors duration-[var(--dur-micro)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${
+                  className={`flex h-11 min-w-12 sm:min-w-14 items-center justify-center border px-3 text-xs tracking-[0.06em] uppercase transition-colors duration-[var(--dur-micro)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${
                     out
-                      ? "cursor-not-allowed border-ink/10 text-ink-soft line-through"
+                      ? "size-out cursor-not-allowed border-ink/15 text-ink/35"
                       : s.size === size
-                        ? "cursor-pointer border-ink bg-ink text-ivory"
-                        : "cursor-pointer border-ink/30 hover:border-ink"
+                        ? "cursor-pointer border-ink shadow-[inset_0_0_0_1px_var(--color-ink)]"
+                        : "cursor-pointer border-ink/25 hover:border-ink"
                   }`}
                 >
                   <input
@@ -160,7 +160,7 @@ export function BuyBox({
             </button>
           </div>
         )}
-        <button type="button" className="btn min-w-0 flex-1 max-sm:px-4" onClick={add} disabled={!hasSizes || allSoldOut}>
+        <button type="button" className="btn min-w-0 flex-1 max-sm:px-4" onClick={() => add()} disabled={!hasSizes || allSoldOut}>
           {!hasSizes ? "Sizes to come" : allSoldOut ? "Sold out" : "Add to bag"}
         </button>
         <button
@@ -171,11 +171,24 @@ export function BuyBox({
             toggleWishlist(product.id);
             void saveWishlistChange(product.id, !saved);
           }}
-          className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center border border-ink/30 transition-colors hover:border-ink"
+          className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ink/30 transition-colors hover:border-ink"
         >
           <HeartIcon size={20} fill={saved ? "currentColor" : "none"} className={saved ? "text-crimson" : ""} />
         </button>
       </div>
+      {hasSizes && !allSoldOut && (
+        <button
+          type="button"
+          className="btn btn-outline mt-3 w-full"
+          onClick={() => {
+            // Straight to checkout, even if this size was already in the bag.
+            add();
+            if (chosen) router.push("/checkout");
+          }}
+        >
+          Buy it now
+        </button>
+      )}
       {allSoldOut && <NotifyMe productId={product.id} sizes={product.sizes.map((s) => s.size)} />}
       <p aria-live="polite" className={`mt-3 min-h-6 text-base ${message?.tone === "warn" ? "text-vermilion" : "text-emerald"}`}>
         {message?.text}
@@ -188,12 +201,6 @@ export function BuyBox({
           </>
         )}
       </p>
-      <p className="mt-2 text-base text-ink-soft">
-        Prefer to talk first?{" "}
-        <a href={`${whatsappHref}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="text-link">
-          Order or ask on WhatsApp
-        </a>
-      </p>
 
       {/* Phones: Add to bag stays in reach above the tab bar */}
       {hasSizes && !allSoldOut && (
@@ -202,7 +209,7 @@ export function BuyBox({
             <Price ngn={product.priceNgn} tags={product.tags} />
             {size ? ` · size ${size}` : ""}
           </p>
-          <button type="button" className="btn" onClick={add}>
+          <button type="button" className="btn" onClick={() => add()}>
             Add to bag
           </button>
         </div>
