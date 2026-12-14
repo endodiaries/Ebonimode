@@ -20,7 +20,7 @@ export function DepartmentBanner({ title, intro, publicId, alt, focus = "50% 35%
       <span className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.38),rgb(0_0_0/0.18)_45%,rgb(0_0_0/0.32))]" aria-hidden="true" />
       <div className="photo-hero-text relative mt-[var(--header-h)] px-6 text-center">
         <h1 className="font-display text-4xl md:text-6xl">{title}</h1>
-        {intro && <p className="mx-auto mt-4 max-w-xl text-pretty text-[1.0625rem] md:text-lg">{intro}</p>}
+        {intro && <p className="mx-auto mt-4 max-w-xl text-pretty text-base md:text-lg">{intro}</p>}
       </div>
     </header>
   );

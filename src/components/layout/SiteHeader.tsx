@@ -374,7 +374,7 @@ function PanelCard({ href, publicId, alt, kicker, name, suffix }: { href: string
       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/75 via-night/25 to-transparent px-5 pt-16 pb-5 text-ivory">
         <span className="label block opacity-90">{kicker}</span>
         <span className="mt-1 block text-2xl leading-tight">
-          <span className="font-accent text-[1.15em]">{name}</span>
+          <span className="font-accent text-[1.2em]">{name}</span>
           {suffix && <span className="font-display ml-2 text-[0.8em]">{suffix}</span>}
         </span>
       </span>
@@ -403,7 +403,7 @@ function MegaPanel({
   const categories = dept ? menu.categories.filter((c) => c.department === dept || c.department === null) : [];
   const families = dept ? (menu.colours.find((c) => c.department === dept)?.families ?? []) : [];
   const head = "label-caps mb-5 text-ink";
-  const item = "block py-1.5 text-[0.9375rem] tracking-[0.04em] uppercase hover:text-emerald";
+  const item = "block py-1.5 text-base tracking-[0.04em] uppercase hover:text-emerald";
   const photo = (slug: string) => HOME_MEDIA.mosaics[slug]?.[0];
   const collectionCards = menu.collections.slice(0, 2).map((c) => ({
     href: `/collections/${c.slug}`,

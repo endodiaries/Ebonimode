@@ -99,7 +99,7 @@ export function BagView({ products, whatsappHref }: { products: ProductCardData[
         {undoNote}
         <div className="py-14 text-center md:py-20">
           <p className="font-display text-2xl text-balance md:text-3xl">Your bag is empty</p>
-          <p className="mx-auto mt-4 max-w-md text-[1.0625rem] text-pretty text-ink-soft">
+          <p className="mx-auto mt-4 max-w-md text-base text-pretty text-ink-soft">
             {gone > 0 ? "Some pieces you added are no longer available. " : ""}Find something you love, then come back here to check out.
           </p>
           <p className="mt-8 flex flex-wrap justify-center gap-8">

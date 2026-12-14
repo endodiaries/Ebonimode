@@ -136,14 +136,14 @@ export function ProductCard({
       </div>
       <WishlistButton productId={product.id} productName={product.name} />
 
-      <h3 className="mt-4 text-base leading-snug font-medium tracking-[0.02em]">
+      <h3 className="mt-4 text-xs leading-snug font-semibold tracking-[0.04em] uppercase">
         <Link href={href} prefetch={false} className="hover:underline">
           {product.name}
           {soldOut && <span className="sr-only"> (sold out)</span>}
         </Link>
       </h3>
       {showPrice && (
-        <p className="mt-1.5 text-base tabular-nums">
+        <p className="mt-1.5 text-xs tracking-[0.04em] uppercase tabular-nums">
           <Price ngn={product.priceNgn} tags={product.tags} />
         </p>
       )}

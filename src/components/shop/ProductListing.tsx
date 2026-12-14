@@ -146,7 +146,7 @@ export function ProductListing({ products, hide = [], collapsed = false }: { pro
               aria-expanded={filtersOpen}
               aria-controls="listing-filters"
               onClick={() => setFiltersOpen((o) => !o)}
-              className="flex h-12 cursor-pointer items-center gap-3 border border-ink/20 px-5 text-[1.0625rem] hover:border-ink"
+              className="flex h-12 cursor-pointer items-center gap-3 border border-ink/20 px-5 text-base hover:border-ink"
             >
               Filters{chips.length > 0 && <span className="tabular-nums">({chips.length})</span>}
               <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform duration-[var(--dur-ui)] ${filtersOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -158,7 +158,7 @@ export function ProductListing({ products, hide = [], collapsed = false }: { pro
               <select
                 value={sort}
                 onChange={(e) => update((next) => (e.target.value === "new" ? next.delete("sort") : next.set("sort", e.target.value)))}
-                className="h-12 cursor-pointer border border-ink/20 bg-ivory px-4 text-[1.0625rem] hover:border-ink"
+                className="h-12 cursor-pointer border border-ink/20 bg-ivory px-4 text-base hover:border-ink"
               >
                 {SORTS.map((s) => (
                   <option key={s.value} value={s.value}>

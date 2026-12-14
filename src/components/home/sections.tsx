@@ -294,7 +294,7 @@ export function NewsletterSection({ children }: { children: ReactNode }) {
 export function CollectionName({ name }: { name: string }) {
   return (
     <>
-      <span className="font-accent text-[1.45em] leading-none">{name}</span> Collection
+      <span className="font-accent text-[1.2em] leading-none">{name}</span> Collection
     </>
   );
 }

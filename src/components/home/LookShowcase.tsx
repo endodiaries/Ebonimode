@@ -81,7 +81,7 @@ export function LookShowcase({ looks }: { looks: LookData[] }) {
                 role="tab"
                 aria-selected={g.dept === dept}
                 onClick={() => show(g.dept, 0)}
-                className="cursor-pointer pb-1 text-[1.0625rem] text-ink-soft transition-colors duration-[var(--dur-ui)] hover:text-ink aria-selected:border-b aria-selected:border-ink aria-selected:font-medium aria-selected:text-ink"
+                className="cursor-pointer pb-1 text-base text-ink-soft transition-colors duration-[var(--dur-ui)] hover:text-ink aria-selected:border-b aria-selected:border-ink aria-selected:font-medium aria-selected:text-ink"
               >
                 {DEPT_LABEL[g.dept]}
               </button>
@@ -152,7 +152,7 @@ export function LookShowcase({ looks }: { looks: LookData[] }) {
                   <ProductMedia product={p} sizes="7rem" />
                 </Link>
                 <div className="min-w-0 self-center">
-                  <p className="text-[1.0625rem] leading-snug font-semibold">{p.name}</p>
+                  <p className="text-base leading-snug font-semibold">{p.name}</p>
                   <p className="mt-1">
                     <Price ngn={p.priceNgn} tags={p.tags} />
                   </p>

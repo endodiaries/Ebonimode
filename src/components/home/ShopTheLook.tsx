@@ -75,7 +75,7 @@ export function ShopTheLook({ look, heading: Heading = "h3" }: { look: LookData;
                   <ProductMedia product={h.product} sizes="6rem" />
                 </Link>
                 <span className="min-w-0">
-                  <span className="block text-[1.0625rem] leading-snug font-semibold">{h.product.name}</span>
+                  <span className="block text-base leading-snug font-semibold">{h.product.name}</span>
                   <Link href={href} className="text-link label mt-2 inline-block">
                     View piece
                   </Link>

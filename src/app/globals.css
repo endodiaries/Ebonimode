@@ -40,11 +40,34 @@
   --color-ink-soft: #66544a;
 
   /* Typography (variables injected by next/font in layout.tsx) */
-  --font-display: var(--font-marcellus), Georgia, "Times New Roman", serif;
-  --font-editorial: var(--font-jost), "Helvetica Neue", Arial, sans-serif;
-  --font-sans: var(--font-jost), "Helvetica Neue", Arial, sans-serif;
-  /* Collection names only: an italic serif beside a plain word (owner, 13 Dec 2026). */
+  /* After neimil.com (owner, 14 Dec 2026): one sans for everything, Instrument Sans. */
+  --font-display: var(--font-instrument), "Helvetica Neue", Arial, sans-serif;
+  --font-editorial: var(--font-instrument), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-instrument), "Helvetica Neue", Arial, sans-serif;
+  /* Collection names only: Cormorant light italic beside a plain word. */
   --font-accent: var(--font-cormorant), Georgia, "Times New Roman", serif;
+
+  /* Type sizes: neimil.com's own scale (owner, 14 Dec 2026). Small text stays at 12px at least. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.25;
+  --text-sm: 0.75rem;
+  --text-sm--line-height: 1.6;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.6875rem;
+  --text-2xl--line-height: 1.1;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.05;
+  --text-4xl: 2.9375rem;
+  --text-4xl--line-height: 1;
+  --text-5xl: 3.8125rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 5rem;
+  --text-6xl--line-height: 1;
 
   /* Corners (owner, 13 Dec 2026, after neimil.com): cards, inset photos, panels and fields. */
   --radius-card: 8px;
@@ -87,7 +110,7 @@ body {
   background-color: var(--color-ivory);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
+  font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -110,15 +133,16 @@ body {
      headings (.font-display), buttons (.btn) and the header's top-level links (.label-caps). */
   .label {
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    letter-spacing: 0.01em;
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
     line-height: 1.3;
   }
+  /* neimil's top links are 10px; kept at 12px here so they stay readable. */
   .label-caps {
     font-family: var(--font-sans);
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: 0.75rem;
+    font-weight: 400;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     line-height: 1.2;
@@ -194,9 +218,9 @@ body {
     border: 1px solid var(--color-ink);
     background: var(--color-ink);
     color: var(--color-ivory);
-    font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     line-height: 1.2;
     cursor: pointer;
@@ -576,24 +600,24 @@ body {
   }
 }
 
-/* Display type: Marcellus in widely spaced capitals, soft and feminine.
-   .font-editorial is the same face in light italic, for decks, quotes and captions. */
+/* Headings, after neimil.com: Instrument Sans at regular weight, set tight (-0.04em), as
+   written (not forced into capitals). .font-editorial is the same face for decks and quotes. */
 .font-display {
   font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1.15;
+  letter-spacing: -0.04em;
+  text-transform: none;
+  line-height: 1.05;
 }
 .font-editorial {
-  font-weight: 300;
-  letter-spacing: 0.01em;
+  font-weight: 400;
+  letter-spacing: 0;
 }
-/* The collection-name accent: Cormorant Garamond italic, never in capitals. */
+/* The collection-name accent: Cormorant light italic, never in capitals. */
 .font-accent {
   font-family: var(--font-accent);
   font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-weight: 300;
+  letter-spacing: -0.03em;
   text-transform: none;
 }
 
@@ -838,7 +862,7 @@ html:has(.bag-drawer[open]) {
 }
 .hero .hero-headline.font-display {
   font-size: clamp(1.75rem, 8vw, 2.25rem);
-  letter-spacing: 0.12em;
+  letter-spacing: -0.04em;
   line-height: 1.12;
 }
 @media (min-width: 768px) {
@@ -1303,7 +1327,7 @@ body:has(.admin-shell) {
 }
 /* Headings: the brand serif, but quieter than in the shop */
 .admin-shell .font-display {
-  letter-spacing: 0.06em;
+  letter-spacing: -0.02em;
   line-height: 1.25;
 }
 .admin-shell h1.font-display {
@@ -1437,9 +1461,9 @@ body:has(.photo-hero) .site-header[data-top] .wordmark-ivory {
   padding: 0.5rem 1.75rem;
   border: 1px solid var(--color-ivory);
   color: var(--color-ivory);
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   transition:

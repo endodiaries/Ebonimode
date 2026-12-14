@@ -68,7 +68,7 @@ export default async function JournalPostPage({ params }: Props) {
         </div>
       )}
       <div className="gutter pt-10 md:pt-14">
-        <div className="mx-auto max-w-2xl text-[1.0625rem] leading-relaxed">
+        <div className="mx-auto max-w-2xl text-base leading-relaxed">
           {post.excerpt && <p className="font-editorial mb-8 text-xl leading-snug md:text-2xl">{post.excerpt}</p>}
           <Markup text={post.body} />
           <p className="mt-14 flex flex-wrap gap-x-10 gap-y-4 border-t border-ink/10 pt-8">
