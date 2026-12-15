@@ -10,9 +10,11 @@ import { knownPrice } from "@/lib/price";
 import { NotifyMe } from "./NotifyMe";
 import { Price } from "@/lib/currency";
 import type { ProductCardData } from "@/lib/data/home";
+import type { DepartmentGuide } from "@/lib/data/content";
 import type { SizeGuide } from "@/lib/data/product";
 import { toggleWishlist, useWishlist } from "@/lib/wishlist";
 import { FitFinder } from "./FitFinder";
+import { SizeChart } from "./SizeChart";
 
 const LOW_STOCK = 3;
 
@@ -20,11 +22,14 @@ const LOW_STOCK = 3;
 export function BuyBox({
   product,
   sizeGuide,
+  allGuides = [],
   whatsappHref,
   colourPicker,
 }: {
   product: ProductCardData;
   sizeGuide: SizeGuide | null;
+  /** Every chart, this piece's department first, for the size guide panel (as on neimil.com). */
+  allGuides?: DepartmentGuide[];
   whatsappHref: string;
   /** The colourways, shown under the sizes as on the reference shop page. */
   colourPicker?: ReactNode;
@@ -216,55 +221,42 @@ export function BuyBox({
       )}
 
       {sizeGuide && (
+        // After neimil.com (owner, 15 Dec 2026): the size guide slides in from the right.
         <dialog
           ref={dialog}
           aria-labelledby="size-guide-title"
-          className="m-auto w-[min(56rem,calc(100vw-2rem))] bg-ivory p-0 text-ink backdrop:bg-ink/50"
+          className="quick-drawer"
           onClick={(e) => {
             if (e.target === e.currentTarget) e.currentTarget.close();
           }}
         >
-          <div className="p-6 md:p-10">
-            <div className="flex items-start justify-between gap-6">
-              <h2 id="size-guide-title" className="font-display text-3xl md:text-4xl">
-                {sizeGuide.name}
+          <div className="flex h-full flex-col overflow-y-auto overscroll-contain">
+            <div className="flex items-start justify-between gap-4 px-6 pt-6 md:px-12 md:pt-10">
+              <h2 id="size-guide-title" className="font-display text-3xl">
+                Size guide
               </h2>
-              <button type="button" className="text-link label cursor-pointer" onClick={() => dialog.current?.close()}>
-                Close
+              <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="-mt-1 -mr-3 grid h-11 w-11 cursor-pointer place-items-center rounded-full transition-colors hover:bg-sand">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
+                  <path d="M5 5l14 14M19 5L5 19" />
+                </svg>
               </button>
             </div>
-            <p className="mt-2 text-base text-ink-soft">Measurements in {sizeGuide.unit === "in" ? "inches" : sizeGuide.unit}.</p>
-            <div className="mt-6 overflow-x-auto">
-              <table className="w-full border-collapse text-left text-base">
-                <thead>
-                  <tr>
-                    {sizeGuide.columns.map((c) => (
-                      <th key={c} scope="col" className="label border-b border-ink py-3 pr-5 whitespace-nowrap">
-                        {c}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {sizeGuide.rows.map((row, r) => (
-                    <tr key={r}>
-                      {row.map((cell, c) =>
-                        c === 0 ? (
-                          <th key={c} scope="row" className="border-b border-ink/10 py-3 pr-5 font-semibold whitespace-nowrap">
-                            {cell}
-                          </th>
-                        ) : (
-                          <td key={c} className="border-b border-ink/10 py-3 pr-5 tabular-nums whitespace-nowrap">
-                            {cell ?? "–"}
-                          </td>
-                        ),
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="flex-1 space-y-12 px-6 pt-10 pb-10 md:px-12 md:pt-14">
+              {(allGuides.length > 0 ? allGuides : [{ ...sizeGuide, department: product.department === "men" ? "men" : "women" } as DepartmentGuide]).map((g) => (
+                <SizeChart key={g.department} guide={g} tone={g.department} />
+              ))}
+              <p className="text-center text-sm text-pretty text-ink-soft">
+                Not sure of your size?{" "}
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="text-link">
+                  Ask us on WhatsApp
+                </a>{" "}
+                or see the{" "}
+                <Link href="/size-guide" className="text-link">
+                  full size guide
+                </Link>
+                .
+              </p>
             </div>
-            {sizeGuide.notes && <p className="mt-6 text-base text-ink-soft">{sizeGuide.notes}</p>}
           </div>
         </dialog>
       )}

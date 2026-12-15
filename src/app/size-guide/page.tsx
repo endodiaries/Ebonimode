@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/content/ContentPage";
+import { SizeChart } from "@/components/product/SizeChart";
 import { getSizeGuides } from "@/lib/data/content";
 import { getSiteContact } from "@/lib/data/settings";
 
@@ -30,51 +31,9 @@ export default async function SizeGuidePage() {
         </nav>
       )}
       <div className="gutter pb-16 md:pb-24">
-        <div className="mx-auto max-w-5xl space-y-16">
+        <div className="mx-auto max-w-[45rem] space-y-16">
           {guides.map((g) => (
-            <section key={g.department} id={g.department} className="scroll-mt-28" aria-labelledby={`${g.department}-title`}>
-              <h2 id={`${g.department}-title`} className="font-display text-xl md:text-2xl">
-                {g.name}
-              </h2>
-              <p className="mt-3 text-ink-soft">
-                All measurements in {g.unit === "in" ? "inches" : g.unit}.
-              </p>
-              <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label={`${g.name} chart, scrolls sideways`}>
-                <table className="w-full min-w-[36rem] border-collapse text-left">
-                  <thead>
-                    <tr>
-                      {g.columns.map((c, i) => (
-                        <th
-                          key={c}
-                          scope="col"
-                          className={`label border-b border-ink py-3 pr-5 whitespace-nowrap ${i === 0 ? "sticky left-0 bg-ivory" : ""}`}
-                        >
-                          {c}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {g.rows.map((row, r) => (
-                      <tr key={r} className="border-b border-ink/10">
-                        {row.map((cell, c) =>
-                          c === 0 ? (
-                            <th key={c} scope="row" className="sticky left-0 bg-ivory py-3 pr-5 font-medium whitespace-nowrap">
-                              {cell}
-                            </th>
-                          ) : (
-                            <td key={c} className="py-3 pr-5 tabular-nums whitespace-nowrap">
-                              {cell ?? "–"}
-                            </td>
-                          ),
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {g.notes && <p className="mt-4 text-base text-ink-soft">{g.notes}</p>}
-            </section>
+            <SizeChart key={g.department} id={g.department} guide={g} tone={g.department} headingLevel="h2" />
           ))}
           <p className="text-center text-ink-soft">
             Not sure of your size?{" "}

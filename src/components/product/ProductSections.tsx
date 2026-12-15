@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SizeChart } from "./SizeChart";
 import type { ReactNode } from "react";
 import type { SizeGuide } from "@/lib/data/product";
 import { SHIPPING_POLICY } from "@/lib/content/brand";
@@ -68,6 +69,7 @@ type Props = {
   careNote: string | null;
   artisan?: { name: string; slug: string; craft: string | null } | null;
   sizeGuide: SizeGuide | null;
+  guideTone?: "women" | "men";
   whatsappHref: string;
   productName: string;
 };
@@ -77,7 +79,7 @@ type Props = {
  * Details, Fabric & care, Size guide, Delivery and Help. Delivery repeats only the published
  * shipping policy.
  */
-export function ProductSections({ details, occasions, fabric, weight, lining, care, careNote, artisan, sizeGuide, whatsappHref, productName }: Props) {
+export function ProductSections({ details, occasions, fabric, weight, lining, care, careNote, artisan, sizeGuide, guideTone = "women", whatsappHref, productName }: Props) {
   const facts = [
     { label: "Fabric", value: fabric },
     { label: "Weight", value: weight },
@@ -134,37 +136,7 @@ export function ProductSections({ details, occasions, fabric, weight, lining, ca
 
       {sizeGuide && (
         <Fold title="Size guide" icon={RULER}>
-          <p className="text-ink-soft">Measurements in {sizeGuide.unit === "in" ? "inches" : sizeGuide.unit}.</p>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr>
-                  {sizeGuide.columns.map((c) => (
-                    <th key={c} scope="col" className="border-b border-ink py-2.5 pr-4 font-semibold whitespace-nowrap">
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {sizeGuide.rows.map((row, r) => (
-                  <tr key={r}>
-                    {row.map((cell, c) =>
-                      c === 0 ? (
-                        <th key={c} scope="row" className="border-b border-ink/10 py-2.5 pr-4 font-semibold whitespace-nowrap">
-                          {cell}
-                        </th>
-                      ) : (
-                        <td key={c} className="border-b border-ink/10 py-2.5 pr-4 tabular-nums whitespace-nowrap">
-                          {cell ?? "–"}
-                        </td>
-                      ),
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <SizeChart guide={sizeGuide} tone={guideTone} />
         </Fold>
       )}
 
