@@ -18,7 +18,6 @@ import { getCatalogueCards, getCollections, type ProductCardData } from "@/lib/d
 import { HOME_MEDIA } from "@/lib/home-media";
 import { getProduct, getProductSlugs } from "@/lib/data/product";
 import { getSiteContact } from "@/lib/data/settings";
-import { getSizeGuides } from "@/lib/data/content";
 import { formatPrice, PRICE_PLACEHOLDER } from "@/lib/price";
 import { BRAND_NAME, siteUrl } from "@/lib/site";
 
@@ -55,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const [product, contact, catalogue, collections, guides] = await Promise.all([getProduct(slug), getSiteContact(), getCatalogueCards(), getCollections(), getSizeGuides()]);
+  const [product, contact, catalogue, collections] = await Promise.all([getProduct(slug), getSiteContact(), getCatalogueCards(), getCollections()]);
   if (!product) notFound();
   const { card, description, fabricCare, images, sizeGuide, related, pairsWith, rating, reviews, artisan } = product;
   const { details, occasions, fabric, fabricWeight, lining, care } = product;
@@ -191,7 +190,7 @@ export default async function ProductPage({ params }: Props) {
 
               <div className="mt-7">
                 <Suspense fallback={<div className="h-40" />}>
-                  <BuyBox product={card} sizeGuide={sizeGuide} allGuides={card.department === "men" ? [...guides.filter((g) => g.department === "men"), ...guides.filter((g) => g.department !== "men")] : guides} whatsappHref={contact.whatsappHref} colourPicker={colourPicker} />
+                  <BuyBox product={card} sizeGuide={sizeGuide} guideTone={card.department === "men" ? "men" : "women"} whatsappHref={contact.whatsappHref} colourPicker={colourPicker} />
                   <TrackOnView event="view_item" id={card.id} name={card.name} priceNgn={card.priceNgn} />
                 </Suspense>
               </div>

@@ -10,7 +10,6 @@ import { knownPrice } from "@/lib/price";
 import { NotifyMe } from "./NotifyMe";
 import { Price } from "@/lib/currency";
 import type { ProductCardData } from "@/lib/data/home";
-import type { DepartmentGuide } from "@/lib/data/content";
 import type { SizeGuide } from "@/lib/data/product";
 import { toggleWishlist, useWishlist } from "@/lib/wishlist";
 import { FitFinder } from "./FitFinder";
@@ -22,14 +21,14 @@ const LOW_STOCK = 3;
 export function BuyBox({
   product,
   sizeGuide,
-  allGuides = [],
+  guideTone = "women",
   whatsappHref,
   colourPicker,
 }: {
   product: ProductCardData;
   sizeGuide: SizeGuide | null;
-  /** Every chart, this piece's department first, for the size guide panel (as on neimil.com). */
-  allGuides?: DepartmentGuide[];
+  /** Women's charts in night, men's in chestnut. Only this piece's own chart is shown (owner, 15 Dec 2026). */
+  guideTone?: "women" | "men";
   whatsappHref: string;
   /** The colourways, shown under the sizes as on the reference shop page. */
   colourPicker?: ReactNode;
@@ -242,9 +241,7 @@ export function BuyBox({
               </button>
             </div>
             <div className="flex-1 space-y-12 px-6 pt-10 pb-10 md:px-12 md:pt-14">
-              {(allGuides.length > 0 ? allGuides : [{ ...sizeGuide, department: product.department === "men" ? "men" : "women" } as DepartmentGuide]).map((g) => (
-                <SizeChart key={g.department} guide={g} tone={g.department} />
-              ))}
+              <SizeChart guide={sizeGuide} tone={guideTone} />
               <p className="text-center text-sm text-pretty text-ink-soft">
                 Not sure of your size?{" "}
                 <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="text-link">
