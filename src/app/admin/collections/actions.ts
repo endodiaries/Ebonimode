@@ -7,7 +7,7 @@ import { adminDb, isHex, isUuid, moveInList, text, uniqueSlug, type FormResult }
 import { cloudinaryServerReady, makeCutout, uploadTicket, type UploadTicket } from "@/lib/cloudinary-server";
 
 function refresh(id?: string) {
-  updateTag("collections"); // homepage, collection pages, menu
+  updateTag("collections"); // homepage, collection pages, menu, Journal
   updateTag("hero-slides"); // slides show their collection's name
   revalidatePath("/admin", "layout");
   if (id) revalidatePath(`/admin/collections/${id}`);
@@ -53,6 +53,7 @@ export async function saveCollection(_prev: FormResult, form: FormData): Promise
       is_published: shown,
       description: text(form, "description", 400) || null,
       film_note: text(form, "filmNote", 300) || null,
+      story: text(form, "story", 8000) || null,
     })
     .eq("id", id);
   if (error) return { error: "Could not save. Please try again." };

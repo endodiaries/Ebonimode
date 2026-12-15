@@ -83,6 +83,13 @@ export function CollectionDetailsForm({ c }: { c: EditableCollection }) {
           <textarea id="cd-desc" name="description" defaultValue={c.description} maxLength={400} rows={3} className="field py-3" placeholder="One or two short sentences, shown on the banner and the collection page." />
         </div>
         <div className="md:col-span-2">
+          <label htmlFor="cd-story" className={label}>
+            The story (for the Journal)
+          </label>
+          <textarea id="cd-story" name="story" defaultValue={c.story} maxLength={8000} rows={8} className="field py-3" aria-describedby="cd-story-help" placeholder="Where the collection comes from, what inspired it and how it is made." />
+          <p id="cd-story-help" className="mt-2 text-base text-ink-soft">Every shown collection has a story in the Journal. Leave a blank line between paragraphs. Until you write one, the Journal shows the few words above.</p>
+        </div>
+        <div className="md:col-span-2">
           <label htmlFor="cd-film" className={label}>
             Extra line over the film (optional)
           </label>

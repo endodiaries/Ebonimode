@@ -91,6 +91,7 @@ export type EditableCollection = {
   slug: string;
   description: string;
   filmNote: string;
+  story: string;
   themeHex: string;
   shown: boolean;
   banner: string | null;
@@ -104,7 +105,7 @@ export async function getCollectionForEdit(id: string): Promise<{ collection: Ed
   const [{ data: c }, pieces] = await Promise.all([
     db
       .from("collections")
-      .select("id,name,slug,description,film_note,theme_hex,is_published,banner_public_id,banner_video_public_id,product_collections(product_id,sort_order)")
+      .select("id,name,slug,description,story,film_note,theme_hex,is_published,banner_public_id,banner_video_public_id,product_collections(product_id,sort_order)")
       .eq("id", id)
       .maybeSingle(),
     allPieces(db),
@@ -116,6 +117,7 @@ export async function getCollectionForEdit(id: string): Promise<{ collection: Ed
     slug: string;
     description: string | null;
     film_note: string | null;
+    story: string | null;
     theme_hex: string | null;
     is_published: boolean;
     banner_public_id: string | null;
@@ -130,6 +132,7 @@ export async function getCollectionForEdit(id: string): Promise<{ collection: Ed
       slug: r.slug,
       description: r.description ?? "",
       filmNote: r.film_note ?? "",
+      story: r.story ?? "",
       themeHex: r.theme_hex ?? "#EFE6D8",
       shown: r.is_published,
       banner: r.banner_public_id,

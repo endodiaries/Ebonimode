@@ -10,7 +10,6 @@ import {
   CollectionMosaic,
   MenswearFeature,
   CollectionName,
-  Journal,
   NewsletterSection,
   OurStory,
   PhotoPair,
@@ -27,7 +26,6 @@ import {
   getCatalogueCards,
   getCollections,
   getHeroSlides,
-  getJournal,
   getReviews,
   isSoldOut,
   type HeroFigure,
@@ -145,12 +143,11 @@ function Rail({ title, heading, href, linkLabel, cards }: { title: string; headi
  * reads, so the whole page prerenders into the static shell.
  */
 export default async function HomePage() {
-  const [baseSlides, collections, catalogue, reviews, posts] = await Promise.all([
+  const [baseSlides, collections, catalogue, reviews] = await Promise.all([
     getHeroSlides(),
     getCollections(),
     getCatalogueCards(),
     getReviews(),
-    getJournal(),
   ]);
 
   // Slides with photos make the full-screen photo hero; the cut-out slideshow is used only when none have photos.
@@ -267,7 +264,6 @@ export default async function HomePage() {
       <TrustRow />
       <StatementBand />
       <Reviews count={reviews.count} latest={reviews.latest} />
-      <Journal posts={posts} />
       <NewsletterSection>
         <NewsletterForm />
       </NewsletterSection>

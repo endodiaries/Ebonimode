@@ -35,7 +35,7 @@ const DRAWER_WORLD = [
 /** Pages that appear only once they have real content (see getExplorePages). */
 const DRAWER_OPTIONAL: { key: keyof ExplorePages; label: string; href: string; note: string }[] = [
   { key: "lookbook", label: "Lookbook", href: "/lookbook", note: "Pieces styled together, ready to shop" },
-  { key: "journal", label: "Journal", href: "/journal", note: "Stories from the studio" },
+  { key: "journal", label: "Journal", href: "/journal", note: "The story behind each collection" },
   { key: "artisans", label: "Artisans", href: "/artisans", note: "The hands behind each piece" },
   { key: "reviews", label: "Reviews", href: "/reviews", note: "What customers say" },
 ];

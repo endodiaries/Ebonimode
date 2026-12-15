@@ -49,6 +49,8 @@ export type CollectionSummary = {
   filmPublicId: string | null;
   /** Optional line over the film, after the description. */
   filmNote: string | null;
+  /** The collection's story for the Journal (blank lines separate paragraphs). */
+  story: string | null;
   productCount: number;
 };
 
@@ -253,7 +255,7 @@ export async function getCollections(): Promise<CollectionSummary[]> {
   try {
     const { data, error } = await createPublicClient()
       .from("collections")
-      .select("id,name,slug,description,theme_hex,banner_public_id,banner_video_public_id,film_note,product_collections(products(status))")
+      .select("id,name,slug,description,story,theme_hex,banner_public_id,banner_video_public_id,film_note,product_collections(products(status))")
       .eq("is_published", true)
       .order("sort_order")
       .order("created_at");
@@ -267,6 +269,7 @@ export async function getCollections(): Promise<CollectionSummary[]> {
       banner_public_id: string | null;
       banner_video_public_id: string | null;
       film_note: string | null;
+      story: string | null;
       product_collections: { products: { status: string } | null }[];
     };
     return ((data ?? []) as unknown as Row[]).map((r) => ({
@@ -278,6 +281,7 @@ export async function getCollections(): Promise<CollectionSummary[]> {
       bannerPublicId: r.banner_public_id,
       filmPublicId: r.banner_video_public_id,
       filmNote: r.film_note,
+      story: r.story,
       // Only published pieces count; drafts stay hidden from shoppers.
       productCount: r.product_collections.filter((l) => l.products?.status === "published").length,
     }));
@@ -403,7 +407,7 @@ export async function getExplorePages(): Promise<ExplorePages> {
     const [lookbook, reviews, journal, artisans] = await Promise.all([
       has(db.from("looks").select("id", { count: "exact", head: true }).eq("is_published", true)),
       has(db.from("reviews").select("id", { count: "exact", head: true }).eq("status", "approved")),
-      has(db.from("blog_posts").select("id", { count: "exact", head: true }).eq("status", "published")),
+      has(db.from("collections").select("id", { count: "exact", head: true }).eq("is_published", true)),
       has(db.from("artisans").select("id", { count: "exact", head: true }).eq("is_published", true)),
     ]);
     return { lookbook, reviews, journal, artisans };

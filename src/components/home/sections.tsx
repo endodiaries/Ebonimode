@@ -283,6 +283,15 @@ export function NewsletterSection({ children }: { children: ReactNode }) {
 }
 
 /** A collection's name in the italic accent beside the plain word, as neimil sets it (owner, 13 Dec 2026). */
+/** A collection's Journal title: "The story of" with the name in the accent italic. */
+export function CollectionStoryTitle({ name }: { name: string }) {
+  return (
+    <>
+      The story of <span className="font-accent text-[1.2em] leading-none">{name}</span>
+    </>
+  );
+}
+
 export function CollectionName({ name }: { name: string }) {
   return (
     <>
