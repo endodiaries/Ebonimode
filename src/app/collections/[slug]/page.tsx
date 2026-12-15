@@ -35,7 +35,7 @@ export default async function CollectionPage({ params }: Props) {
   if (!data) notFound();
   const { collection: c, products } = data;
   const tone = readableOn(c.themeHex) === "ink" ? "text-ink" : "text-ivory";
-  const photo = HOME_MEDIA.collectionPages[c.slug]?.banner;
+  const photo = HOME_MEDIA.banners[c.slug];
   return (
     <ListingShell
       crumbs={[{ label: "Collections", href: "/collections" }, { label: c.name }]}
@@ -43,8 +43,8 @@ export default async function CollectionPage({ params }: Props) {
       products={products}
       banner={
         photo ? (
-          // After neimil.com (owner, 15 Dec 2026): a location photo with the name in the middle.
-          <DepartmentBanner centred title={<CollectionName name={c.name} />} publicId={photo.publicId} alt={photo.alt} focus={photo.focus} />
+          // After neimil.com (owner, 15 Dec 2026): a full-body location photo with the name.
+          <DepartmentBanner title={<CollectionName name={c.name} />} photo={photo} />
         ) : (
         <header className={`${tone} gutter relative overflow-hidden`} style={{ backgroundColor: c.themeHex }}>
           <div className="mx-auto grid max-w-[90rem] md:grid-cols-2">

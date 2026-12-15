@@ -170,16 +170,8 @@ export function OurStory() {
     <section className="gutter section-y">
       <div className="mx-auto grid max-w-[90rem] items-center gap-10 md:grid-cols-2 md:gap-16">
         {cloudinaryEnabled && (
-          <div className="relative aspect-[4/5] w-full overflow-hidden bg-sand md:max-w-[36rem]" data-reveal>
-            <span className="absolute inset-x-[6%] top-0 bottom-0">
-              <CldImage
-                publicId={story.publicId}
-                alt={story.alt}
-                sizes="(min-width: 768px) 34rem, 100vw"
-                // The photo is cropped at the top, so its top edge sits flush with the tile.
-                className="object-contain object-top"
-              />
-            </span>
+          <div className="relative aspect-[2/3] w-full overflow-hidden rounded-card bg-sand md:max-w-[34rem]" data-reveal>
+            <CldImage publicId={story.publicId} alt={story.alt} sizes="(min-width: 768px) 34rem, 100vw" className="object-cover" />
           </div>
         )}
         <div className={cloudinaryEnabled ? "max-w-xl" : "mx-auto max-w-3xl text-center md:col-span-2"} data-reveal>
@@ -303,10 +295,10 @@ type MosaicPhoto = { publicId: string; alt: string; href: string };
 
 function MosaicPhotoTile({ photo, sizes }: { photo: MosaicPhoto; sizes: string }) {
   return (
-    <Link href={photo.href} className="group relative block aspect-[3/4] overflow-hidden rounded-card bg-sand" data-reveal>
+    <Link href={photo.href} className="group relative block aspect-[2/3] overflow-hidden rounded-card bg-sand" data-reveal>
       {cloudinaryEnabled && (
         <span className="absolute inset-0 transition-transform duration-[900ms] ease-entrance group-hover:scale-[1.03]">
-          <CldImage publicId={photo.publicId} alt={photo.alt} sizes={sizes} className="object-cover object-top" crop={{ ratio: 4 / 3, gravity: "auto" }} />
+          <CldImage publicId={photo.publicId} alt={photo.alt} sizes={sizes} className="object-cover" />
         </span>
       )}
     </Link>
@@ -368,7 +360,7 @@ function MenswearPhoto({ photo, sizes, className }: { photo: (typeof HOME_MEDIA.
     <Link href={photo.href} className={`group relative block overflow-hidden rounded-card bg-sand ${className}`} data-reveal>
       {cloudinaryEnabled && (
         <span className="absolute inset-0 transition-transform duration-[900ms] ease-entrance group-hover:scale-[1.03]">
-          <CldImage publicId={photo.publicId} alt={photo.alt} sizes={sizes} className="object-cover object-top" />
+          <CldImage publicId={photo.publicId} alt={photo.alt} sizes={sizes} className="object-cover" />
         </span>
       )}
       <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night/55 to-transparent" aria-hidden="true" />
@@ -387,7 +379,7 @@ export function MenswearFeature({ count, note }: { count: number; note: string }
   return (
     <section aria-labelledby="menswear-h" className="gutter pt-[clamp(4rem,2.75rem+4vw,7rem)]">
       <div className="grid gap-3 md:grid-cols-[5fr_7fr]">
-        <MenswearPhoto photo={main} sizes="(min-width: 768px) 42vw, 100vw" className="order-2 aspect-[4/5] md:order-1 md:aspect-auto md:min-h-full" />
+        <MenswearPhoto photo={main} sizes="(min-width: 768px) 42vw, 100vw" className="order-2 aspect-[2/3] md:order-1 md:aspect-auto md:min-h-full" />
         <div className="contents md:order-2 md:grid md:content-start md:gap-3">
           <div className="order-1 flex min-h-[18rem] flex-col justify-end rounded-card bg-night p-8 text-ivory md:min-h-[20rem] md:p-12" data-reveal>
             <p className="label text-ivory/75 tabular-nums">
@@ -403,7 +395,7 @@ export function MenswearFeature({ count, note }: { count: number; note: string }
           </div>
           <div className="order-3 grid grid-cols-2 gap-3">
             {rest.map((p) => (
-              <MenswearPhoto key={p.publicId} photo={p} sizes="(min-width: 768px) 29vw, 50vw" className="aspect-[3/4]" />
+              <MenswearPhoto key={p.publicId} photo={p} sizes="(min-width: 768px) 29vw, 50vw" className="aspect-[2/3]" />
             ))}
           </div>
         </div>
@@ -417,12 +409,9 @@ export function PhotoPair() {
   return (
     <section aria-label="Shop by department" className="grid md:grid-cols-2">
       {HOME_MEDIA.pair.map((p) => (
-        <Link key={p.href} href={p.href} className="group relative block aspect-[4/5] overflow-hidden bg-sand md:aspect-[5/7]">
-          {cloudinaryEnabled && (
-            <Parallax amount={8}>
-              <CldImage publicId={p.publicId} alt={p.alt} sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
-            </Parallax>
-          )}
+        <Link key={p.href} href={p.href} className="group relative block aspect-[2/3] overflow-hidden bg-sand">
+          {/* The whole photo, head to feet (owner, 15 Dec 2026). */}
+          {cloudinaryEnabled && <CldImage publicId={p.publicId} alt={p.alt} sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />}
           {/* A soft shade at the foot so the ivory words read on any photo. */}
           <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night/60 to-transparent" aria-hidden="true" />
           <span className="absolute inset-x-0 bottom-0 flex flex-col items-center px-6 pb-12 text-center text-ivory md:pb-16" data-reveal>

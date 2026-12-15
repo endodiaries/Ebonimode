@@ -1566,10 +1566,12 @@ body:has(.photo-hero) .site-header[data-top] .bag-count {
   color: var(--color-ink);
 }
 
-/* Panel photo cards: tall and rounded, sized to the panel. */
+/* Panel photo cards: tall and rounded, the whole photo head to feet (owner, 15 Dec 2026). */
 .panel-card {
-  aspect-ratio: 4 / 5;
-  max-height: min(30rem, 62vh);
+  aspect-ratio: 2 / 3;
+  height: min(30rem, 62vh);
+  width: auto;
+  max-width: 100%;
 }
 
 /* Search band under the header (after balmoralrunning.com, owner 14 Dec 2026): the page dims behind it. */

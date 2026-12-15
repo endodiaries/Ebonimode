@@ -26,16 +26,16 @@ export default async function CollectionsPage() {
         <h1 className="font-display text-3xl text-balance md:text-5xl">Collections</h1>
         <ul className="mt-8 grid gap-x-3 gap-y-10 sm:grid-cols-2 md:mt-12 lg:grid-cols-3">
           {collections.map((c, i) => {
-            const tile = HOME_MEDIA.collectionPages[c.slug]?.tile;
+            const tile = HOME_MEDIA.collectionTiles[c.slug];
             const tone = readableOn(c.themeHex) === "ink" ? "text-ink" : "text-ivory";
             return (
               <li key={c.id} data-reveal style={{ "--i": i } as React.CSSProperties}>
                 <Link href={`/collections/${c.slug}`} className="group block">
-                  <span className={`${tone} relative block aspect-[3/4] overflow-hidden rounded-card`} style={{ backgroundColor: c.themeHex }}>
+                  <span className={`${tone} relative block aspect-[2/3] overflow-hidden rounded-card`} style={{ backgroundColor: c.themeHex }}>
                     {cloudinaryEnabled && (tile || c.bannerPublicId) && (
                       <span className="absolute inset-0 transition-transform duration-[900ms] ease-entrance group-hover:scale-[1.03]">
                         {tile ? (
-                          <CldImage publicId={tile.publicId} alt={tile.alt} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 48vw, 92vw" priority={i < 2} className="object-cover object-top" crop={{ ratio: 4 / 3, gravity: "auto" }} />
+                          <CldImage publicId={tile.publicId} alt={tile.alt} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 48vw, 92vw" priority={i < 2} className="object-cover" />
                         ) : (
                           <CldImage publicId={c.bannerPublicId!} alt="" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 48vw, 92vw" className="object-contain object-bottom" />
                         )}

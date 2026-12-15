@@ -369,7 +369,7 @@ function PanelCard({ href, publicId, alt, kicker, name, suffix }: { href: string
   return (
     <Link href={href} className="panel-card group relative block overflow-hidden rounded-[var(--radius-card)] bg-sand">
       {publicId && cloudinaryEnabled && (
-        <CldImage publicId={publicId} alt={alt} sizes="22rem" crop={{ ratio: 4 / 5, gravity: "auto" }} className="object-cover transition-transform duration-700 ease-entrance group-hover:scale-[1.03]" />
+        <CldImage publicId={publicId} alt={alt} sizes="22rem" className="object-cover transition-transform duration-700 ease-entrance group-hover:scale-[1.03]" />
       )}
       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/75 via-night/25 to-transparent px-5 pt-16 pb-5 text-ivory">
         <span className="label block opacity-90">{kicker}</span>

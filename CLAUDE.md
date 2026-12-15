@@ -59,6 +59,7 @@ After rejecting a magazine-style redesign, the owner chose **ofuure.com** as the
 - **Currencies:** display rates set by the owner (USD 1,400, GBP 1,800, EUR 1,500, CAD 1,000, GHS 200 naira); converted prices show as approximate (≈) and checkout charges in naira.
 - **Responsive:** checked on 24 pages at 360, 390, 768 and 1024 px with no sideways scrolling; keep it that way.
 - **Copy:** short brand lines may be written as placeholders; never invent facts. No free delivery.
+- **Photos, full body (owner, 15 Dec 2026):** every location photo shows the person head to feet: portrait frames are 2:3 (the photos' own shape), never cropped to 3:4 or 4:5; banners (Women, Men, collections, About) show a wide 16:9 version whole on larger screens (the full-body photo with its background extended by Cloudinary generative fill, saved as `site/hero/wide-IMG_…`) and the portrait whole on phones, with the page name beneath it. Use only full-body shots, and no photo twice on one page. The choices live in `src/lib/home-media.ts` and the hero slides.
 
 ### 2.0.1 neimil.com as the site-wide reference (owner, 13 Dec 2026: overrides anything above or below that conflicts)
 The owner chose **neimil.com** as the reference for the whole site (structure and mood only; never its name, logo, photos or words), and decided:

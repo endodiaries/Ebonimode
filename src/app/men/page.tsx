@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DepartmentBanner } from "@/components/shop/DepartmentBanner";
+import { HOME_MEDIA } from "@/lib/home-media";
 import { ListingShell } from "@/components/shop/ListingShell";
 import { getCatalogueCards } from "@/lib/data/home";
 
@@ -18,7 +19,7 @@ export default async function MenPage() {
       intro="Linen shirts and sets, hand-dyed Adire and handwoven Asooke."
       products={products}
       hide={["department"]}
-      banner={<DepartmentBanner title="Men" intro="Linen shirts and sets, hand-dyed Adire and handwoven Asooke." publicId="site/hero/wide-IMG_9837" alt="A man in Ebonímode menswear by a wooden lattice" />}
+      banner={<DepartmentBanner title="Men" intro="Linen shirts and sets, hand-dyed Adire and handwoven Asooke." photo={HOME_MEDIA.banners.men} />}
     />
   );
 }

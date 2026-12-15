@@ -2,17 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CldImage } from "@/components/brand/CldImage";
 import { ValuesSlider } from "@/components/content/ValuesSlider";
-import { Parallax } from "@/components/motion/Parallax";
 import { RevealObserver } from "@/components/motion/RevealObserver";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import { ABOUT_STORY, CORE_VALUES, MISSION, VISION } from "@/lib/content/brand";
+import { HOME_MEDIA } from "@/lib/home-media";
 import { BRAND_STORY } from "@/lib/site";
 
-/** A location photo not used elsewhere on the site's main pages. */
-const ABOUT_PHOTO = {
-  publicId: "site/hero/wide-IMG_9829",
-  alt: "Model in a hand-dyed Ebonímode wrap dress in a brick archway",
-};
+/** A full-body location photo not used elsewhere on the site's main pages. */
+const ABOUT_PHOTO = HOME_MEDIA.banners.about;
 
 export const metadata: Metadata = {
   title: "About",
@@ -41,16 +38,15 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Full body, nothing cut (owner, 15 Dec 2026): the wide version on larger screens, the portrait on phones. */}
       {cloudinaryEnabled && (
-        <div className="relative h-[clamp(20rem,62vw,48rem)] overflow-hidden bg-sand [&_img]:object-cover">
-          <Parallax>
-            <CldImage
-              publicId={ABOUT_PHOTO.publicId}
-              alt={ABOUT_PHOTO.alt}
-              sizes="100vw"
-              className="[object-position:50%_30%]"
-            />
-          </Parallax>
+        <div className="relative aspect-[2/3] overflow-hidden bg-sand md:aspect-video md:max-h-[100svh] md:w-full">
+          <span className="absolute inset-0 md:hidden">
+            <CldImage publicId={ABOUT_PHOTO.portrait} alt={ABOUT_PHOTO.alt} sizes="100vw" className="object-cover" />
+          </span>
+          <span className="absolute inset-0 hidden md:block">
+            <CldImage publicId={ABOUT_PHOTO.wide} alt={ABOUT_PHOTO.alt} sizes="100vw" className="object-cover" />
+          </span>
         </div>
       )}
 

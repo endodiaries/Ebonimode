@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DepartmentBanner } from "@/components/shop/DepartmentBanner";
+import { HOME_MEDIA } from "@/lib/home-media";
 import { ListingShell } from "@/components/shop/ListingShell";
 import { getCatalogueCards } from "@/lib/data/home";
 
@@ -18,7 +19,7 @@ export default async function WomenPage() {
       intro="Dresses, boubous and pant sets in hand-dyed Adire, silk and Asooke."
       products={products}
       hide={["department"]}
-      banner={<DepartmentBanner title="Women" intro="Dresses, boubous and pant sets in hand-dyed Adire, silk and Asooke." publicId="site/hero/wide-IMG_9808" alt="A woman in a hand-dyed Ebonímode piece against a brick wall" />}
+      banner={<DepartmentBanner title="Women" intro="Dresses, boubous and pant sets in hand-dyed Adire, silk and Asooke." photo={HOME_MEDIA.banners.women} />}
     />
   );
 }
