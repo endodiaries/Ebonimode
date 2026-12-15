@@ -890,6 +890,35 @@ html:has(.filter-drawer[open]) {
   }
 }
 
+/* The "Choose options" panel slides in from the right, like the bag (owner, 15 Dec 2026). */
+.quick-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(100vw, 37.5rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+.quick-drawer::backdrop {
+  background: rgb(26 19 16 / 0.45);
+}
+html:has(.quick-drawer[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quick-drawer[open] {
+    animation: bag-drawer-in 450ms var(--ease-entrance);
+  }
+  .quick-drawer[open]::backdrop {
+    animation: bag-drawer-shade 300ms ease-out;
+  }
+}
+
 /* ──────────────────────────────────────────────────────────────
    HERO AS A SERIES OF POSTERS ON WHITE (owner, 26 Nov 2026; reference: thekeshshop.com)
    Each slide shows the piece in all its colours (or a group of pieces) in front of a

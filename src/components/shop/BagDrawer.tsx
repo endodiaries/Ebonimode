@@ -30,6 +30,8 @@ export function BagDrawer() {
   useEffect(() => {
     const onAdded = (e: Event) => {
       if (pathname === "/cart" || pathname.startsWith("/checkout")) return;
+      // The "Choose options" panel says "Added" itself: do not cover it.
+      if (document.querySelector(".quick-drawer[open]")) return;
       setAdded((e as CustomEvent<Added>).detail ?? null);
       const d = ref.current;
       if (d && !d.open) d.showModal();
