@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CldImage } from "@/components/brand/CldImage";
 import { ProductRail } from "@/components/home/ProductRail";
 import { CollectionName, CollectionStoryTitle } from "@/components/home/sections";
+import { RevealObserver } from "@/components/motion/RevealObserver";
 import { ProductCard } from "@/components/product/ProductCard";
 import { cldImage, cloudinaryEnabled } from "@/lib/cloudinary";
 import { Markup, plainText } from "@/lib/content/markup";
@@ -130,6 +131,7 @@ export default async function CollectionStoryPage({ params }: Props) {
           </Link>
         </div>
       </div>
+      <RevealObserver />
     </article>
   );
 }
