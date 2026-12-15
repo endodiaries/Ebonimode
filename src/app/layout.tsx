@@ -14,7 +14,6 @@ import { getDisplayCurrencies, getExplorePages, getMenuData } from "@/lib/data/h
 import { BRAND_NAME, BRAND_STORY, siteUrl } from "@/lib/site";
 import "./globals.css";
 import { BagDrawer } from "@/components/shop/BagDrawer";
-import { QuickAddDrawer } from "@/components/shop/QuickAddDrawer";
 
 /**
  * Type, after neimil.com (owner, 14 Dec 2026): Instrument Sans for everything (headings, text,
@@ -88,7 +87,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={null}>
             <MobileTabBar />
             <BagDrawer />
-            <QuickAddDrawer />
             <ChatWithUs href={contact.whatsappHref} />
           </Suspense>
         </div>
