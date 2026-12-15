@@ -45,40 +45,55 @@ export default async function JournalPostPage({ params }: Props) {
     publisher: { "@type": "Organization", name: BRAND_NAME, logo: { "@type": "ImageObject", url: `${siteUrl}/brand/ebonimode-logo.png` } },
   };
   return (
-    <article className="pb-16 md:pb-24">
+    <article className="pt-10 pb-16 md:pt-16 md:pb-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <header className="gutter pt-12 pb-10 text-center md:pt-20">
-        <nav aria-label="Breadcrumb" className="label text-ink-soft">
-          <Link href="/journal" className="tap hover:text-ink">
-            Journal
-          </Link>
-        </nav>
-        <h1 className="font-display mx-auto mt-5 max-w-3xl text-3xl text-balance md:text-5xl">{post.title}</h1>
+      <nav aria-label="Breadcrumb" className="gutter">
+        <ol className="label flex flex-wrap justify-center gap-x-2 gap-y-1 text-ink-soft">
+          <li>
+            <Link href="/" className="tap hover:text-ink">
+              Home
+            </Link>
+            <span aria-hidden="true"> /</span>
+          </li>
+          <li>
+            <Link href="/journal" className="tap hover:text-ink">
+              Journal
+            </Link>
+            <span aria-hidden="true"> /</span>
+          </li>
+          <li aria-current="page" className="text-ink">
+            {post.title}
+          </li>
+        </ol>
+      </nav>
+      <header className="gutter pt-10 pb-10 text-center md:pt-14 md:pb-14">
+        <h1 className="font-display mx-auto max-w-[24ch] text-4xl text-balance md:text-6xl">{post.title}</h1>
         {date && (
-          <p className="mt-5 text-ink-soft">
+          <p className="mt-4 text-ink-soft tabular-nums">
             <time dateTime={post.publishedAt ?? undefined}>{date}</time>
           </p>
         )}
       </header>
       {post.cover && cloudinaryEnabled && (
         <div className="gutter">
-          <div className="relative mx-auto aspect-[3/2] max-w-[64rem] overflow-hidden bg-sand">
-            <CldImage publicId={post.cover} alt="" sizes="(min-width: 1024px) 64rem, 100vw" priority className="object-cover" />
+          {/* Full body, shown whole: a 2:3 portrait, never taller than the screen. */}
+          <div className="relative mx-auto aspect-[2/3] w-full max-w-[min(40rem,calc((100svh-6rem)*2/3))] overflow-hidden rounded-card bg-sand">
+            <CldImage publicId={post.cover} alt="" sizes="(min-width: 768px) 40rem, 100vw" priority className="object-cover" />
           </div>
         </div>
       )}
       <div className="gutter pt-10 md:pt-14">
-        <div className="mx-auto max-w-2xl text-base leading-relaxed">
-          {post.excerpt && <p className="font-editorial mb-8 text-xl leading-snug md:text-2xl">{post.excerpt}</p>}
+        <div className="mx-auto max-w-[45rem] text-pretty [&_p]:mb-6">
+          {post.excerpt && <p className="font-display text-xl leading-snug text-balance md:text-2xl">{post.excerpt}</p>}
           <Markup text={post.body} />
-          <p className="mt-14 flex flex-wrap gap-x-10 gap-y-4 border-t border-ink/10 pt-8">
-            <Link href="/journal" className="text-link label">
-              More stories
+          <div className="mt-12 flex flex-col items-center gap-6 border-t border-ink/10 pt-10">
+            <Link href="/journal" className="btn btn-outline gap-3">
+              <span aria-hidden="true">‹</span> Back to journal
             </Link>
-            <Link href="/shop" className="text-link label">
-              Shop the collection
+            <Link href="/collections" className="text-link label">
+              Explore the collections
             </Link>
-          </p>
+          </div>
         </div>
       </div>
     </article>
