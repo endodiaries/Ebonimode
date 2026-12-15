@@ -27,6 +27,20 @@ export const HOME_MEDIA = {
       { publicId: "IMG_9518", alt: "Model in the blue Eid Luxe Boubou", href: "/product/eid-luxe-boubou-blue" },
     ],
   } as Record<string, { publicId: string; alt: string; href: string }[]>,
+  /**
+   * Collection pages (owner, 15 Dec 2026, after neimil.com): the banner photo behind the name,
+   * and the tile on the Collections page. Eid Luxe has no landscape shot yet, so its portrait is cropped.
+   */
+  collectionPages: {
+    "chronicles-of-africa-eko": {
+      banner: { publicId: "site/hero/wide-IMG_9817", alt: "Model in the green Eko III Mesh Dress on a balcony", focus: "50% 30%" },
+      tile: { publicId: "IMG_9812", alt: "Model in the green Omi Eko Silk Boubou beside a balcony balustrade" },
+    },
+    "eid-luxe": {
+      banner: { publicId: "IMG_9506", alt: "Model in the pink Eid Luxe Boubou with hand-embroidered flowers", focus: "50% 22%" },
+      tile: { publicId: "IMG_9518", alt: "Model in the blue Eid Luxe Boubou" },
+    },
+  } as Record<string, { banner: { publicId: string; alt: string; focus: string }; tile: { publicId: string; alt: string } }>,
   pair: [
     { publicId: "IMG_9817", alt: "Model in a green Eko mesh dress on a balcony", title: "Women", href: "/women", linkLabel: "Shop women" },
     { publicId: "IMG_9852", alt: "Man in the NUR Linen Shirt and Josh Asooke Pants", title: "Men", href: "/men", linkLabel: "Shop men" },

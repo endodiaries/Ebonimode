@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CldImage } from "@/components/brand/CldImage";
+import { CollectionName } from "@/components/home/sections";
+import { DepartmentBanner } from "@/components/shop/DepartmentBanner";
 import { ListingShell } from "@/components/shop/ListingShell";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import { readableOn } from "@/lib/colour";
 import { getCatalogueCards, getCollections } from "@/lib/data/home";
+import { HOME_MEDIA } from "@/lib/home-media";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -32,12 +35,17 @@ export default async function CollectionPage({ params }: Props) {
   if (!data) notFound();
   const { collection: c, products } = data;
   const tone = readableOn(c.themeHex) === "ink" ? "text-ink" : "text-ivory";
+  const photo = HOME_MEDIA.collectionPages[c.slug]?.banner;
   return (
     <ListingShell
       crumbs={[{ label: "Collections", href: "/collections" }, { label: c.name }]}
       title={c.name}
       products={products}
       banner={
+        photo ? (
+          // After neimil.com (owner, 15 Dec 2026): a location photo with the name in the middle.
+          <DepartmentBanner centred title={<CollectionName name={c.name} />} publicId={photo.publicId} alt={photo.alt} focus={photo.focus} />
+        ) : (
         <header className={`${tone} gutter relative overflow-hidden`} style={{ backgroundColor: c.themeHex }}>
           <div className="mx-auto grid max-w-[90rem] md:grid-cols-2">
             <div className="py-14 md:py-24">
@@ -54,6 +62,7 @@ export default async function CollectionPage({ params }: Props) {
             )}
           </div>
         </header>
+        )
       }
     />
   );
