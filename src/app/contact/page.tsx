@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/content/ContentPage";
+import { ContactForm } from "@/components/content/ContactForm";
 import { getSiteContact } from "@/lib/data/settings";
 
 export const metadata: Metadata = {
@@ -34,20 +34,26 @@ export default async function ContactPage() {
           }).replace(/</g, "\\u003c"),
         }}
       />
-      <PageHeader label="Contact" title="We would love to hear from you" />
-      <div className="gutter pb-20 md:pb-28">
-        <ul className="mx-auto grid max-w-4xl gap-px bg-ink/10 sm:grid-cols-2">
+      {/* After neimil.com (owner, 15 Dec 2026): a centred title, the form, then the other ways to reach us. */}
+      <div className="gutter pt-12 pb-20 md:pt-20 md:pb-28">
+        <div className="mx-auto max-w-[45rem]">
+          <header className="text-center">
+            <h1 className="font-display text-4xl md:text-5xl">Contact</h1>
+            <p className="mt-5 text-pretty">We would love to hear from you. Ask us about sizing, an order or anything else.</p>
+          </header>
+          <div className="mt-10 md:mt-14">
+            <ContactForm />
+          </div>
+        </div>
+        <h2 className="sr-only">Other ways to reach us</h2>
+        <ul className="mx-auto mt-16 grid max-w-[45rem] gap-x-8 gap-y-8 border-t border-ink/15 pt-12 sm:grid-cols-2 md:mt-20">
           {ways.map((w) => (
-            <li key={w.label} className="bg-ivory p-8">
+            <li key={w.label}>
               <p className="label text-ink-soft">{w.label}</p>
-              <a
-                href={w.href}
-                className="text-link mt-3 inline-block text-lg break-words"
-                {...(w.external ? { target: "_blank", rel: "noopener" } : {})}
-              >
+              <a href={w.href} className="text-link mt-2 inline-block break-words" {...(w.external ? { target: "_blank", rel: "noopener" } : {})}>
                 {w.value}
               </a>
-              {w.note && <p className="mt-3 text-base text-ink-soft">{w.note}</p>}
+              {w.note && <p className="mt-2 text-ink-soft">{w.note}</p>}
             </li>
           ))}
         </ul>

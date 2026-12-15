@@ -13,6 +13,7 @@ export const ADMIN_GROUPS: { title: string; links: { href: string; label: string
       { href: "/admin/orders", label: "Orders" },
       { href: "/admin/customers", label: "Customers" },
       { href: "/admin/reviews", label: "Reviews" },
+      { href: "/admin/messages", label: "Messages" },
       { href: "/admin/promos", label: "Promo codes" },
       { href: "/admin/gift-cards", label: "Gift cards" },
     ],
