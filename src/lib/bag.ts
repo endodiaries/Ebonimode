@@ -111,6 +111,26 @@ export function restoreBagLine(line: BagLine, index: number): void {
 /** Empties the bag (after a confirmed payment). */
 export function clearBag(): void {
   write([]);
+  writeOrderNote("");
+}
+
+/*
+ * The bag page's "Order note", kept on this device only until checkout, where it fills the
+ * "Note for us" box (the server only ever sees it as part of the order).
+ */
+const NOTE_KEY = "ebonimode:order-note";
+export function readOrderNote(): string {
+  try {
+    return window.localStorage.getItem(NOTE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+export function writeOrderNote(note: string): void {
+  try {
+    if (note.trim()) window.localStorage.setItem(NOTE_KEY, note.slice(0, 500));
+    else window.localStorage.removeItem(NOTE_KEY);
+  } catch {}
 }
 
 export function useBag(): readonly BagLine[] {

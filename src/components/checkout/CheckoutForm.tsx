@@ -5,7 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { CldImage } from "@/components/brand/CldImage";
 import { checkGiftCard, placeOrder, type CheckoutResult } from "@/app/checkout/actions";
 import { TrackOnView } from "@/components/analytics/TrackOnView";
-import { useBag } from "@/lib/bag";
+import { readOrderNote, useBag } from "@/lib/bag";
 import { formatIn, useCurrency } from "@/lib/currency";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -395,7 +395,18 @@ export function CheckoutForm({
               <span className="font-display text-xl">Note for us</span>
               <span className="text-base text-ink-soft">(optional)</span>
             </label>
-            <textarea id="notes" name="notes" rows={3} maxLength={500} className="field min-h-24" placeholder="A gift message, or anything we should know about delivery" />
+            <textarea
+              id="notes"
+              name="notes"
+              rows={3}
+              maxLength={500}
+              className="field min-h-24"
+              placeholder="A gift message, or anything we should know about delivery"
+              // The note written on the bag page, if any.
+              ref={(el) => {
+                if (el && !el.value) el.value = readOrderNote();
+              }}
+            />
           </div>
         </div>
       </div>
