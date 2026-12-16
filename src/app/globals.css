@@ -1242,6 +1242,10 @@ html:has(.quick-drawer[open]) {
 body:has(.admin-shell) .shop-chrome {
   display: none;
 }
+/* Checkout and order confirmation (owner, 16 Dec 2026, after neimil.com): a calm page with its own header. */
+body:has(.checkout-shell) .shop-chrome {
+  display: none;
+}
 body:has(.admin-shell) {
   scroll-padding-top: 5rem;
 }
@@ -1504,7 +1508,6 @@ p.photo-hero-text {
 @media (prefers-reduced-motion: reduce) {
   .look-fade { animation: none; }
 }
-
 
 /* ──────────────────────────────────────────────────────────────
    NAVIGATION, after neimil.com (owner, 13 Dec 2026)

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TrackOnView } from "@/components/analytics/TrackOnView";
 import { Suspense } from "react";
 import { ClearBag, RecheckSoon } from "@/components/checkout/ConfirmationHelpers";
+import { CheckoutPolicies, CheckoutShell } from "@/components/checkout/CheckoutShell";
 import type { SiteContact } from "@/lib/contact";
 import { getSiteContact } from "@/lib/data/settings";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
@@ -22,14 +23,58 @@ async function verify(provider: string, reference: string): Promise<Verify> {
   }
 }
 
+/**
+ * After neimil.com (owner, 16 Dec 2026): the checkout's calm page, a mark and a short heading,
+ * then the details in outlined boxes and one clear next step.
+ */
 export default function ConfirmationPage({ searchParams }: PageProps<"/order/confirmation">) {
   return (
-    <section className="gutter mx-auto w-full max-w-2xl py-20 text-center md:py-28">
-      <Suspense fallback={<p className="text-ink-soft">Checking your payment…</p>}>
-        <Result searchParams={searchParams} />
-      </Suspense>
-    </section>
+    <CheckoutShell>
+      <section className="gutter mx-auto w-full max-w-[36rem] py-12 md:py-20">
+        <Suspense fallback={<p className="text-ink-soft">Checking your payment…</p>}>
+          <Result searchParams={searchParams} />
+        </Suspense>
+        <CheckoutPolicies />
+      </section>
+    </CheckoutShell>
   );
+}
+
+type Tone = "done" | "wait" | "stop";
+
+function Mark({ tone }: { tone: Tone }) {
+  return (
+    <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full border ${tone === "done" ? "border-ink" : "border-ink/30"}`} aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5">
+        {tone === "done" ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : tone === "wait" ? <path d="M12 7v5l3 2" /> : <path d="M12 7v6M12 16.5v.5" />}
+      </svg>
+    </span>
+  );
+}
+
+function Head({ tone, eyebrow, title }: { tone: Tone; eyebrow: string; title: string }) {
+  return (
+    <div className="flex items-center gap-4">
+      <Mark tone={tone} />
+      <div>
+        <p className="text-sm text-ink-soft tabular-nums">{eyebrow}</p>
+        <h1 className="font-display text-3xl text-balance md:text-4xl">{title}</h1>
+      </div>
+    </div>
+  );
+}
+
+function Box({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mt-6 rounded-card border border-ink/20 p-5 md:p-6">
+      <h2 className="font-display text-xl">{title}</h2>
+      <div className="mt-2 space-y-2 text-base text-pretty text-ink-soft">{children}</div>
+    </div>
+  );
+}
+
+function Actions({ children }: { children: React.ReactNode }) {
+  return <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">{children}</div>;
 }
 
 async function Result({ searchParams }: { searchParams: PageProps<"/order/confirmation">["searchParams"] }) {
@@ -40,7 +85,7 @@ async function Result({ searchParams }: { searchParams: PageProps<"/order/confir
   const attempt = Number(one(sp.attempt)) || 0;
 
   if (!/^EBM-[\w-]{1,40}$/.test(reference)) {
-    return <Message contact={await getSiteContact()} title="We could not find that order." body="If you have just paid, please check your email for a receipt, or contact us." />;
+    return <Message tone="stop" contact={await getSiteContact()} title="We could not find that order" body="If you have just paid, please check your email for a receipt, or contact us." />;
   }
 
   const [r, contact] = await Promise.all([verify(provider, reference), getSiteContact()]);
@@ -50,20 +95,28 @@ async function Result({ searchParams }: { searchParams: PageProps<"/order/confir
       <>
         <ClearBag />
         <TrackOnView event="purchase" reference={reference} valueNgn={r.valueNgn} />
-        <p className="label text-ink-soft">Order confirmed</p>
-        <h1 className="font-display mt-5 text-3xl md:text-5xl">Thank you.</h1>
-        <p className="font-editorial mt-6 text-xl">
-          {r.orderNumber ? `Your order number is ${r.orderNumber}.` : provider === "gift_card" ? "Your order is confirmed." : "Your payment is confirmed."} We will prepare it within 1 to 3 working days and let you know when it is on its way.
-        </p>
-        <p className="mt-4 text-ink-soft">{provider === "gift_card" ? "Paid with your gift card. Reference" : "Your payment reference"}: {reference}</p>
-        <p className="mt-10 flex flex-wrap justify-center gap-8">
-          <Link href="/account" className="text-link label">
-            Your account
-          </Link>
-          <Link href="/shop" className="text-link label">
+        <Head tone="done" eyebrow={r.orderNumber ? `Order ${r.orderNumber}` : "Order confirmed"} title="Thank you!" />
+        <Box title="Your order is confirmed">
+          <p>{provider === "gift_card" ? "Paid with your gift card." : "Your payment has gone through."} We will prepare your order within 1 to 3 working days and let you know when it is on its way.</p>
+        </Box>
+        <Box title="Order details">
+          {r.orderNumber && <p>Order number: <span className="text-ink tabular-nums">{r.orderNumber}</span></p>}
+          <p>
+            {provider === "gift_card" ? "Reference" : "Payment reference"}: <span className="break-all text-ink">{reference}</span>
+          </p>
+          <p>Keep these to hand if you contact us about your order.</p>
+        </Box>
+        <Actions>
+          <p className="text-base">
+            Need help?{" "}
+            <a href={contact.whatsappHref} className="text-link" target="_blank" rel="noopener">
+              Contact us
+            </a>
+          </p>
+          <Link href="/shop" className="btn">
             Continue shopping
           </Link>
-        </p>
+        </Actions>
       </>
     );
   }
@@ -72,13 +125,14 @@ async function Result({ searchParams }: { searchParams: PageProps<"/order/confir
     return (
       <>
         {attempt < 15 && <RecheckSoon attempt={attempt} />}
-        <p className="label text-ink-soft">One moment</p>
-        <h1 className="font-display mt-5 text-3xl md:text-4xl">Confirming your payment</h1>
-        <p className="mt-6 text-ink-soft" role="status">
-          {attempt < 15
-            ? "Paystack is still confirming your payment. This page will update by itself."
-            : "This is taking longer than usual. If money has left your account, your order is safe: we will confirm it by email. Questions? Contact us below."}
-        </p>
+        <Head tone="wait" eyebrow="One moment" title="Confirming your payment" />
+        <Box title={attempt < 15 ? "Almost there" : "This is taking longer than usual"}>
+          <p role="status">
+            {attempt < 15
+              ? "Paystack is still confirming your payment. This page will update by itself."
+              : "If money has left your account, your order is safe: we will confirm it by email."}
+          </p>
+        </Box>
         <Contact contact={contact} reference={reference} />
       </>
     );
@@ -87,29 +141,32 @@ async function Result({ searchParams }: { searchParams: PageProps<"/order/confir
   if (r.status === "failed" || r.status === "abandoned") {
     return (
       <>
-        <p className="label text-ink-soft">Payment not completed</p>
-        <h1 className="font-display mt-5 text-3xl md:text-4xl">Your payment did not go through</h1>
-        <p className="mt-6 text-ink-soft">Nothing has been charged, and your bag is just as you left it.</p>
-        <p className="mt-10 flex flex-wrap justify-center gap-8">
-          <Link href="/checkout" className="text-link label">
-            Try again
-          </Link>
-          <Link href="/cart" className="text-link label">
+        <Head tone="stop" eyebrow="Payment not completed" title="Your payment did not go through" />
+        <Box title="Nothing has been charged">
+          <p>Your bag is just as you left it, so you can try again whenever you are ready.</p>
+        </Box>
+        <Actions>
+          <Link href="/cart" className="text-link text-base">
             Back to bag
           </Link>
-        </p>
+          <Link href="/checkout" className="btn">
+            Try again
+          </Link>
+        </Actions>
       </>
     );
   }
 
-  return <Message contact={contact} title="We need to check this order." body="Something did not match on your payment, so we will review it and contact you. You do not need to pay again." reference={reference} />;
+  return <Message tone="stop" contact={contact} title="We need to check this order" body="Something did not match on your payment, so we will review it and contact you. You do not need to pay again." reference={reference} />;
 }
 
-function Message({ title, body, reference, contact }: { title: string; body: string; reference?: string; contact: SiteContact }) {
+function Message({ tone, title, body, reference, contact }: { tone: Tone; title: string; body: string; reference?: string; contact: SiteContact }) {
   return (
     <>
-      <h1 className="font-display text-3xl md:text-4xl">{title}</h1>
-      <p className="mt-6 text-ink-soft">{body}</p>
+      <Head tone={tone} eyebrow={reference ? `Reference ${reference}` : "Your order"} title={title} />
+      <Box title="What happens now">
+        <p>{body}</p>
+      </Box>
       <Contact contact={contact} reference={reference} />
     </>
   );
@@ -117,7 +174,7 @@ function Message({ title, body, reference, contact }: { title: string; body: str
 
 function Contact({ reference, contact }: { reference?: string; contact: SiteContact }) {
   return (
-    <p className="mt-8 text-base text-ink-soft">
+    <p className="mt-8 text-base text-pretty text-ink-soft">
       Email{" "}
       <a href={`mailto:${contact.email}${reference ? `?subject=Order ${reference}` : ""}`} className="text-link">
         {contact.email}
