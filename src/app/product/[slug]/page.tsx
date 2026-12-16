@@ -272,15 +272,25 @@ export default async function ProductPage({ params }: Props) {
       )}
 
       {categoryTiles.length > 1 && (
-        <section aria-label="Shop by category" className="gutter pb-[clamp(4rem,2.75rem+4vw,7rem)]">
+        <section aria-labelledby="pdp-categories-h" className="gutter pb-[clamp(4rem,2.75rem+4vw,7rem)]">
+          {/* Owner, 16 Dec 2026: the name and count sit on the photo, over a soft shade, instead of big names beneath. */}
+          <h2 id="pdp-categories-h" className="mb-6 font-display text-xl text-balance md:mb-8 md:text-2xl">
+            Shop by category
+          </h2>
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {categoryTiles.map((c) => (
               <li key={c.slug}>
-                <Link href={`/category/${c.slug}`} className="group block">
-                  <span className="card-studio relative block aspect-[3/4] overflow-hidden rounded-card">
+                <Link href={`/category/${c.slug}`} className="group card-studio relative block aspect-[4/5] overflow-hidden rounded-card">
+                  <span className="absolute inset-0 transition-transform duration-[900ms] ease-entrance group-hover:scale-[1.03]">
                     <ProductMedia product={c.cover} sizes="(min-width: 1024px) 24vw, 50vw" />
                   </span>
-                  <span className="font-display mt-3 block text-2xl underline-offset-4 group-hover:underline md:text-4xl">{c.name}</span>
+                  <span className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-night/60 to-transparent" aria-hidden="true" />
+                  <span className="absolute inset-x-0 bottom-0 p-4 text-ivory md:p-5">
+                    <span className="block font-display text-lg md:text-2xl">{c.name}</span>
+                    <span className="mt-0.5 block text-sm text-ivory/80 tabular-nums">
+                      {c.count} {c.count === 1 ? "piece" : "pieces"}
+                    </span>
+                  </span>
                 </Link>
               </li>
             ))}
