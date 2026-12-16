@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/content/ContentPage";
+import { Fold } from "@/components/product/ProductSections";
 import { FAQS } from "@/lib/content/brand";
 import { getShippingRates } from "@/lib/data/checkout";
 import { getSiteContact } from "@/lib/data/settings";
@@ -61,40 +61,45 @@ export default async function FaqsPage() {
           }).replace(/</g, "\\u003c"),
         }}
       />
-      <PageHeader label="Help" title="Frequently asked questions" />
-      <div className="gutter pb-20 md:pb-28">
-        <div className="mx-auto max-w-3xl space-y-14">
-          {GROUPS.map((g) => (
-            <section key={g.title}>
-              <h2 className="font-display text-xl md:text-2xl">{g.title}</h2>
-              <div className="mt-6 border-t border-ink/15">
+      {/* After neimil.com (owner, 16 Dec 2026): a centred title, then each group as a row with its name on the left and the questions folding open on the right. */}
+      <section className="gutter pt-12 pb-12 text-center md:pt-20 md:pb-20">
+        <h1 className="font-display text-3xl text-balance md:text-5xl">FAQs</h1>
+        <p className="mx-auto mt-6 max-w-[34rem] text-pretty text-ink-soft">Answers about our pieces, sizing, delivery and returns. Can&apos;t find yours? We are happy to help.</p>
+      </section>
+      <div className="gutter pb-16 md:pb-24">
+        <div className="mx-auto max-w-[90rem] space-y-14 md:space-y-20">
+          {GROUPS.map((g, i) => (
+            <section key={g.title} aria-labelledby={`faq-${i}`} className="grid gap-6 md:grid-cols-2 md:gap-12">
+              <h2 id={`faq-${i}`} className="font-display text-2xl text-balance md:text-3xl">
+                {g.title}
+              </h2>
+              <div className="border-t border-ink/15">
                 {g.items.map((f) => (
-                  <details key={f.q} className="group border-b border-ink/15">
-                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg [&::-webkit-details-marker]:hidden">
-                      {f.q}
-                      <span aria-hidden="true" className="text-2xl leading-none transition-transform duration-[var(--dur-ui)] group-open:rotate-45">
-                        +
-                      </span>
-                    </summary>
-                    <p className="pb-6 text-pretty text-ink-soft">{f.a}</p>
-                  </details>
+                  <Fold key={f.q} title={f.q}>
+                    <p className="text-ink-soft">{f.a}</p>
+                  </Fold>
                 ))}
               </div>
             </section>
           ))}
-          <p className="text-center text-ink-soft">
-            Still have a question?{" "}
-            <Link href="/contact" className="text-link">
-              Contact us
-            </Link>{" "}
-            or message us on{" "}
-            <a href={contact.whatsappHref} className="text-link" target="_blank" rel="noopener">
-              WhatsApp
-            </a>
-            .
-          </p>
         </div>
       </div>
+      <section className="gutter pb-20 md:pb-28" aria-labelledby="faq-more">
+        <div className="mx-auto max-w-[90rem] rounded-card bg-sand px-6 py-12 text-center md:py-16">
+          <h2 id="faq-more" className="font-display text-2xl text-balance md:text-3xl">
+            Still have a question?
+          </h2>
+          <p className="mx-auto mt-4 max-w-[30rem] text-pretty text-ink-soft">Send us a message and we will get back to you, or chat with us on WhatsApp.</p>
+          <p className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+            <Link href="/contact" className="btn">
+              Contact us
+            </Link>
+            <a href={contact.whatsappHref} className="text-link" target="_blank" rel="noopener">
+              Message us on WhatsApp
+            </a>
+          </p>
+        </div>
+      </section>
     </>
   );
 }
