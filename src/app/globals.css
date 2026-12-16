@@ -446,6 +446,7 @@ body {
   justify-content: center;
   min-height: 3rem;
   padding: 0.5rem 1.5rem;
+  border-radius: 9999px; /* pill, like every other button (owner, 16 Dec 2026) */
   border: 1px solid var(--hero-fg);
   background: var(--hero-bg); /* stays readable where the model passes behind */
   color: var(--hero-fg);
@@ -1424,6 +1425,7 @@ body:has(.photo-hero) .site-header[data-top] :is(svg, .wordmark-ivory) {
   justify-content: center;
   min-height: 3rem;
   padding: 0.5rem 1.75rem;
+  border-radius: 9999px; /* pill, like every other button (owner, 16 Dec 2026) */
   border: 1px solid var(--color-ivory);
   color: var(--color-ivory);
   font-size: 0.75rem;
