@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
+import type { AddressRow } from "@/components/account/AccountForms";
+import { AccountView, type Order } from "@/components/account/AccountView";
 import { isAdmin, requireUser } from "@/lib/auth";
+import { whatsappWith } from "@/lib/contact";
+import { getCatalogueCards } from "@/lib/data/home";
+import { getSiteContact } from "@/lib/data/settings";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
 
@@ -12,105 +16,84 @@ export const metadata: Metadata = {
 
 export default function AccountPage() {
   return (
-    <section className="gutter mx-auto w-full max-w-3xl py-16 md:py-24">
-      <p className="label text-ink-soft">Your account</p>
-      {/* The session is request-time data, so it streams in behind this boundary. */}
-      <Suspense fallback={<div className="mt-4 h-64 animate-pulse bg-sand" aria-hidden="true" />}>
-        <AccountDetails />
-      </Suspense>
-    </section>
+    // The session is request-time data, so the whole account streams in behind this boundary.
+    <Suspense fallback={<AccountSkeleton />}>
+      <Account />
+    </Suspense>
   );
 }
 
-async function AccountDetails() {
-  const user = await requireUser("/account");
-  const admin = await isAdmin();
-  const firstName = user.fullName?.split(" ")[0];
-
+/** Shaped like the page it stands in for: the centred greeting, then the first row. */
+function AccountSkeleton() {
   return (
-    <>
-      <h1 className="mt-4 font-display text-3xl text-balance md:text-5xl">{firstName ? `Hello, ${firstName}.` : "Hello."}</h1>
-      <dl className="mt-10 divide-y divide-ink/10 border-y border-ink/10">
-        <div className="flex flex-wrap justify-between gap-2 py-4">
-          <dt className="label self-center text-ink-soft">Name</dt>
-          <dd>{user.fullName ?? "Not set yet"}</dd>
-        </div>
-        <div className="flex flex-wrap justify-between gap-2 py-4">
-          <dt className="label self-center text-ink-soft">Email</dt>
-          <dd className="break-all">{user.email}</dd>
-        </div>
-      </dl>
-      <Suspense fallback={<div className="mt-12 h-40 animate-pulse bg-sand" aria-hidden="true" />}>
-        <Orders />
-      </Suspense>
-      <p className="mt-8">
-        <Link href="/wishlist" className="text-link label">
-          Your wishlist
-        </Link>
-      </p>
-      <div className="mt-10 flex flex-wrap items-center gap-8">
-        {admin && (
-          <Link href="/admin" className="text-link label">
-            Open admin
-          </Link>
-        )}
-        <form action={signOut}>
-          <button type="submit" className="text-link label min-h-11 cursor-pointer">
-            Sign out
-          </button>
-        </form>
+    <div aria-hidden="true" className="gutter pt-10 pb-20 md:pt-16">
+      <div className="mx-auto flex max-w-[90rem] flex-col items-center">
+        <div className="h-4 w-32 animate-pulse rounded-card bg-sand" />
+        <div className="mt-10 h-12 w-72 max-w-full animate-pulse rounded-card bg-sand" />
+        <div className="mt-8 h-11 w-[28rem] max-w-full animate-pulse rounded-full bg-sand" />
+        <div className="mt-16 h-80 w-full animate-pulse rounded-card bg-sand" />
       </div>
-    </>
+    </div>
   );
 }
 
-const STATUS: Record<string, string> = {
-  pending: "Awaiting payment",
-  paid: "Paid",
-  processing: "Being prepared",
-  shipped: "On its way",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-  refunded: "Refunded",
-};
-const naira = (n: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(n);
+async function Account() {
+  const user = await requireUser("/account");
+  const db = await createClient();
+  const [admin, auth, profile, orders, saved, addresses, catalogue, contact] =
+    await Promise.all([
+      isAdmin(),
+      db.auth.getUser(),
+      db
+        .from("profiles")
+        .select("full_name,phone")
+        .eq("id", user.id)
+        .maybeSingle(),
+      // Row-level security returns only this shopper's orders. Unpaid attempts are left out.
+      db
+        .from("orders")
+        .select(
+          "id,order_number,status,total_ngn,shipping_ngn,created_at,tracking_number,shipping_rate_name,shipping_address,order_items(product_name,colour,size,quantity,unit_price_ngn,image_public_id)",
+        )
+        .neq("status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(30),
+      db
+        .from("wishlists")
+        .select("product_id")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      db
+        .from("addresses")
+        .select(
+          "id,label,full_name,phone,line1,line2,city,state,country,postal_code,is_default",
+        )
+        .eq("user_id", user.id)
+        .order("is_default", { ascending: false })
+        .order("created_at", { ascending: false }),
+      getCatalogueCards(),
+      getSiteContact(),
+    ]);
 
-/** The shopper's own orders (RLS: only their rows are visible). Unpaid attempts are left out. */
-async function Orders() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("orders")
-    .select("id,order_number,status,total_ngn,created_at,tracking_number,order_items(product_name,size,quantity)")
-    .neq("status", "pending")
-    .order("created_at", { ascending: false })
-    .limit(20);
-  const orders = data ?? [];
+  const fullName = profile.data?.full_name ?? user.fullName ?? "";
+  const byId = new Map(catalogue.map((p) => [p.id, p]));
   return (
-    <section className="mt-12" aria-labelledby="orders-title">
-      <h2 id="orders-title" className="font-display text-xl">
-        Your orders
-      </h2>
-      {orders.length === 0 ? (
-        <p className="mt-4 text-ink-soft">You have not placed an order yet.</p>
-      ) : (
-        <ul className="mt-6 divide-y divide-ink/10 border-y border-ink/10">
-          {orders.map((o) => (
-            <li key={o.id} className="py-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-medium">Order {o.order_number}</p>
-                <p className="label text-ink-soft">{STATUS[o.status] ?? o.status}</p>
-              </div>
-              <p className="mt-1 text-base text-ink-soft">
-                {new Date(o.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric" })} · {naira(Number(o.total_ngn))}
-              </p>
-              <p className="mt-2 text-base">
-                {(o.order_items ?? []).map((i) => `${i.product_name} (${i.size}) × ${i.quantity}`).join(", ")}
-              </p>
-              {o.tracking_number && <p className="mt-1 text-base text-ink-soft">Tracking: {o.tracking_number}</p>}
-            </li>
-          ))}
-        </ul>
+    <AccountView
+      fullName={fullName}
+      phone={profile.data?.phone ?? ""}
+      email={user.email}
+      since={auth.data.user?.created_at ?? null}
+      orders={(orders.data ?? []) as unknown as Order[]}
+      saved={(saved.data ?? [])
+        .map((r) => byId.get(r.product_id as string))
+        .filter((p) => p !== undefined)}
+      addresses={(addresses.data ?? []) as AddressRow[]}
+      admin={admin}
+      whatsappHref={whatsappWith(
+        contact,
+        `Hello Ebonímode, this is ${fullName || "a customer"}. I would like some help with`,
       )}
-    </section>
+      signOut={signOut}
+    />
   );
 }
