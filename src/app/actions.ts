@@ -19,7 +19,9 @@ export async function subscribeToNewsletter(_prev: NewsletterState, formData: Fo
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address." };
   if (!(await allow("newsletter", 5, 10 * 60_000))) return { error: TOO_MANY };
 
-  const { error } = await createPublicClient().from("newsletter_subscribers").insert({ email, source: "homepage" });
+  // Where they signed up: only known values are stored.
+  const source = formData.get("source") === "footer" ? "footer" : "homepage";
+  const { error } = await createPublicClient().from("newsletter_subscribers").insert({ email, source });
   // 23505 = already subscribed. Treated as success so we never reveal who is on the list.
   if (error && error.code !== "23505") return { error: "We could not sign you up just now. Please try again." };
   return { ok: true };
