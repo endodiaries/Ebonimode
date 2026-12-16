@@ -8,7 +8,6 @@ import { ProductRail } from "@/components/home/ProductRail";
 import {
   CampaignBanner,
   CollectionMosaic,
-  MenswearFeature,
   CollectionName,
   NewsletterSection,
   OurStory,
@@ -249,12 +248,8 @@ export default async function HomePage() {
 
       <PhotoPair />
 
-      {men.length > 0 && (
-        <div>
-          <MenswearFeature count={men.length} note="Linen, Adire and Asọ́ọ̀kẹ, cut for the modern man." />
-          <Rail title="Shop menswear" href="/men" linkLabel="View all" cards={railCards(men)} />
-        </div>
-      )}
+      {/* The Menswear photo block was removed by the owner on 16 Dec 2026; the row of men's pieces stays. */}
+      {men.length > 0 && <Rail title="Shop menswear" href="/men" linkLabel="View all" cards={railCards(men)} />}
 
       {otherCollections.map((c, i) => collectionBlock(c, i % 2 === 0 ? "left" : "right"))}
 
