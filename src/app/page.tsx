@@ -14,7 +14,6 @@ import {
   StatementBand,
 } from "@/components/home/sections";
 import { CategoryRail } from "@/components/home/CategoryRail";
-import { RevealObserver } from "@/components/motion/RevealObserver";
 import { ProductCard } from "@/components/product/ProductCard";
 import { BRAND_NAME, BRAND_STORY, siteUrl } from "@/lib/site";
 import { HOME_MEDIA } from "@/lib/home-media";
@@ -254,7 +253,6 @@ export default async function HomePage() {
       <OurStory />
       <StatementBand />
       <Reviews count={reviews.count} latest={reviews.latest} />
-      <RevealObserver />
     </>
   );
 }

@@ -67,7 +67,7 @@ export default async function FaqsPage() {
         <p className="mx-auto mt-6 max-w-[34rem] text-pretty text-ink-soft">Answers about our pieces, sizing, delivery and returns. Can&apos;t find yours? We are happy to help.</p>
       </section>
       <div className="gutter pb-16 md:pb-24">
-        <div className="mx-auto max-w-[90rem] space-y-14 md:space-y-20">
+        <div className="mx-auto max-w-[90rem] space-y-14 md:space-y-20" data-reveal-children>
           {GROUPS.map((g, i) => (
             <section key={g.title} aria-labelledby={`faq-${i}`} className="grid gap-6 md:grid-cols-2 md:gap-12">
               <h2 id={`faq-${i}`} className="font-display text-2xl text-balance md:text-3xl">

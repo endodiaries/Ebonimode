@@ -26,6 +26,7 @@ function Row({
     <section
       aria-labelledby={id}
       className="grid gap-6 border-t border-ink/15 py-12 md:grid-cols-2 md:gap-12 md:py-16"
+      data-reveal
     >
       <h2 id={id} className="font-display text-2xl text-balance md:text-3xl">
         {title}

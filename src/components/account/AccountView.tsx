@@ -326,6 +326,7 @@ function Row({
       id={id}
       aria-labelledby={`${id}-title`}
       className="grid scroll-mt-24 gap-8 border-t border-ink/15 py-12 md:py-16 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-16"
+      data-reveal
     >
       <div>
         <h2

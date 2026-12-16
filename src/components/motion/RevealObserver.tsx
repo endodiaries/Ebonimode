@@ -3,11 +3,13 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-const PENDING = "[data-reveal]:not([data-revealed])";
+const PENDING = "[data-reveal]:not([data-revealed]), [data-reveal-children] > :not([data-revealed])";
 
 /**
  * Reveals every `[data-reveal]` element once as it scrolls into view (fade up, see globals.css).
- * One shared observer for the whole page; set `style={{ "--i": n }}` on siblings for the 60ms stagger.
+ * One shared observer for the whole site (it lives in the root layout). `data-reveal-children` on a
+ * list or column reveals each of its children in turn, for rows of text on the content pages.
+ * Set `style={{ "--i": n }}` on siblings for the 60ms stagger.
  * Elements added later (a tab switching a row's cards, "Load more") are picked up as they arrive.
  */
 export function RevealObserver() {

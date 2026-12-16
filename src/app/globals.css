@@ -225,7 +225,8 @@ body {
     line-height: 1.2;
     cursor: pointer;
     transition: background-color var(--dur-ui) var(--ease-entrance),
-      border-color var(--dur-ui) var(--ease-entrance), color var(--dur-ui) var(--ease-entrance);
+      border-color var(--dur-ui) var(--ease-entrance), color var(--dur-ui) var(--ease-entrance),
+      transform var(--dur-micro) var(--ease-entrance);
   }
   .btn:hover {
     background: var(--color-emerald);
@@ -490,16 +491,31 @@ body {
 /* Scroll reveal: fade up 24px, 60ms stagger, once. Only hides content when
    scripting is on, so nothing is ever lost without JavaScript. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  [data-reveal] {
+  [data-reveal],
+  [data-reveal-children] > * {
     opacity: 0;
     transform: translate3d(0, 24px, 0);
     transition: opacity var(--dur-section) var(--ease-entrance), transform 700ms var(--ease-entrance);
     transition-delay: calc(var(--i, 0) * 60ms);
   }
-  [data-reveal][data-revealed] {
+  [data-reveal][data-revealed],
+  [data-reveal-children] > [data-revealed] {
     opacity: 1;
     transform: none;
   }
+}
+
+/* In-page links (Delivery, Returns, Women, Men, account sections) glide instead of jumping.
+   Next.js switches this off for page changes (data-scroll-behavior on <html>). */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Buttons give a little as they are pressed. */
+:is(.btn, .photo-hero-btn, .hero-btn):active {
+  transform: scale(0.98);
 }
 
 /* Skeleton shimmer in the logo's strata colours */
@@ -1437,7 +1453,8 @@ body:has(.photo-hero) .site-header[data-top] :is(svg, .wordmark-ivory) {
   white-space: nowrap;
   transition:
     background-color var(--dur-micro) ease,
-    color var(--dur-micro) ease;
+    color var(--dur-micro) ease,
+    transform var(--dur-micro) ease;
 }
 .photo-hero-btn-solid,
 .photo-hero-btn:hover {

@@ -46,7 +46,7 @@ export default async function ContactPage() {
           </div>
         </div>
         <h2 className="sr-only">Other ways to reach us</h2>
-        <ul className="mx-auto mt-16 grid max-w-[45rem] gap-x-8 gap-y-8 border-t border-ink/15 pt-12 sm:grid-cols-2 md:mt-20">
+        <ul className="mx-auto mt-16 grid max-w-[45rem] gap-x-8 gap-y-8 border-t border-ink/15 pt-12 sm:grid-cols-2 md:mt-20" data-reveal-children>
           {ways.map((w) => (
             <li key={w.label}>
               <p className="label text-ink-soft">{w.label}</p>

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CldImage } from "@/components/brand/CldImage";
 import { ValuesSlider } from "@/components/content/ValuesSlider";
-import { RevealObserver } from "@/components/motion/RevealObserver";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import { ABOUT_STORY, CORE_VALUES, MISSION, VISION } from "@/lib/content/brand";
 import { HOME_MEDIA } from "@/lib/home-media";
@@ -40,7 +39,7 @@ export default function AboutPage() {
 
       {/* Full body, nothing cut (owner, 15 Dec 2026): the wide version on larger screens, the portrait on phones. */}
       {cloudinaryEnabled && (
-        <div className="relative aspect-[2/3] overflow-hidden bg-sand md:aspect-video md:max-h-[100svh] md:w-full">
+        <div className="relative aspect-[2/3] overflow-hidden bg-sand md:aspect-video md:max-h-[100svh] md:w-full" data-parallax>
           <span className="absolute inset-0 md:hidden">
             <CldImage publicId={ABOUT_PHOTO.portrait} alt={ABOUT_PHOTO.alt} sizes="100vw" className="object-cover" />
           </span>
@@ -92,7 +91,6 @@ export default function AboutPage() {
           </p>
         </div>
       </section>
-      <RevealObserver />
     </>
   );
 }

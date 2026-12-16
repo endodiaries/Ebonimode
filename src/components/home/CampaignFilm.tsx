@@ -62,7 +62,7 @@ export function CampaignFilm({
   return (
     <section className="gutter pt-[clamp(4rem,2.75rem+4vw,7rem)]" aria-label={`${title}: the campaign film`}>
       <div className="grid gap-3 md:grid-cols-2">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-night">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-night" data-zoom>
           <video
             ref={ref}
             className="absolute inset-0 h-full w-full object-cover"

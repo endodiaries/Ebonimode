@@ -42,7 +42,7 @@ export default async function ArtisansPage() {
         </section>
       ) : (
         <div className="gutter pb-20 md:pb-28">
-          <div className="mx-auto max-w-[90rem] divide-y divide-ink/15 border-t border-ink/15">
+          <div className="mx-auto max-w-[90rem] divide-y divide-ink/15 border-t border-ink/15" data-reveal-children>
             {artisans.map((a) => (
               <section
                 key={a.slug}

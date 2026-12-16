@@ -13,7 +13,7 @@ export function LegalPage({ title, updated, sections }: { title: string; updated
         <p className="mt-6 text-ink-soft">Last updated {updated}</p>
       </header>
       <div className="gutter pb-20 md:pb-28">
-        <div className="mx-auto max-w-[47rem] divide-y divide-ink/15 border-t border-ink/15">
+        <div className="mx-auto max-w-[47rem] divide-y divide-ink/15 border-t border-ink/15" data-reveal-children>
           <nav aria-labelledby="legal-contents" className="py-10 md:py-12">
             <h2 id="legal-contents" className="text-base font-semibold">
               Contents

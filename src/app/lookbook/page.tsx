@@ -35,7 +35,7 @@ export default async function LookbookPage() {
         </section>
       ) : (
         <div className="gutter pb-20 md:pb-28">
-          <div className="mx-auto max-w-[90rem] divide-y divide-ink/15 border-t border-ink/15">
+          <div className="mx-auto max-w-[90rem] divide-y divide-ink/15 border-t border-ink/15" data-reveal-children>
             {looks.map((look) => (
               <section
                 key={look.slug}

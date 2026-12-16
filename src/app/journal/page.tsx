@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CldImage } from "@/components/brand/CldImage";
 import { CollectionStoryTitle } from "@/components/home/sections";
-import { RevealObserver } from "@/components/motion/RevealObserver";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import { getCollections } from "@/lib/data/home";
 import { HOME_MEDIA } from "@/lib/home-media";
@@ -38,7 +37,7 @@ export default async function JournalPage() {
               return (
                 <li key={c.id} data-reveal style={{ "--i": i } as React.CSSProperties}>
                   <Link href={`/journal/${c.slug}`} className="group block text-center">
-                    <span className="relative block aspect-[2/3] overflow-hidden rounded-card" style={{ backgroundColor: c.themeHex }}>
+                    <span className="relative block aspect-[2/3] overflow-hidden rounded-card" style={{ backgroundColor: c.themeHex }} data-zoom>
                       {cloudinaryEnabled && (tile || c.bannerPublicId) && (
                         <span className="absolute inset-0 transition-transform duration-[900ms] ease-entrance group-hover:scale-[1.03]">
                           {tile ? (
@@ -59,7 +58,6 @@ export default async function JournalPage() {
           </ul>
         )}
       </div>
-      <RevealObserver />
     </div>
   );
 }

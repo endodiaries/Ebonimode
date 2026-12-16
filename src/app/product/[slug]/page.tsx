@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BuyBox } from "@/components/product/BuyBox";
 import { Gallery } from "@/components/product/Gallery";
-import { RevealObserver } from "@/components/motion/RevealObserver";
 import { ProductCard, ProductMedia } from "@/components/product/ProductCard";
 import { Fold, ProductSections } from "@/components/product/ProductSections";
 import { ProductRail } from "@/components/home/ProductRail";
@@ -280,7 +279,7 @@ export default async function ProductPage({ params }: Props) {
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {categoryTiles.map((c) => (
               <li key={c.slug}>
-                <Link href={`/category/${c.slug}`} className="group card-studio relative block aspect-[4/5] overflow-hidden rounded-card">
+                <Link href={`/category/${c.slug}`} className="group card-studio relative block aspect-[4/5] overflow-hidden rounded-card" data-zoom>
                   <span className="absolute inset-0 transition-transform duration-[900ms] ease-entrance group-hover:scale-[1.03]">
                     <ProductMedia product={c.cover} sizes="(min-width: 1024px) 24vw, 50vw" />
                   </span>
@@ -297,7 +296,6 @@ export default async function ProductPage({ params }: Props) {
           </ul>
         </section>
       )}
-      <RevealObserver />
     </>
   );
 }

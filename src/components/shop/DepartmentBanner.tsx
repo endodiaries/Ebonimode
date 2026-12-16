@@ -13,7 +13,7 @@ export function DepartmentBanner({ title, intro, photo, as = "h1" }: { title?: R
   const Heading = as;
   return (
     <header className="photo-hero relative">
-      <div className="relative aspect-[2/3] overflow-hidden bg-sand md:aspect-video md:max-h-[100svh] md:w-full">
+      <div className="relative aspect-[2/3] overflow-hidden bg-sand md:aspect-video md:max-h-[100svh] md:w-full" data-parallax>
         {cloudinaryEnabled && (
           <>
             <span className="absolute inset-0 md:hidden">
@@ -30,7 +30,7 @@ export function DepartmentBanner({ title, intro, photo, as = "h1" }: { title?: R
       {title && (
         // One heading: beneath the photo in ink on phones, over its foot in ivory on larger screens.
         <div className="gutter pt-6 md:absolute md:[text-shadow:0_1px_14px_rgb(20_14_11/0.45)] md:inset-x-0 md:bottom-0 md:pt-0 md:pb-[clamp(2.5rem,1.5rem+4vw,5rem)] md:text-ivory">
-          <div className="mx-auto max-w-[90rem]">
+          <div className="mx-auto max-w-[90rem]" data-drift>
             <Heading className="max-w-[24ch] font-display text-4xl text-balance md:text-6xl">{title}</Heading>
             {intro && <p className="mt-3 max-w-md text-pretty md:mt-4 md:text-lg">{intro}</p>}
           </div>

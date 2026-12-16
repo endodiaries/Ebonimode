@@ -96,7 +96,7 @@ export default async function ReviewsPage() {
                 before it appears.
               </p>
             </aside>
-            <ul className="divide-y divide-ink/15 border-y border-ink/15">
+            <ul className="divide-y divide-ink/15 border-y border-ink/15" data-reveal-children>
               {reviews.map((r) => (
                 <li
                   key={r.id}

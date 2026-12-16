@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { CldImage } from "@/components/brand/CldImage";
 import { ProductRail } from "@/components/home/ProductRail";
 import { CollectionName, CollectionStoryTitle } from "@/components/home/sections";
-import { RevealObserver } from "@/components/motion/RevealObserver";
 import { ProductCard } from "@/components/product/ProductCard";
 import { cldImage, cloudinaryEnabled } from "@/lib/cloudinary";
 import { Markup, plainText } from "@/lib/content/markup";
@@ -89,7 +88,7 @@ export default async function CollectionStoryPage({ params }: Props) {
       {cloudinaryEnabled && banner ? (
         <div className="gutter">
           {/* Full body, shown whole: the portrait on phones, the wide version on larger screens. */}
-          <div className="relative mx-auto aspect-[2/3] max-w-[80rem] overflow-hidden rounded-card bg-sand md:aspect-video">
+          <div className="relative mx-auto aspect-[2/3] max-w-[80rem] overflow-hidden rounded-card bg-sand md:aspect-video" data-zoom>
             <span className="absolute inset-0 md:hidden">
               <CldImage publicId={banner.portrait} alt={banner.alt} sizes="100vw" priority className="object-cover" />
             </span>
@@ -102,7 +101,7 @@ export default async function CollectionStoryPage({ params }: Props) {
         cloudinaryEnabled &&
         tile && (
           <div className="gutter">
-            <div className="relative mx-auto aspect-[2/3] w-full max-w-[min(40rem,calc((100svh-6rem)*2/3))] overflow-hidden rounded-card bg-sand">
+            <div className="relative mx-auto aspect-[2/3] w-full max-w-[min(40rem,calc((100svh-6rem)*2/3))] overflow-hidden rounded-card bg-sand" data-zoom>
               <CldImage publicId={tile.publicId} alt={tile.alt} sizes="(min-width: 768px) 40rem, 100vw" priority className="object-cover" />
             </div>
           </div>
@@ -131,7 +130,6 @@ export default async function CollectionStoryPage({ params }: Props) {
           </Link>
         </div>
       </div>
-      <RevealObserver />
     </article>
   );
 }

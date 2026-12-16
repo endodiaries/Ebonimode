@@ -79,7 +79,7 @@ export default async function ShippingReturnsPage() {
       </section>
 
       <div className="gutter pb-20 md:pb-28">
-        <div className={COLUMN}>
+        <div className={COLUMN} data-reveal-children>
           <Section title="Delivery & shipping policy" id="delivery">
             <h3 className={H3}>Order processing</h3>
             {SHIPPING_POLICY.processing.map((p) => (

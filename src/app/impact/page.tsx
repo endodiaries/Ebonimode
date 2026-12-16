@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CldImage } from "@/components/brand/CldImage";
-import { RevealObserver } from "@/components/motion/RevealObserver";
 import { cloudinaryEnabled } from "@/lib/cloudinary";
 import { CORE_VALUES, FAQS } from "@/lib/content/brand";
 import { HOME_MEDIA } from "@/lib/home-media";
@@ -36,7 +35,7 @@ export default function ImpactPage() {
 
       {/* Full body, nothing cut: the wide version on larger screens, the portrait on phones. */}
       {cloudinaryEnabled && (
-        <div className="relative aspect-[2/3] overflow-hidden bg-sand md:aspect-video md:max-h-[100svh] md:w-full">
+        <div className="relative aspect-[2/3] overflow-hidden bg-sand md:aspect-video md:max-h-[100svh] md:w-full" data-parallax>
           <span className="absolute inset-0 md:hidden">
             <CldImage publicId={PHOTO.portrait} alt={PHOTO.alt} sizes="100vw" className="object-cover" />
           </span>
@@ -73,7 +72,6 @@ export default function ImpactPage() {
           </div>
         </section>
       )}
-      <RevealObserver />
     </>
   );
 }

@@ -170,7 +170,7 @@ export function OurStory() {
     <section className="gutter section-y">
       <div className="mx-auto grid max-w-[90rem] items-center gap-10 md:grid-cols-2 md:gap-16">
         {cloudinaryEnabled && (
-          <div className="relative aspect-[2/3] w-full overflow-hidden rounded-card bg-sand md:max-w-[34rem]" data-reveal>
+          <div className="relative aspect-[2/3] w-full overflow-hidden rounded-card bg-sand md:max-w-[34rem]" data-reveal data-zoom>
             <CldImage publicId={story.publicId} alt={story.alt} sizes="(min-width: 768px) 34rem, 100vw" className="object-cover" />
           </div>
         )}
@@ -304,7 +304,7 @@ type MosaicPhoto = { publicId: string; alt: string; href: string };
 
 function MosaicPhotoTile({ photo, sizes }: { photo: MosaicPhoto; sizes: string }) {
   return (
-    <Link href={photo.href} className="group relative block aspect-[2/3] overflow-hidden rounded-card bg-sand" data-reveal>
+    <Link href={photo.href} className="group relative block aspect-[2/3] overflow-hidden rounded-card bg-sand" data-reveal data-zoom>
       {cloudinaryEnabled && (
         <span className="absolute inset-0 transition-transform duration-[900ms] ease-entrance group-hover:scale-[1.03]">
           <CldImage publicId={photo.publicId} alt={photo.alt} sizes={sizes} className="object-cover" />
@@ -436,7 +436,7 @@ export function PhotoPair() {
   return (
     <section aria-label="Shop by department" className="grid md:grid-cols-2">
       {HOME_MEDIA.pair.map((p) => (
-        <Link key={p.href} href={p.href} className="group relative block aspect-[2/3] overflow-hidden bg-sand">
+        <Link key={p.href} href={p.href} className="group relative block aspect-[2/3] overflow-hidden bg-sand" data-parallax>
           {/* The whole photo, head to feet (owner, 15 Dec 2026). */}
           {cloudinaryEnabled && <CldImage publicId={p.publicId} alt={p.alt} sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />}
           {/* A soft shade at the foot so the ivory words read on any photo. */}

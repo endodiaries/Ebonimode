@@ -39,7 +39,7 @@ export default async function SizeGuidePage() {
         )}
       </section>
       <div className="gutter pb-16 md:pb-24">
-        <div className="mx-auto max-w-[47rem] space-y-16 border-t border-ink/15 pt-12 md:pt-16">
+        <div className="mx-auto max-w-[47rem] space-y-16 border-t border-ink/15 pt-12 md:pt-16" data-reveal-children>
           {guides.map((g) => (
             <SizeChart
               key={g.department}

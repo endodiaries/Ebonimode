@@ -5,6 +5,8 @@ import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ChatWithUs } from "@/components/layout/ChatWithUs";
+import { RevealObserver } from "@/components/motion/RevealObserver";
+import { ScrollMotion } from "@/components/motion/ScrollMotion";
 import { getSiteContact } from "@/lib/data/settings";
 import { WishlistSync } from "@/components/account/WishlistSync";
 import { Analytics } from "@/components/analytics/Analytics";
@@ -66,7 +68,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [menu, currencies, explore, contact] = await Promise.all([getMenuData(), getDisplayCurrencies(), getExplorePages(), getSiteContact()]);
   return (
-    <html lang="en-NG" className={`${instrumentSans.variable} ${cormorant.variable}`}>
+    <html lang="en-NG" data-scroll-behavior="smooth" className={`${instrumentSans.variable} ${cormorant.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -92,6 +94,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <ChatWithUs href={contact.whatsappHref} />
           </Suspense>
         </div>
+        {/* Site-wide motion: fade-ins on scroll and the drifting, settling photos. */}
+        <Suspense fallback={null}>
+          <RevealObserver />
+          <ScrollMotion />
+        </Suspense>
         <WishlistSync />
         <Analytics />
         <ServiceWorker />
