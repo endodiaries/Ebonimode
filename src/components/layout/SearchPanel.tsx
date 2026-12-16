@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { getSearchCatalogue } from "@/app/search-actions";
 import { CloseIcon } from "@/components/icons";
@@ -13,7 +14,7 @@ const quiet = "cursor-pointer underline-offset-4 hover:underline hover:text-ink"
 /**
  * Search, after balmoralrunning.com: a band drops down under the header with one underlined
  * field ("Search by keyword") and a plain "Search" beside it. Results appear in the band as
- * you type, so there is no separate search page. The catalogue loads the first time it opens.
+ * you type; pressing Search opens the results page (/search). The catalogue loads the first time it opens.
  */
 export function SearchPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [products, setProducts] = useState<ProductCardData[] | null>(null);
@@ -23,6 +24,7 @@ export function SearchPanel({ open, onClose }: { open: boolean; onClose: () => v
   const input = useRef<HTMLInputElement>(null);
   const recentRaw = useSyncExternalStore(subscribeRecent, readRecentRaw, () => "[]");
   const recent = useMemo(() => parseRecent(recentRaw), [recentRaw]);
+  const router = useRouter();
 
   useEffect(() => {
     if (!open) return;
@@ -71,8 +73,12 @@ export function SearchPanel({ open, onClose }: { open: boolean; onClose: () => v
             className="mx-auto flex max-w-[46rem] items-center gap-3 border-b border-ink transition-colors focus-within:border-emerald"
             onSubmit={(e) => {
               e.preventDefault();
-              rememberSearch(q);
-              input.current?.blur();
+              const term = q.trim();
+              if (!term) return;
+              // Pressing Search opens the full results page, with Filters and sorting.
+              rememberSearch(term);
+              onClose();
+              router.push(`/search?q=${encodeURIComponent(term)}`);
             }}
           >
             <label htmlFor="site-search" className="sr-only">
