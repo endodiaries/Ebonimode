@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <AuthShell title="Create an account" deck="Save your favourites and track your orders.">
+    <AuthShell tab="create" title="Create an account" deck="Welcome to Ebonímode.">
       <SignUpForm />
     </AuthShell>
   );
