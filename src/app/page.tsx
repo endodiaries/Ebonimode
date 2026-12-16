@@ -14,7 +14,6 @@ import {
   PhotoPair,
   Reviews,
   StatementBand,
-  TrustRow,
 } from "@/components/home/sections";
 import { CategoryRail } from "@/components/home/CategoryRail";
 import { RevealObserver } from "@/components/motion/RevealObserver";
@@ -256,7 +255,6 @@ export default async function HomePage() {
       <CategoryRail groups={categoryGroups} />
 
       <OurStory />
-      <TrustRow />
       <StatementBand />
       <Reviews count={reviews.count} latest={reviews.latest} />
       <NewsletterSection>
