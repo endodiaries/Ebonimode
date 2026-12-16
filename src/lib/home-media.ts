@@ -38,6 +38,7 @@ export const HOME_MEDIA = {
     women: { wide: "site/hero/wide-IMG_9823", portrait: "IMG_9823", alt: "Model in the Eko I Ayo Silk Handkerchief Skirt in a pink brick archway" },
     men: { wide: "site/hero/wide-IMG_7441", portrait: "IMG_7441", alt: "Man in a hand-dyed navy shirt and white trousers before wooden lattice doors" },
     shop: { wide: "site/hero/wide-IMG_9805", portrait: "IMG_9805", alt: "Model in a blue and white hand-dyed piece in a brick archway hung with ivy" },
+    impact: { wide: "site/hero/wide-IMG_9856", portrait: "IMG_9856", alt: "Man in the Yemi Linen Shirt and striped trousers before an arched door" },
     about: { wide: "site/hero/wide-IMG_9828", portrait: "IMG_9828", alt: "Model in the blue Eja Eko Silk Boubou against a stone wall" },
     "chronicles-of-africa-eko": { wide: "site/hero/wide-IMG_9827", portrait: "IMG_9827", alt: "Model in the blue Eja Eko Silk Boubou under stone arches" },
     "eid-luxe": { wide: "site/hero/wide-IMG_9518", portrait: "IMG_9518", alt: "Model in the blue Eid Luxe Boubou" },
