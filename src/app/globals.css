@@ -580,6 +580,49 @@ body {
 ::view-transition-new(site-header) {
   animation: none;
 }
+/* Sign in <-> Create account: the switch stays, its underline glides, the form slides sideways. */
+::view-transition-group(auth-switch) {
+  animation-duration: var(--dur-ui);
+}
+::view-transition-group(auth-underline) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-entrance);
+}
+::view-transition-old(.auth-forward),
+::view-transition-old(.auth-back) {
+  animation: var(--dur-micro) var(--ease-exit) both vt-fade-out, 400ms var(--ease-entrance) both vt-slide-out;
+}
+::view-transition-new(.auth-forward),
+::view-transition-new(.auth-back) {
+  animation: var(--dur-ui) var(--ease-entrance) 120ms both vt-fade-in, 450ms var(--ease-entrance) both vt-slide-in;
+}
+::view-transition-old(.auth-forward) {
+  --auth-out: -40px;
+}
+::view-transition-new(.auth-forward) {
+  --auth-in: 40px;
+}
+::view-transition-old(.auth-back) {
+  --auth-out: 40px;
+}
+::view-transition-new(.auth-back) {
+  --auth-in: -40px;
+}
+@keyframes vt-slide-out {
+  to {
+    translate: var(--auth-out) 0;
+  }
+}
+@keyframes vt-slide-in {
+  from {
+    translate: var(--auth-in) 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes vt-fade-out {
   to {
     opacity: 0;

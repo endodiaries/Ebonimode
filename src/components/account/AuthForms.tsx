@@ -89,24 +89,31 @@ export function AuthSwitch({ current }: { current: "sign-in" | "create" }) {
     { key: "create", label: "Create account", href: `/account/create${query}` },
   ] as const;
   return (
-    <nav aria-label="Sign in or create an account" className="flex justify-center gap-8 border-b border-ink/15">
+    <nav
+      aria-label="Sign in or create an account"
+      className="flex justify-center gap-8 border-b border-ink/15"
+      style={{ viewTransitionName: "auth-switch" }}
+    >
       {tabs.map((t) => {
         const active = t.key === current;
         return (
           <Link
             key={t.key}
             href={t.href}
+            // Create account sits to the right: going there slides forward, coming back slides back.
+            transitionTypes={[t.key === "create" ? "auth-forward" : "auth-back"]}
             aria-current={active ? "page" : undefined}
-            className={`-mb-px border-b-2 pb-3 font-display text-2xl whitespace-nowrap transition-colors duration-150 ${
-              active ? "border-ink text-ink" : "border-transparent text-ink-soft hover:text-ink"
+            className={`relative pb-3 font-display text-2xl whitespace-nowrap transition-colors duration-150 ${
+              active ? "text-ink" : "text-ink-soft hover:text-ink"
             }`}
           >
             {t.label}
+            {/* One underline shared by both pages, so it glides from one tab to the other. */}
+            {active && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-ink" style={{ viewTransitionName: "auth-underline" }} aria-hidden="true" />}
           </Link>
         );
       })}
-    </nav>
-  );
+    </nav>  );
 }
 
 function Notice({ state, extraError }: { state: AuthState; extraError?: string }) {
