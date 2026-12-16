@@ -6,7 +6,7 @@ import { subscribeToNewsletter, type NewsletterState } from "@/app/actions";
 
 const initial: NewsletterState = {};
 
-/** The footer's newsletter sign-up, after neimil.com: one white box with the email and Subscribe inside it. */
+/** The footer's newsletter sign-up: one outlined box with the email and Subscribe inside it, on white. */
 export function FooterNewsletter() {
   const [state, action, pending] = useActionState(
     subscribeToNewsletter,
@@ -16,15 +16,15 @@ export function FooterNewsletter() {
 
   if (state.ok) {
     return (
-      <p role="status" className="mt-6 text-ivory">
+      <p role="status" className="mt-6 text-ink">
         Thank you. You are on the list.
       </p>
     );
   }
   return (
-    <form action={action} noValidate className="mt-6 max-w-md">
+    <form action={action} noValidate className="mx-auto mt-6 max-w-md text-left">
       <input type="hidden" name="source" value="footer" />
-      <div className="flex min-h-12 items-center rounded-card bg-white text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-emerald">
+      <div className="flex min-h-12 items-center rounded-card border border-ink/25 bg-white text-ink focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-emerald">
         <label htmlFor={`${id}-email`} className="sr-only">
           Email address
         </label>
@@ -58,15 +58,15 @@ export function FooterNewsletter() {
       <p
         id={`${id}-error`}
         role="alert"
-        className="mt-2 min-h-5 text-sm text-blush"
+        className="mt-2 min-h-5 text-sm text-crimson"
       >
         {state.error}
       </p>
-      <p id={`${id}-consent`} className="text-sm text-pretty text-ivory/60">
+      <p id={`${id}-consent`} className="text-center text-sm text-pretty text-ink-soft">
         Unsubscribe at any time. See our{" "}
         <Link
           href="/privacy"
-          className="underline underline-offset-2 hover:text-ivory"
+          className="underline underline-offset-2 hover:text-ink"
         >
           privacy policy
         </Link>
