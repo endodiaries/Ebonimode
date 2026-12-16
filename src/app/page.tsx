@@ -194,9 +194,8 @@ export default async function HomePage() {
         {c.filmPublicId ? (
           <CampaignFilm
             publicId={c.filmPublicId}
-            kicker={c.productCount > 0 ? pieces(c.productCount) : undefined}
             title={c.name}
-            lines={[c.description, c.filmNote].filter((l): l is string => Boolean(l))}
+            line={c.filmNote ?? (photos.length < 2 ? c.description ?? undefined : undefined)}
             href={`/collections/${c.slug}`}
             linkLabel="Shop the collection"
           />
@@ -216,7 +215,7 @@ export default async function HomePage() {
           )
         )}
         <Rail title={c.name} heading={<CollectionName name={c.name} />} href={`/collections/${c.slug}`} linkLabel="Shop the collection" cards={cards} />
-        <CollectionMosaic name={c.name} slug={c.slug} description={c.description} photos={photos} />
+        <CollectionMosaic name={c.name} slug={c.slug} description={c.description} count={c.productCount} photos={photos} />
       </div>
     );
   };

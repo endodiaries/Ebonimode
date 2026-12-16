@@ -267,7 +267,7 @@ export default async function ProductPage({ params }: Props) {
 
       {collection && (
         <div className="pt-[clamp(3rem,2rem+3vw,5rem)]">
-          <CollectionMosaic name={collection.name} slug={collection.slug} description={collection.description} photos={HOME_MEDIA.mosaics[collection.slug]} />
+          <CollectionMosaic name={collection.name} slug={collection.slug} description={collection.description} titled photos={HOME_MEDIA.mosaics[collection.slug]} />
         </div>
       )}
 

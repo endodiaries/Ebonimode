@@ -7,22 +7,22 @@ import { PauseIcon, PlayIcon } from "@/components/icons";
 const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
 /**
- * A campaign film beside the collection's words. The film plays muted and looped only
- * while it is on screen; it never autoplays with reduced motion or Save-Data on, and a
- * visible button pauses it (anything moving longer than five seconds needs one).
+ * A collection's campaign film (owner, 16 Dec 2026, after neimil.com): the upright film in a
+ * rounded frame beside a dark tile with a short line and a link, like the collection mosaic. The collection's name is
+ * not repeated here; the row of pieces beneath carries it. The film plays muted and looped only
+ * while it is on screen; it never autoplays with reduced motion or Save-Data on, and a round
+ * button pauses it (anything moving longer than five seconds needs one).
  */
 export function CampaignFilm({
   publicId,
-  kicker,
   title,
-  lines,
+  line,
   href,
   linkLabel,
 }: {
   publicId: string;
-  kicker?: string;
   title: string;
-  lines: string[];
+  line?: string;
   href: string;
   linkLabel: string;
 }) {
@@ -32,8 +32,12 @@ export function CampaignFilm({
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const saveData =
+      (navigator as Navigator & { connection?: { saveData?: boolean } })
+        .connection?.saveData === true;
     if (reduce || saveData) return; // the poster shows; the play button still works
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -56,13 +60,13 @@ export function CampaignFilm({
   };
 
   return (
-    <section className="bg-sand" aria-label={title}>
-      <div className="mx-auto grid max-w-[96rem] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="relative aspect-[4/5] overflow-hidden bg-ink md:aspect-auto md:min-h-[44rem]">
+    <section className="gutter pt-[clamp(4rem,2.75rem+4vw,7rem)]" aria-label={`${title}: the campaign film`}>
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-night">
           <video
             ref={ref}
             className="absolute inset-0 h-full w-full object-cover"
-            poster={`${base}/so_18,w_900,q_auto,f_auto/${publicId}.jpg`}
+            poster={`${base}/so_18,w_1000,q_auto,f_auto/${publicId}.jpg`}
             muted
             loop
             playsInline
@@ -71,27 +75,20 @@ export function CampaignFilm({
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
           >
-            <source src={`${base}/w_720,q_auto,vc_auto/${publicId}.mp4`} type="video/mp4" />
+            <source src={`${base}/w_900,q_auto,vc_auto/${publicId}.mp4`} type="video/mp4" />
           </video>
           <button
             type="button"
             onClick={toggle}
-            className="absolute bottom-3 left-3 flex h-11 w-11 cursor-pointer items-center justify-center bg-ivory/90 text-ink"
+            className="absolute right-4 bottom-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-ivory/90 text-ink transition-opacity duration-150 hover:opacity-80"
             aria-label={playing ? "Pause film" : "Play film"}
           >
-            {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+            {playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
           </button>
         </div>
-
-        <div className="gutter flex flex-col justify-center py-14 md:px-16 md:py-20 lg:px-24" data-reveal>
-          <h2 className="font-display text-3xl leading-tight md:text-5xl">{title}</h2>
-          {kicker && <p className="mt-3 text-ink-soft">{kicker}</p>}
-          {lines.map((l, i) => (
-            <p key={i} className={`max-w-xl text-pretty ${i === 0 ? "font-editorial mt-6 text-xl md:text-2xl" : "mt-4 text-ink-soft"}`}>
-              {l}
-            </p>
-          ))}
-          <Link href={href} className="text-link label mt-9 self-start">
+        <div className="flex min-h-[18rem] flex-col items-center justify-center rounded-card bg-night px-8 py-12 text-center text-ivory md:px-16" data-reveal>
+          {line && <p className="max-w-md font-display text-2xl leading-snug text-balance md:text-3xl md:leading-tight">{line}</p>}
+          <Link href={href} className="text-link label mt-8 inline-block hover:text-ivory hover:opacity-80">
             {linkLabel}
           </Link>
         </div>

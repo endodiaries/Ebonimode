@@ -315,19 +315,25 @@ function MosaicPhotoTile({ photo, sizes }: { photo: MosaicPhoto; sizes: string }
 }
 
 /**
- * Collection mosaic (after neimil.com): a dark title tile and a photo on the left; a photo
- * and a dark story tile on the right, so both columns end level. Phones stack them in
- * reading order: title, photo, photo, story.
+ * Collection mosaic (after neimil.com): a dark tile with the collection's words and a photo on
+ * the left; a photo and a dark tile with the links on the right, so both columns end level.
+ * The name is not repeated here (owner, 16 Dec 2026): the row of pieces just above carries it.
+ * Phones stack them in reading order: words, photo, photo, links.
  */
 export function CollectionMosaic({
   name,
   slug,
   description,
+  count = 0,
+  titled = false,
   photos,
 }: {
   name: string;
   slug: string;
   description: string | null;
+  count?: number;
+  /** Show the name in the first tile, where nothing above carries it (the product page). */
+  titled?: boolean;
   photos: MosaicPhoto[];
 }) {
   if (photos.length < 2) return null;
@@ -337,25 +343,37 @@ export function CollectionMosaic({
     <section className="gutter pb-[clamp(4rem,2.75rem+4vw,7rem)]" aria-label={`${name}: the campaign`}>
       <div className="grid gap-3 md:grid-cols-2">
         <div className="grid content-start gap-3">
-          <Link
-            href={`/collections/${slug}`}
-            className="flex aspect-[16/9] items-center justify-center rounded-card bg-night px-8 text-center text-ivory md:aspect-[4/3]"
-            data-reveal
-          >
-            <span className="font-display text-xl text-balance md:text-3xl">
-              <CollectionName name={name} />
-            </span>
-          </Link>
+          <div className="flex min-h-[18rem] flex-col items-center justify-center rounded-card bg-night px-8 py-12 text-center text-ivory md:aspect-[4/3] md:min-h-0 md:px-16" data-reveal>
+            {titled ? (
+              <>
+                <p className="font-display text-xl text-balance md:text-3xl">
+                  <CollectionName name={name} />
+                </p>
+                {description && <p className="mt-5 max-w-md text-pretty text-ivory/85">{description}</p>}
+              </>
+            ) : (
+              <p className="max-w-md font-display text-2xl leading-snug text-balance md:text-3xl md:leading-tight">{description ?? name}</p>
+            )}
+          </div>
           <MosaicPhotoTile photo={a} sizes={sizes} />
         </div>
         <div className="grid content-start gap-3">
           <MosaicPhotoTile photo={b} sizes={sizes} />
           <div className="flex min-h-[18rem] flex-col items-center justify-center rounded-card bg-night px-8 py-12 text-center text-ivory md:aspect-[4/3] md:min-h-0" data-reveal>
-            <p className="font-accent text-4xl leading-tight text-balance md:text-5xl">{name}</p>
-            {description && <p className="mt-5 max-w-md text-pretty text-ivory/85">{description}</p>}
-            <Link href={`/collections/${slug}`} className="text-link label mt-8 inline-block hover:text-ivory hover:opacity-80">
-              Shop the collection
-            </Link>
+            <p className="font-display text-2xl text-balance md:text-3xl">The story behind the pieces</p>
+            {count > 0 && (
+              <p className="mt-3 text-ivory/70 tabular-nums">
+                {count} {count === 1 ? "piece" : "pieces"}, made by hand
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-3">
+              <Link href={`/collections/${slug}`} className="text-link label hover:text-ivory hover:opacity-80">
+                Shop the collection
+              </Link>
+              <Link href={`/journal/${slug}`} className="text-link label hover:text-ivory hover:opacity-80">
+                Read the story
+              </Link>
+            </div>
           </div>
         </div>
       </div>
