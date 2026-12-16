@@ -43,6 +43,12 @@ export const HeartIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const ChatIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4L4.5 18.5Z" strokeLinejoin="round" />
+  </Icon>
+);
+
 export const BagIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4.5 8h15l-1 13h-13l-1-13Z" />
