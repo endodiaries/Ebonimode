@@ -26,17 +26,16 @@ export function WishlistButton({ productId, productName }: { productId: string; 
         }}
         className="absolute top-1 right-1 z-[1] flex h-11 w-11 cursor-pointer items-center justify-center text-ink transition-transform duration-[var(--dur-micro)] active:scale-90"
       >
-        <span className="flex h-8 w-8 items-center justify-center bg-ivory/90">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ivory/90">
           <HeartIcon size={18} fill={saved ? "currentColor" : "none"} className={saved ? "text-crimson" : ""} />
         </span>
       </button>
       <span
         role="status"
-        className={`label pointer-events-none absolute top-2.5 right-12 bg-ink px-2 py-1.5 text-ivory transition-opacity duration-[var(--dur-ui)] ${
-          note ? "opacity-100" : "opacity-0"
-        }`}
+        className="pointer-events-none absolute top-2.5 right-12 z-[1]"
       >
-        {note}
+        {/* The dark pill exists only while there is a note, so no empty square shows on the card. */}
+        {note && <span className="label block rounded-full bg-ink px-3 py-1.5 text-ivory">{note}</span>}
       </span>
     </>
   );

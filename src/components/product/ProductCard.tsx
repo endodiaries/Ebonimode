@@ -127,7 +127,7 @@ export function ProductCard({
           <ProductMedia product={product} sizes={layout === "grid" ? "(min-width: 1024px) 23vw, 46vw" : "(min-width: 1024px) 23vw, (min-width: 768px) 31vw, 72vw"} hoverSwap priority={priority} />
         </Link>
         {soldOut ? (
-          <span className="label pointer-events-none absolute top-3 left-3 bg-ivory px-2.5 py-1.5 text-ink">Sold out</span>
+          <span className="label pointer-events-none absolute top-3 left-3 rounded-full bg-ivory px-3 py-1.5 text-ink">Sold out</span>
         ) : (
           <QuickAdd product={product} />
         )}
