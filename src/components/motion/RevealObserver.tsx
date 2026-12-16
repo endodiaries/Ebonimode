@@ -3,16 +3,18 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
+const PENDING = "[data-reveal]:not([data-revealed])";
+
 /**
  * Reveals every `[data-reveal]` element once as it scrolls into view (fade up, see globals.css).
  * One shared observer for the whole page; set `style={{ "--i": n }}` on siblings for the 60ms stagger.
+ * Elements added later (a tab switching a row's cards, "Load more") are picked up as they arrive.
  */
 export function RevealObserver() {
   const pathname = usePathname();
   useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-revealed])");
     if (!("IntersectionObserver" in window)) {
-      els.forEach((el) => el.setAttribute("data-revealed", ""));
+      document.querySelectorAll<HTMLElement>(PENDING).forEach((el) => el.setAttribute("data-revealed", ""));
       return;
     }
     const io = new IntersectionObserver(
@@ -25,8 +27,22 @@ export function RevealObserver() {
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
     );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    document.querySelectorAll<HTMLElement>(PENDING).forEach((el) => io.observe(el));
+
+    const mo = new MutationObserver((records) => {
+      for (const r of records) {
+        r.addedNodes.forEach((node) => {
+          if (!(node instanceof HTMLElement)) return;
+          if (node.matches(PENDING)) io.observe(node);
+          node.querySelectorAll<HTMLElement>(PENDING).forEach((el) => io.observe(el));
+        });
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      io.disconnect();
+    };
   }, [pathname]);
   return null;
 }
