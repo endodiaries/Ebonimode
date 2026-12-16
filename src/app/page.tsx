@@ -3,13 +3,11 @@ import type { ReactNode } from "react";
 import { CampaignFilm } from "@/components/home/CampaignFilm";
 import { HeroSlideshow } from "@/components/home/HeroSlideshow";
 import { PhotoHero } from "@/components/home/PhotoHero";
-import { NewsletterForm } from "@/components/home/NewsletterForm";
 import { ProductRail } from "@/components/home/ProductRail";
 import {
   CampaignBanner,
   CollectionMosaic,
   CollectionName,
-  NewsletterSection,
   OurStory,
   PhotoPair,
   Reviews,
@@ -257,9 +255,6 @@ export default async function HomePage() {
       <OurStory />
       <StatementBand />
       <Reviews count={reviews.count} latest={reviews.latest} />
-      <NewsletterSection>
-        <NewsletterForm />
-      </NewsletterSection>
       <RevealObserver />
     </>
   );
