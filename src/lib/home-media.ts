@@ -43,6 +43,18 @@ export const HOME_MEDIA = {
     "chronicles-of-africa-eko": { wide: "site/hero/wide-IMG_9827", portrait: "IMG_9827", alt: "Model in the blue Eja Eko Silk Boubou under stone arches" },
     "eid-luxe": { wide: "site/hero/wide-IMG_9518", portrait: "IMG_9518", alt: "Model in the blue Eid Luxe Boubou" },
   } as Record<string, BannerPhoto>,
+  /**
+   * Category page banners (owner, 16 Dec 2026, after neimil.com), keyed by category slug: a
+   * full-body photo of that kind of piece (head to feet). A category without one uses the Shop all photo.
+   */
+  categoryBanners: {
+    dresses: { wide: "site/hero/wide-IMG_9814", portrait: "IMG_9814", alt: "Model in a flowing green silk piece on a balcony" },
+    skirts: { wide: "site/hero/wide-IMG_9823", portrait: "IMG_9823", alt: "Model in the Eko I Ayo Silk Handkerchief Skirt in a pink brick archway" },
+    "women-tops": { wide: "site/hero/wide-IMG_9808", portrait: "IMG_9808", alt: "Model in a blue hand-dyed shirt and trousers before a black door" },
+    "women-trousers": { wide: "site/hero/wide-IMG_9808", portrait: "IMG_9808", alt: "Model in a blue hand-dyed shirt and trousers before a black door" },
+    "men-shirts": { wide: "site/hero/wide-IMG_9856", portrait: "IMG_9856", alt: "Man in the Yemi Linen Shirt and striped trousers before an arched door" },
+    "men-trousers": { wide: "site/hero/wide-IMG_9845", portrait: "IMG_9845", alt: "Man in a white shirt and white trousers before lattice doors" },
+  } as Record<string, BannerPhoto>,
   /** The tile for each collection on the Collections page. */
   collectionTiles: {
     "chronicles-of-africa-eko": { publicId: "IMG_9812", alt: "Model in the green Omi Eko Silk Boubou beside a balcony balustrade" },

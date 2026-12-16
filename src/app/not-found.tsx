@@ -1,20 +1,27 @@
 import Link from "next/link";
 
+/** After neimil.com's 404: a calm centred message and one clear way back. */
 export default function NotFound() {
   return (
-    <section className="gutter mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center py-24 text-center">
-      <p className="label text-ink-soft">404</p>
-      <h1 className="mt-4 font-display text-3xl text-balance md:text-5xl">This page has moved on.</h1>
-      <p className="mt-6 font-editorial text-xl italic">Let us take you somewhere beautiful instead.</p>
-      <p className="mt-10 flex flex-wrap justify-center gap-8">
-        <Link href="/women" className="text-link label">
-          Shop women →
+    <section className="gutter mx-auto flex min-h-[70svh] max-w-2xl flex-col items-center justify-center py-24 text-center">
+      <h1 className="font-display text-4xl text-balance md:text-5xl">
+        This page has moved on
+      </h1>
+      <p className="mt-6 max-w-[34rem] text-pretty text-ink-soft">
+        We could not find what you were looking for. Let us take you somewhere
+        beautiful instead.
+      </p>
+      <p className="mt-10">
+        <Link href="/" className="btn btn-outline">
+          Back to home
         </Link>
-        <Link href="/men" className="text-link label">
-          Shop men →
+      </p>
+      <p className="mt-8 flex flex-wrap justify-center gap-8">
+        <Link href="/women" className="text-link">
+          Shop women
         </Link>
-        <Link href="/" className="text-link label">
-          Home →
+        <Link href="/men" className="text-link">
+          Shop men
         </Link>
       </p>
     </section>
