@@ -42,10 +42,12 @@ export async function requireUser(next = "/account"): Promise<CurrentUser> {
   return user;
 }
 
-/** For admin pages: anyone who is not an admin sees a 404, so the area is not advertised. */
+/** For admin pages: guests are sent to sign in; signed-in non-admins see a 404, so the area is not advertised. */
 export async function requireAdmin(): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user || !(await isAdmin())) notFound();
+  // Signed out: sign in first, then come back. Signed in but not an admin: the page does not exist.
+  if (!user) redirect("/account/sign-in?next=/admin");
+  if (!(await isAdmin())) notFound();
   return user;
 }
 
