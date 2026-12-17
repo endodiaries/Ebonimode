@@ -11,10 +11,10 @@ export const HOME_MEDIA = {
     women: { publicId: "site/cutouts/home-women", alt: "Model mid-step in the blue Omi Eko Silk Pant Set", field: "#EE8720" },
     men: { publicId: "site/cutouts/home-men", alt: "Man in the Dele Linen Set", field: "#1D3714" },
   },
-  /** Our story (owner, 15 Dec 2026: full body; the old cut-out was cut at the face). */
+  /** Our story (owner, 17 Dec 2026: the studio shoot, full body; was IMG_9819). */
   story: {
-    publicId: "IMG_9819",
-    alt: "Model in a hand-dyed Eko I Silk Boubou in an archway",
+    publicId: "site/story/studio-woven-coat",
+    alt: "Model in a long hand-woven striped coat over a chevron skirt and white top",
   },
   /**
    * neimil-style homepage (owner, 13 Dec 2026): real location photographs, chosen by hand.
