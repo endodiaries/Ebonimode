@@ -6,7 +6,6 @@ import { useActionState, useId, useState } from "react";
 import {
   requestPasswordReset,
   signIn,
-  signInWithGoogle,
   signUp,
   updatePassword,
   type AuthState,
@@ -16,7 +15,6 @@ const initial: AuthState = {};
 
 const linkErrors: Record<string, string> = {
   link: "That link has expired or was already used. Please try again.",
-  google: "We could not reach Google just now. Please try again.",
 };
 
 /** Only same-site paths are passed along; the server checks again. */
@@ -130,40 +128,6 @@ function Notice({ state, extraError }: { state: AuthState; extraError?: string }
   );
 }
 
-function GoogleButton({ next }: { next: string }) {
-  return (
-    <form action={signInWithGoogle}>
-      <input type="hidden" name="next" value={next} />
-      <button type="submit" className="btn btn-outline w-full gap-3">
-        <GoogleMark />
-        Continue with Google
-      </button>
-    </form>
-  );
-}
-
-/** Google's own "G" in its brand colours, as Google asks sign-in buttons to show it. */
-function GoogleMark() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">
-      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5Z" />
-      <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5Z" />
-      <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1Z" />
-      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48Z" />
-    </svg>
-  );
-}
-
-function Divider() {
-  return (
-    <div className="flex items-center gap-4" role="separator">
-      <span className="h-px flex-1 bg-ink/15" />
-      <span className="label text-ink-soft">or</span>
-      <span className="h-px flex-1 bg-ink/15" />
-    </div>
-  );
-}
-
 export function SignInForm() {
   const [state, action, pending] = useActionState(signIn, initial);
   const params = useSearchParams();
@@ -185,8 +149,6 @@ export function SignInForm() {
           Forgot your password?
         </Link>
       </p>
-      <Divider />
-      <GoogleButton next={next} />
     </div>
   );
 }
@@ -227,8 +189,6 @@ export function SignUpForm() {
               {pending ? "Creating your account…" : "Create account"}
             </button>
           </form>
-          <Divider />
-          <GoogleButton next={next} />
         </>
       )}
     </div>

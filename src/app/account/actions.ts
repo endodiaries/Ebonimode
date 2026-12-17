@@ -83,17 +83,6 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   return { message: "Almost there. Check your email and tap the link to confirm your account." };
 }
 
-export async function signInWithGoogle(formData: FormData): Promise<void> {
-  const next = safeNextPath(formData.get("next"));
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}` },
-  });
-  if (error || !data.url) redirect("/account/sign-in?error=google");
-  redirect(data.url);
-}
-
 export async function requestPasswordReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = text(formData, "email").toLowerCase();
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address.", email };

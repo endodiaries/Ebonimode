@@ -4,7 +4,7 @@ import { emailWelcomeIfFirst } from "@/lib/email/notify";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Lands here after Google sign-in, email confirmation and password-reset links.
+ * Lands here after email confirmation and password-reset links.
  * Swaps the one-time code for a session cookie, then continues to `next`.
  */
 export async function GET(request: NextRequest) {
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      // First confirmed sign-in (email link or Google): a one-time welcome email. Never blocks sign-in.
+      // First confirmed sign-in (email link): a one-time welcome email. Never blocks sign-in.
       const meta = data.user?.user_metadata as { full_name?: string; name?: string } | undefined;
       await emailWelcomeIfFirst(supabase, meta?.full_name ?? meta?.name ?? "").catch((e) => console.error("welcome email failed", e));
       return NextResponse.redirect(`${origin}${next}`);

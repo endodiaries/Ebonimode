@@ -87,7 +87,7 @@ export async function emailTest(to: string): Promise<SendResult> {
 
 /**
  * The welcome email, sent once when a customer first arrives with a confirmed email (after the
- * confirmation link or Google sign-in). The database decides whether it is the first time.
+ * confirmation link). The database decides whether it is the first time.
  */
 export async function emailWelcomeIfFirst(db: Db, name: string): Promise<void> {
   if (!emailReady()) return;
