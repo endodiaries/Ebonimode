@@ -64,7 +64,7 @@ export const HOME_MEDIA = {
     { publicId: "IMG_9818", alt: "Model in a green Eko mesh dress on a balcony", title: "Women", href: "/women", linkLabel: "Shop women" },
     { publicId: "IMG_9852", alt: "Man in the NUR Linen Shirt and Josh Asooke Pants", title: "Men", href: "/men", linkLabel: "Shop men" },
   ],
-  statement: { publicId: "site/hero/wide-IMG_7462", alt: "" },
+  statement: { publicId: "site/statement/banner-studio-leaf-top", alt: "" }, // owner, 17 Dec 2026 (was site/hero/wide-IMG_7462)
   /**
    * Menswear feature (owner, 14 Dec 2026, replacing the cut-out turntable): full-body location
    * photos of real pieces, none used elsewhere on the homepage. The first is the tall portrait.
