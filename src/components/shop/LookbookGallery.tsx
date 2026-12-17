@@ -13,15 +13,26 @@ import { openQuickAdd } from "@/lib/quick-add";
 const hasPhoto = (look: LookData) => cloudinaryEnabled && !look.image.startsWith("placeholder/");
 const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
 
-/** The look's photo, whole (the photos are full-body 2:3), on its collection colour until it loads. */
+const isCutout = (look: LookData) => look.image.startsWith("site/");
+
+/**
+ * The look's photo on the studio beige, like the homepage cards (owner, 17 Dec 2026): cut-outs
+ * stand whole, head to feet, on the plain backdrop; any other photo fills the frame.
+ */
 function LookPhoto({ look, sizes, priority = false }: { look: LookData; sizes: string; priority?: boolean }) {
-  return hasPhoto(look) ? (
-    <CldImage publicId={look.image} alt={look.title} sizes={sizes} priority={priority} className="object-cover" />
-  ) : (
-    <span className="absolute inset-0 flex items-end justify-center gap-[8%] opacity-30" aria-hidden="true">
-      <PlaceholderFigure className="h-[88%] w-auto" />
-      <PlaceholderFigure className="h-[92%] w-auto" />
+  if (!hasPhoto(look))
+    return (
+      <span className="absolute inset-0 flex items-end justify-center gap-[8%] opacity-30" aria-hidden="true">
+        <PlaceholderFigure className="h-[88%] w-auto" />
+        <PlaceholderFigure className="h-[92%] w-auto" />
+      </span>
+    );
+  return isCutout(look) ? (
+    <span className="absolute inset-x-[6%] top-[5%] bottom-0">
+      <CldImage publicId={look.image} alt={look.title} sizes={sizes} priority={priority} className="object-contain object-bottom" />
     </span>
+  ) : (
+    <CldImage publicId={look.image} alt={look.title} sizes={sizes} priority={priority} className="object-cover" />
   );
 }
 
@@ -65,8 +76,7 @@ export function LookbookGallery({ looks }: { looks: LookData[] }) {
               className="group block w-full cursor-pointer text-left"
             >
               <span
-                className="relative block aspect-[2/3] overflow-hidden rounded-card"
-                style={{ backgroundColor: l.themeHex ?? "var(--color-sand)" }}
+                className="card-studio relative block aspect-[2/3] overflow-hidden rounded-card"
                 data-zoom
               >
                 <span className="absolute inset-0 transition-transform duration-[900ms] ease-entrance group-hover:scale-[1.03]">
@@ -146,8 +156,7 @@ export function LookbookGallery({ looks }: { looks: LookData[] }) {
             <div className="px-6 pt-6 md:px-12">
               <div
                 key={look.slug}
-                className="relative mx-auto aspect-[2/3] w-full max-w-[22rem] overflow-hidden rounded-card md:max-w-[17rem]"
-                style={{ backgroundColor: look.themeHex ?? "var(--color-sand)" }}
+                className="card-studio relative mx-auto aspect-[2/3] w-full max-w-[22rem] overflow-hidden rounded-card md:max-w-[17rem]"
               >
                 <LookPhoto look={look} sizes="22rem" />
               </div>
