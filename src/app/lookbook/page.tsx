@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShopTheLook } from "@/components/home/ShopTheLook";
+import { LookbookGallery } from "@/components/shop/LookbookGallery";
 import { getLooks } from "@/lib/data/home";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/lookbook" },
 };
 
-/** Every shown look: the campaign photo with numbered tags, and the pieces beside it. */
+/** Every shown look as a photo gallery; tapping one opens its pieces in a panel (owner, 17 Dec 2026). */
 export default async function LookbookPage() {
   const looks = await getLooks();
   return (
@@ -20,8 +20,8 @@ export default async function LookbookPage() {
           Lookbook
         </h1>
         <p className="mx-auto mt-6 max-w-[34rem] text-pretty text-ink-soft">
-          Pieces styled together, the way we wear them. Tap a number to find
-          each piece.
+          Pieces styled together, the way we wear them. Tap a look to shop
+          its pieces.
         </p>
       </section>
       {looks.length === 0 ? (
@@ -35,17 +35,8 @@ export default async function LookbookPage() {
         </section>
       ) : (
         <div className="gutter pb-20 md:pb-28">
-          <div className="mx-auto max-w-[90rem] divide-y divide-ink/15 border-t border-ink/15" data-reveal-children>
-            {looks.map((look) => (
-              <section
-                key={look.slug}
-                id={look.slug}
-                aria-label={look.title}
-                className="scroll-mt-28 py-12 md:py-16"
-              >
-                <ShopTheLook look={look} heading="h2" />
-              </section>
-            ))}
+          <div className="mx-auto max-w-[90rem]">
+            <LookbookGallery looks={looks} />
           </div>
         </div>
       )}
